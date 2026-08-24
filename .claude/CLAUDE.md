@@ -41,14 +41,13 @@ ai-server/  FastAPI + Gemini 2.5 (챗봇 Agent: tool=Flash·답변=Pro 하이브
 | 폴더 | 파일 |
 |---|---|
 | `frontend/` | `react-nextjs` · `tailwind` · `shared-components` · `timing` · `ui-ux` · `rendering-strategy` |
-| `server/` | `nestjs` · `database` · `crud` · `transaction` · `websocket-chat` |
-| `ai-server/` | `python` |
-| `common/` | `comments` · `typescript` · `verify` · `gc` · `session` · `security` · `git-workflow` · `railway` · `harness` |
+| `server/` | `nestjs` · `database` · `crud` · `transaction` · `websocket-chat` · `testing-jest` |
+| `ai-server/` | `python` · `testing-pytest` |
+| `common/` | `comments` · `typescript` · `verify` · `testing` · `gc` · `session` · `security` · `git-workflow` · `railway` · `harness` |
 
 ## Harness Workflow
 
-메인 세션이 오케스트레이터다. 요청 유형별 agent·skill 위임, hooks 자동 감독, GC 발동 타이밍의 상세는 `.claude/rules/common/harness.md` 참조.
-표준 흐름: **코드 수정 → `code-reviewer` → 통과 시 `session-log` skill로 로그 → commit**. CRUD 생성은 `crud-builder` agent에 위임한다.
+메인 세션이 오케스트레이터다. 표준 흐름은 **코드 수정 → 테스트 → `code-reviewer` → `session-log` → commit**이며, 위임 라우팅·hooks·GC 발동 타이밍의 상세는 `.claude/rules/common/harness.md` 참조.
 
 ## Coding Principles
 

@@ -9,6 +9,8 @@
 - [ ] 매직 넘버·문자열이 인라인으로 박히지 않았는가
 - [ ] `alert()` / `confirm()`이 사용되지 않았는가
 - [ ] `setTimeout`을 대체 가능한 이벤트·Promise로 교체했는가
+- [ ] 권한·트랜잭션·외부응답 검증을 건드렸다면 테스트를 추가했는가 (`testing.md`)
+- [ ] 기존 테스트가 있는 파일을 고쳤다면 테스트를 실행했는가
 
 ## 컴포넌트 작성 시
 
@@ -36,10 +38,15 @@ cd client && npm run build
 # NestJS 서버 (server/ 수정 시)
 cd server && npm run lint
 cd server && npm run build
+cd server && npm test
 
 # AI 서버 (ai-server/ 수정 시)
-cd ai-server && python -m py_compile $(git diff --name-only HEAD -- '*.py')
+cd ai-server && python -m compileall -q services routers core config.py main.py
+cd ai-server && python -m pytest tests/ -q
 ```
+
+CI(`.github/workflows/ci.yml`)가 push·PR마다 같은 명령을 돌린다.
+로컬에서 통과시키지 않고 push하면 CI에서 잡힌다 — 순서를 앞당기는 편이 싸다.
 
 - 린트 에러 발생 시 → 즉시 수정 후 재실행
 - 빌드 에러 발생 시 → 원인 파악 후 수정, 사용자에게 보고

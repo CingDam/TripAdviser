@@ -14,6 +14,7 @@
 ## 원칙
 
 - agent/skill은 `rules/`를 **참조**한다 — 규칙 원문은 rules에만 두고 중복 서술하지 않는다 (`gc.md`)
+- 테스트는 `common/testing.md`(판단 기준) + `server/testing-jest.md`·`ai-server/testing-pytest.md`(작성 패턴) 참조
 - `.claude/rules/`는 자동 로드되지 않는다. 필요할 때 Read로 직접 열어야 컨텍스트에 들어온다 — 폴더 위치(common/·frontend/ 등)는 로드 비용과 무관하다
 
 ## 자동 감독 (settings.json hooks)
@@ -27,9 +28,22 @@
 ## 표준 흐름
 
 ```
-코드 수정 → code-reviewer → 통과 → session-log → commit
-                                  └→ GC 점검
+코드 수정 → 테스트 추가·실행 → code-reviewer → 통과 → session-log → commit
+                                              └→ GC 점검
 ```
+
+### 테스트 단계 판단
+
+모든 수정에 테스트를 요구하지 않는다. `testing.md`의 우선순위 표로 판단한다.
+
+| 수정 내용 | 테스트 |
+|---|---|
+| 소유권·권한 검사, 트랜잭션 쓰기, 외부 응답 검증 | **필수** |
+| 서비스 레이어 비즈니스 로직 추가·변경 | 필수 |
+| UI·스타일, 문서, 설정 | 불필요 |
+| 기존 테스트가 있는 파일 수정 | 기존 테스트 실행은 필수 |
+
+테스트를 생략했다면 **왜 생략했는지 사용자에게 한 줄로 보고**한다. 조용히 넘어가지 않는다.
 
 ## GC 발동 타이밍
 

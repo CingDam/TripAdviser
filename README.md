@@ -200,7 +200,7 @@ WebSocket 게이트웨이는 REST와 별도다 — 채팅 메시지(`chat.gatewa
 ## 테스트 · CI
 
 ```bash
-cd server && npm test                  # Jest 51개 — 서비스 단위 테스트
+cd server && npm test                  # Jest 106개 — 서비스·DTO 단위 테스트
 cd ai-server && python -m pytest tests/ -q   # pytest 32개 — 파싱·가드레일
 ```
 
@@ -210,6 +210,10 @@ Gemini 응답은 비결정적이라 정렬 품질 자체는 검증 대상이 아
 
 `tests/conftest.py`가 외부 네트워크 연결을 차단해, 모킹이 누락되면 조용히 실제 API로
 나가지 않고 즉시 실패한다.
+
+인증(`auth.service` 95.8%)·트랜잭션 쓰기(`plan.service` 83.6%)처럼 깨졌을 때
+피해가 큰 레이어를 우선 덮는다. 단순 조회·위임에는 하한을 두지 않는다.
+작성 기준은 [.claude/rules/common/testing.md](.claude/rules/common/testing.md) 참조.
 
 GitHub Actions는 push·PR마다 lint → build → test를 돌린다.
 모노레포이므로 [paths-filter](.github/workflows/ci.yml)로 **변경된 서비스의 job만** 실행한다.
