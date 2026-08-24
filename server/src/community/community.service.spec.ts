@@ -26,6 +26,7 @@ const mockRepo = () => ({
   create: jest.fn((data: unknown) => data),
   save: jest.fn((data: unknown) => data),
   remove: jest.fn(),
+  softRemove: jest.fn(),
   createQueryBuilder: jest.fn(),
   manager: { transaction: jest.fn() },
 });
@@ -252,7 +253,7 @@ describe('CommunityService', () => {
       await expect(service.removeComment(1, OTHER_USER)).rejects.toThrow(
         ForbiddenException,
       );
-      expect(commentRepo.remove).not.toHaveBeenCalled();
+      expect(commentRepo.softRemove).not.toHaveBeenCalled();
     });
   });
 
@@ -281,7 +282,7 @@ describe('CommunityService', () => {
       await expect(service.remove(1, OTHER_USER)).rejects.toThrow(
         ForbiddenException,
       );
-      expect(communityRepo.remove).not.toHaveBeenCalled();
+      expect(communityRepo.softRemove).not.toHaveBeenCalled();
     });
 
     it('게시글 삭제 시 첨부 이미지를 S3에서 먼저 지운다', async () => {
@@ -298,7 +299,7 @@ describe('CommunityService', () => {
 
       // DB CASCADE로 image 레코드가 지워지기 전에 S3 객체를 삭제해야 고아 파일이 남지 않는다
       expect(s3.deleteFile).toHaveBeenCalledTimes(2);
-      expect(communityRepo.remove).toHaveBeenCalled();
+      expect(communityRepo.softRemove).toHaveBeenCalled();
     });
 
     it('S3 삭제가 실패해도 게시글 삭제는 진행한다', async () => {
@@ -311,7 +312,7 @@ describe('CommunityService', () => {
       s3.deleteFile.mockRejectedValue(new Error('S3 다운'));
 
       await expect(service.remove(1, AUTHOR)).resolves.toBeUndefined();
-      expect(communityRepo.remove).toHaveBeenCalled();
+      expect(communityRepo.softRemove).toHaveBeenCalled();
     });
   });
 

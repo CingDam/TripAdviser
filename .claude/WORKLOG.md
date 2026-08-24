@@ -1,9 +1,11 @@
 # Work Log
 
 > 세션 시작: 2026-04-16
-> 마지막 업데이트: 2026-08-24 10:44
+> 마지막 업데이트: 2026-08-24 10:45
 
 ## 기능 목록
+
+- [x] 신고 처리 관리자 페이지 — tb_report에 review_num·처리상태 추가(리뷰 신고 신설), 소프트 삭제(deleted_at) 전환, 신고 목록·처리 API + (admin) 화면, 동시 처리 레이스 방지(pessimistic_write), 테스트 16개
 
 - [x] 관리자 권한 기반 + 감사 로그 — tb_user.role + RolesGuard(DB 조회로 권한 강등 즉시 반영), tb_admin_log + AdminLogInterceptor(변경 액션 성공 시 자동 기록), 테스트 11개 (다음: tb_report + 신고 API)
 

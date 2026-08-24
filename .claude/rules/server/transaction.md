@@ -67,6 +67,28 @@ private async resolveCity(em: EntityManager, dto: SavePlanDto) {
 
 ---
 
+## 상태 전이는 쓰기 잠금으로 보호한다
+
+"미처리 → 처리됨"처럼 **한 번만 일어나야 하는 상태 전이**는 조회 후 저장 사이에
+다른 요청이 끼어들 수 있다. MySQL InnoDB의 일반 SELECT는 락을 걸지 않으므로,
+두 관리자가 동시에 같은 신고를 처리하면 **둘 다 `isHandled: false`를 읽어 대상이
+두 번 삭제된다.**
+
+```typescript
+// X — 조회와 저장 사이에 다른 트랜잭션이 끼어들 수 있다
+const report = await em.findOne(Report, { where: { reportNum } });
+if (report.isHandled) throw new NotFoundException('이미 처리된 신고입니다');
+await em.softRemove(Community, report.community);   // 두 번 실행될 수 있음
+
+// O — 대상 row에 쓰기 잠금을 걸어 직렬화한다
+const report = await em.findOne(Report, {
+  where: { reportNum },
+  lock: { mode: 'pessimistic_write' },
+});
+```
+
+`lock`은 트랜잭션 안에서만 쓸 수 있다 — `manager.transaction` 콜백 밖에서 쓰면 예외가 난다.
+
 ## 주의사항
 
 - 트랜잭션 콜백 안에서는 `this.xxxRepo`를 쓰지 않는다 — 별도 커넥션이라 트랜잭션에 포함되지 않음

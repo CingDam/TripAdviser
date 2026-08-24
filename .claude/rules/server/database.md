@@ -22,6 +22,7 @@
 | `tb_community_image` | 커뮤니티 게시글 이미지 |
 | `tb_review_image` | 리뷰 이미지 |
 | `tb_admin_log` | 관리자 행위 감사 로그 |
+| `tb_report` | 신고 (게시글·댓글·리뷰) |
 
 ---
 
@@ -223,6 +224,29 @@
 
 ---
 
+## tb_report
+
+| 컬럼 | 타입 | 설명 |
+|---|---|---|
+| `report_num` | INT PK AI | 신고 번호 |
+| `reporter_num` | INT FK → tb_user (CASCADE) | 신고자 |
+| `community_num` | INT FK → tb_community (CASCADE) NULL | 게시글 신고 시 설정 |
+| `comment_num` | INT FK → tb_comment (CASCADE) NULL | 댓글 신고 시 설정 |
+| `review_num` | INT FK → tb_review (CASCADE) NULL | 리뷰 신고 시 설정 |
+| `reason` | VARCHAR(200) NULL | 신고 사유 |
+| `is_handled` | TINYINT(1) DEFAULT 0 | 처리 여부 |
+| `handled_by` | INT FK → tb_user (SET NULL) NULL | 처리 관리자 |
+| `handled_at` | DATETIME NULL | 처리 일시 |
+| `created_at` | DATETIME DEFAULT NOW() | 신고 일시 |
+
+**대상 3종 중 하나만 채워지는 컬럼 분리 방식** — 종류 판별은 채워진 FK로 한다.
+**중복 신고 차단은 서비스의 사전 `findOne` 검사가 담당한다** — MySQL은 NULL을 유니크
+중복으로 취급하지 않아 `uq_report` 인덱스만으로는 막지 못한다.
+
+**인덱스**: `idx_report_pending (is_handled, created_at)` — 미처리 목록 조회용
+
+---
+
 ## tb_admin_log
 
 | 컬럼 | 타입 | 설명 |
@@ -256,4 +280,16 @@ tb_user ──< tb_chat_room_member >── tb_chat_room
 tb_community ──< tb_community_image
 tb_review ──< tb_review_image
 tb_user ──< tb_admin_log (admin_num, SET NULL)
+tb_user ──< tb_report >── tb_community | tb_comment | tb_review (셋 중 하나)
 ```
+
+---
+
+## 소프트 삭제 (deleted_at)
+
+`tb_community` · `tb_comment` · `tb_review`에는 `deleted_at DATETIME NULL`이 있다.
+신고 처리·사용자 삭제 모두 물리 삭제 대신 이 컬럼을 채운다 (오판 시 복구 가능).
+
+TypeORM `@DeleteDateColumn`이 붙어 있어 **`find`·`createQueryBuilder` 모두 자동으로
+`deleted_at IS NULL`을 붙인다** — 기존 조회 코드는 수정이 필요 없다.
+삭제된 행까지 봐야 하는 관리자 조회에서만 `withDeleted: true`로 우회한다.

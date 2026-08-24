@@ -1,6 +1,7 @@
 import {
   Column,
   CreateDateColumn,
+  DeleteDateColumn,
   Entity,
   JoinColumn,
   ManyToOne,
@@ -46,4 +47,9 @@ export class Comment {
 
   @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
+
+  // 소프트 삭제 — 관리자 신고 처리 시 물리 삭제하지 않고 가린다 (오판 시 복구 가능)
+  // TypeORM이 조회에서 자동 제외하므로 기존 find 쿼리는 수정이 필요 없다
+  @DeleteDateColumn({ name: 'deleted_at' })
+  deletedAt: Date | null;
 }

@@ -1,13 +1,16 @@
 import {
+  ConflictException,
   ForbiddenException,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { IsNull, Repository } from 'typeorm';
 import { Review } from './entities/review.entity';
 import { ReviewLike } from './entities/review-like.entity';
 import { CreateReviewDto } from './dto/create-review.dto';
+import { Report } from '../community/entities/report.entity';
 
 @Injectable()
 export class ReviewService {
@@ -15,7 +18,11 @@ export class ReviewService {
     @InjectRepository(Review) private readonly reviewRepo: Repository<Review>,
     @InjectRepository(ReviewLike)
     private readonly likeRepo: Repository<ReviewLike>,
+    @InjectRepository(Report)
+    private readonly reportRepo: Repository<Report>,
   ) {}
+
+  private readonly logger = new Logger(ReviewService.name);
 
   // placeId 기준 평균 평점·리뷰 수 집계
   async getStats(
@@ -111,7 +118,40 @@ export class ReviewService {
     if (!review) throw new NotFoundException('리뷰를 찾을 수 없습니다');
     if (review.user.userNum !== userNum)
       throw new ForbiddenException('삭제 권한이 없습니다');
-    await this.reviewRepo.remove(review);
+    // 소프트 삭제 — 신고 처리·오판 복구를 위해 행을 남긴다
+    await this.reviewRepo.softRemove(review);
+  }
+
+  // 리뷰 신고 — community의 reportPost와 동일한 중복 차단 패턴
+  async reportReview(
+    reviewNum: number,
+    userNum: number,
+    reason: string | null,
+  ): Promise<void> {
+    const review = await this.reviewRepo.findOne({ where: { reviewNum } });
+    if (!review) throw new NotFoundException('리뷰를 찾을 수 없습니다');
+
+    // MySQL은 NULL을 유니크 중복으로 보지 않아 DB 제약만으로는 못 막는다 — 사전 검사 필수
+    const exists = await this.reportRepo.findOne({
+      where: {
+        reporter: { userNum },
+        community: IsNull(),
+        comment: IsNull(),
+        review: { reviewNum },
+      },
+    });
+    if (exists) throw new ConflictException('이미 신고한 리뷰입니다');
+
+    await this.reportRepo.save(
+      this.reportRepo.create({
+        reporter: { userNum },
+        community: null,
+        comment: null,
+        review: { reviewNum },
+        reason,
+      }),
+    );
+    this.logger.warn(`리뷰 신고 — review:${reviewNum} reporter:${userNum}`);
   }
 
   async toggleLike(

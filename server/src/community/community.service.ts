@@ -201,7 +201,8 @@ export class CommunityService {
       await Promise.allSettled(keys.map((key) => this.s3.deleteFile(key)));
     }
 
-    await this.communityRepo.remove(post);
+    // 소프트 삭제 — 신고 처리·오판 복구를 위해 행을 남긴다
+    await this.communityRepo.softRemove(post);
   }
 
   // ── 좋아요 ──────────────────────────────────────────────────
@@ -347,7 +348,8 @@ export class CommunityService {
     if (!comment) throw new NotFoundException('댓글을 찾을 수 없습니다');
     if (comment.user.userNum !== userNum)
       throw new ForbiddenException('삭제 권한이 없습니다');
-    await this.commentRepo.remove(comment);
+    // 소프트 삭제 — 신고 처리·오판 복구를 위해 행을 남긴다
+    await this.commentRepo.softRemove(comment);
   }
 
   // ── 신고 ──────────────────────────────────────────────────────
@@ -361,10 +363,13 @@ export class CommunityService {
     if (!post) throw new NotFoundException('게시글을 찾을 수 없습니다');
 
     const exists = await this.reportRepo.findOne({
+      // 대상 3종 중 나머지 둘을 IsNull()로 명시 — 조건을 빠뜨리면 다른 종류의
+      // 신고가 중복으로 잡혀 정상 신고가 409로 거부된다
       where: {
         reporter: { userNum },
         community: { communityNum },
         comment: IsNull(),
+        review: IsNull(),
       },
     });
     if (exists) throw new ConflictException('이미 신고한 게시글입니다');
@@ -394,6 +399,7 @@ export class CommunityService {
         reporter: { userNum },
         community: IsNull(),
         comment: { commentNum },
+        review: IsNull(),
       },
     });
     if (exists) throw new ConflictException('이미 신고한 댓글입니다');

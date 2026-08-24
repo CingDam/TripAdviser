@@ -21,6 +21,7 @@ import { S3Service } from '../common/s3.service';
 import { CreateCommunityDto } from './dto/create-community.dto';
 import { UpdateCommunityDto } from './dto/update-community.dto';
 import { CreateCommentDto } from './dto/create-comment.dto';
+import { CreateReportDto } from './dto/create-report.dto';
 
 interface AuthRequest {
   user: { userNum: number; name: string };
@@ -153,12 +154,12 @@ export class CommunityController {
   reportPost(
     @Param('id', ParseIntPipe) id: number,
     @Req() req: AuthRequest,
-    @Body('reason') reason?: string,
+    @Body() dto: CreateReportDto,
   ) {
     return this.communityService.reportPost(
       id,
       req.user.userNum,
-      reason ?? null,
+      dto.reason ?? null,
     );
   }
 
@@ -168,12 +169,12 @@ export class CommunityController {
   reportComment(
     @Param('commentId', ParseIntPipe) commentId: number,
     @Req() req: AuthRequest,
-    @Body('reason') reason?: string,
+    @Body() dto: CreateReportDto,
   ) {
     return this.communityService.reportComment(
       commentId,
       req.user.userNum,
-      reason ?? null,
+      dto.reason ?? null,
     );
   }
 

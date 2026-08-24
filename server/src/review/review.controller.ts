@@ -13,6 +13,7 @@ import {
 import { AuthGuard } from '@nestjs/passport';
 import { ReviewService } from './review.service';
 import { CreateReviewDto } from './dto/create-review.dto';
+import { CreateReportDto } from '../community/dto/create-report.dto';
 
 interface AuthRequest {
   user: { userNum: number };
@@ -66,5 +67,20 @@ export class ReviewController {
   @UseGuards(AuthGuard('jwt'))
   toggleLike(@Param('id', ParseIntPipe) id: number, @Req() req: AuthRequest) {
     return this.reviewService.toggleLike(id, req.user.userNum);
+  }
+
+  // POST /api/review/:id/report — 리뷰 신고 (중복 신고 409)
+  @Post(':id/report')
+  @UseGuards(AuthGuard('jwt'))
+  reportReview(
+    @Param('id', ParseIntPipe) id: number,
+    @Req() req: AuthRequest,
+    @Body() dto: CreateReportDto,
+  ) {
+    return this.reviewService.reportReview(
+      id,
+      req.user.userNum,
+      dto.reason ?? null,
+    );
   }
 }
