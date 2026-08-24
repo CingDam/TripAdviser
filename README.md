@@ -1,5 +1,7 @@
 # Planit ✈️
 
+[![CI](https://github.com/CingDam/TripAdviser/actions/workflows/ci.yml/badge.svg)](https://github.com/CingDam/TripAdviser/actions/workflows/ci.yml)
+
 > AI 기반 여행 일정 계획 서비스 — 도시를 고르고, 지도에서 장소를 담고, AI 플래너와 대화하며 동선을 완성한다.
 
 여행 블로거 출신 컨셉의 **Planit AI**가 장소를 추천하고, 전체 일정을 자동 생성하며, 날짜별 동선을 최적화한다. 사용자는 3패널 에디터에서 검색 → 담기 → 정렬 → 저장까지 한 화면에서 끝낼 수 있다.
@@ -192,6 +194,25 @@ NestJS 서버는 `/api` 프리픽스를 사용한다.
 FastAPI(ai-server) 엔드포인트: `/api/chat` · `/api/chat/stream`(SSE) · `/api/generate` · `/api/sort` · `/api/select-transit`
 
 WebSocket 게이트웨이는 REST와 별도다 — 채팅 메시지(`chat.gateway`), 알림(`notification.gateway`)은 Socket.IO 이벤트로 주고받는다.
+
+---
+
+## 테스트 · CI
+
+```bash
+cd server && npm test                  # Jest 51개 — 서비스 단위 테스트
+cd ai-server && python -m pytest tests/ -q   # pytest 32개 — 파싱·가드레일
+```
+
+DB나 외부 API를 띄우지 않는다. Repository는 모킹으로 주입하고, LLM 응답은 고정값으로 대체한다.
+Gemini 응답은 비결정적이라 정렬 품질 자체는 검증 대상이 아니며, **AI가 잘못된 응답을 줬을 때
+사용자 입력이 유실되지 않는지**(없는 장소 생성·중복·누락·잘못된 시간대 거부)를 검증한다.
+
+`tests/conftest.py`가 외부 네트워크 연결을 차단해, 모킹이 누락되면 조용히 실제 API로
+나가지 않고 즉시 실패한다.
+
+GitHub Actions는 push·PR마다 lint → build → test를 돌린다.
+모노레포이므로 [paths-filter](.github/workflows/ci.yml)로 **변경된 서비스의 job만** 실행한다.
 
 ---
 
