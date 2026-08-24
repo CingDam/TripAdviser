@@ -66,27 +66,27 @@ describe('AdminUserService', () => {
 
     // 핵심 — 스스로를 정지시키면 복구 수단이 없어진다
     it('본인 계정은 정지할 수 없다', async () => {
-      await expect(
-        service.suspend(ADMIN, ADMIN, { days: 7 }),
-      ).rejects.toThrow(BadRequestException);
+      await expect(service.suspend(ADMIN, ADMIN, { days: 7 })).rejects.toThrow(
+        BadRequestException,
+      );
       expect(repo.update).not.toHaveBeenCalled();
     });
 
     it('다른 관리자 계정도 정지할 수 없다', async () => {
       repo.findOne.mockResolvedValue({ userNum: TARGET, role: Role.Admin });
 
-      await expect(
-        service.suspend(TARGET, ADMIN, { days: 7 }),
-      ).rejects.toThrow(BadRequestException);
+      await expect(service.suspend(TARGET, ADMIN, { days: 7 })).rejects.toThrow(
+        BadRequestException,
+      );
       expect(repo.update).not.toHaveBeenCalled();
     });
 
     it('없는 사용자는 거부한다', async () => {
       repo.findOne.mockResolvedValue(null);
 
-      await expect(
-        service.suspend(TARGET, ADMIN, { days: 7 }),
-      ).rejects.toThrow(NotFoundException);
+      await expect(service.suspend(TARGET, ADMIN, { days: 7 })).rejects.toThrow(
+        NotFoundException,
+      );
       expect(repo.update).not.toHaveBeenCalled();
     });
   });

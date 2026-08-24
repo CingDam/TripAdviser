@@ -36,7 +36,9 @@ cd client && npm run lint
 cd client && npm run build
 
 # NestJS 서버 (server/ 수정 시)
-cd server && npm run lint
+# 주의 — server의 lint 스크립트에는 --fix가 붙어 있어 로컬에서는 조용히 고쳐지고 통과한다.
+# CI는 --fix 없이 검사만 하므로, 커밋 전에는 CI와 같은 명령으로 확인한다
+cd server && npx eslint "{src,apps,libs,test}/**/*.ts"
 cd server && npm run build
 cd server && npm test
 
