@@ -4,6 +4,7 @@ import {
   Entity,
   PrimaryGeneratedColumn,
 } from 'typeorm';
+import { Role } from '../../admin/roles.enum';
 
 @Entity('tb_user')
 export class User {
@@ -29,6 +30,11 @@ export class User {
   // 이메일 인증 여부 — 이메일 회원가입 완료 시 true로 설정
   @Column({ name: 'is_verified', default: false })
   isVerified!: boolean;
+
+  // 권한 — 관리자 승격은 API가 아닌 DB 직접 UPDATE로만 수행한다
+  // RolesGuard가 요청마다 이 값을 조회하므로 권한 회수가 즉시 반영된다
+  @Column({ type: 'enum', enum: Role, default: Role.User })
+  role!: Role;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;

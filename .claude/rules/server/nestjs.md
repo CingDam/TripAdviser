@@ -166,6 +166,47 @@ this.httpService.post(url, dto, { headers, timeout: 65_000 })
 ai-server의 `llm_timeout_*` 값을 바꿀 때 프록시 per-request timeout도 함께 확인한다.
 SSE 스트림(`pipeStreamChat`)은 `timeout: 0`으로 끄되, 단발 요청은 상한을 둬 행(hang) 시 무한 대기를 막는다.
 
+## synchronize: false — 엔티티 변경은 SQL도 함께 써야 한다
+
+`app.module.ts`의 TypeORM 설정은 `synchronize: false`다. **엔티티에 컬럼을 추가해도
+DB에 자동 반영되지 않는다.** 빌드·테스트는 전부 통과하고, 배포 후 해당 컬럼을 읽는
+쿼리가 실행되는 순간 `ER_BAD_FIELD_ERROR`로 터진다.
+
+```typescript
+// X — 엔티티만 고치고 끝내면 운영에서 Unknown column 'role' in 'field list'
+@Column({ type: 'enum', enum: Role, default: Role.User })
+role!: Role;
+```
+
+```sql
+-- O — document/migration_*.sql에 ALTER를 함께 작성하고 배포 전 실행한다
+ALTER TABLE `tb_user`
+  ADD COLUMN `role` ENUM('user','admin') NOT NULL DEFAULT 'user' AFTER `is_verified`;
+```
+
+마이그레이션 도구를 쓰지 않으므로 `document/`의 SQL 파일이 유일한 스키마 이력이다.
+엔티티를 고쳤으면 `document/migration_{기능}.sql` 추가와 `rules/server/database.md`
+갱신까지가 한 작업 단위다.
+
+## 권한 검사는 JWT가 아닌 DB에서 읽는다
+
+JWT에 role을 넣으면 **토큰을 회수할 수 없어** 권한 강등이 만료(`JWT_EXPIRES_IN=7d`)까지
+반영되지 않는다. 계정 탈취·권한 오부여 시 최대 7일간 관리자로 동작한다.
+
+```typescript
+// X — 토큰의 role을 신뢰. DB에서 강등해도 소용없다
+if (req.user.role !== 'admin') throw new ForbiddenException();
+
+// O — @Roles가 붙은 엔드포인트에서만 DB 조회 (호출 빈도가 낮아 비용 무시 가능)
+const user = await this.userRepo.findOne({
+  where: { userNum },
+  select: { userNum: true, role: true },
+});
+if (!user || !required.includes(user.role)) throw new ForbiddenException();
+```
+
+관리자 승격 API는 만들지 않는다 — DB 직접 UPDATE만 허용해 권한 상승 경로를 없앤다.
+
 ## TypeScript
 
 클라이언트와 동일한 규칙 적용:

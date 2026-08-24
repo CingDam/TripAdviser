@@ -15,6 +15,7 @@ import { ReviewModule } from './review/review.module';
 import { UserModule } from './user/user.module';
 import { PlaceSearchModule } from './place-search/place-search.module';
 import { AiProxyModule } from './ai-proxy/ai-proxy.module';
+import { AdminModule } from './admin/admin.module';
 
 @Module({
   imports: [
@@ -84,6 +85,7 @@ import { AiProxyModule } from './ai-proxy/ai-proxy.module';
     PlaceSearchModule,
     AiProxyModule,
     ChatModule,
+    AdminModule,
   ],
   providers: [
     // 전역 Rate Limit Guard — ThrottlerModule 설정 자동 적용

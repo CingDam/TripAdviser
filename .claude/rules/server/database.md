@@ -21,6 +21,7 @@
 | `tb_chat_room_member` | 채팅방 멤버 |
 | `tb_community_image` | 커뮤니티 게시글 이미지 |
 | `tb_review_image` | 리뷰 이미지 |
+| `tb_admin_log` | 관리자 행위 감사 로그 |
 
 ---
 
@@ -34,6 +35,7 @@
 | `pw` | VARCHAR(255) NULL | 비밀번호 해시 (소셜 전용 계정은 NULL) |
 | `profile_img` | VARCHAR(255) NULL | 프로필 이미지 URL |
 | `is_verified` | TINYINT(1) DEFAULT 0 | 이메일 인증 여부 (0=미인증, 1=인증) |
+| `role` | ENUM('user','admin') DEFAULT 'user' | 권한 — 승격은 DB 직접 UPDATE로만 |
 | `created_at` | DATETIME DEFAULT NOW() | 가입일 |
 
 ---
@@ -221,6 +223,23 @@
 
 ---
 
+## tb_admin_log
+
+| 컬럼 | 타입 | 설명 |
+|---|---|---|
+| `log_num` | INT PK AI | 로그 번호 |
+| `admin_num` | INT FK → tb_user (SET NULL) | 수행 관리자 (계정 삭제돼도 로그 보존) |
+| `action` | VARCHAR(100) NOT NULL | 수행 액션 (`DELETE /api/admin/community/:id`) |
+| `target_type` | VARCHAR(30) NULL | 대상 종류 (community·comment·user) |
+| `target_num` | INT NULL | 대상 번호 |
+| `reason` | VARCHAR(255) NULL | 처리 사유 |
+| `created_at` | DATETIME DEFAULT NOW() | 수행 일시 |
+
+**인덱스**: `idx_admin_log_created_at (created_at DESC)` — 최신순 조회용
+**기록 시점**: `AdminLogInterceptor`가 POST·PATCH·PUT·DELETE **성공 시에만** 자동 기록
+
+---
+
 ## 관계 다이어그램 (요약)
 
 ```
@@ -236,4 +255,5 @@ tb_user ──< tb_review_like >── tb_review
 tb_user ──< tb_chat_room_member >── tb_chat_room
 tb_community ──< tb_community_image
 tb_review ──< tb_review_image
+tb_user ──< tb_admin_log (admin_num, SET NULL)
 ```
