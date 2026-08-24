@@ -1,10 +1,11 @@
 # Work Log
 
 > 세션 시작: 2026-04-16
-> 마지막 업데이트: 2026-08-18 09:14
+> 마지막 업데이트: 2026-08-24 09:50
 
 ## 기능 목록
 
+- [x] 테스트 실행 환경 복구 — ai-server pytest 의존성·conftest 추가로 .env 없는 환경(CI)에서 실행 가능하게 수정, python.md에 테스트 규칙 명문화 (server jest 8개·ai-server pytest 15개 통과)
 - [x] README·메인 FAQ 최신화 — FAQ가 출시 완료된 기능(로그인·저장·공유·모바일)을 '예정'으로 안내하던 stale 내용 전면 재작성(5→8문항), README에 반응형·WebSocket 게이트웨이 항목 추가
 
 - [x] CLAUDE.md GC 정리 — 74→61줄(Workflow를 harness.md로 분리), railway·harness 누락 등 stale 수정
