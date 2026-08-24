@@ -36,6 +36,11 @@ export class User {
   @Column({ type: 'enum', enum: Role, default: Role.User })
   role!: Role;
 
+  // 정지 만료 시각 — NULL이면 정상. 미래 시각이면 로그인이 차단된다
+  // 영구 정지는 먼 미래 날짜로 설정한다 (별도 플래그를 두지 않아 판정 로직이 하나로 유지됨)
+  @Column({ name: 'suspended_until', type: 'datetime', nullable: true })
+  suspendedUntil!: Date | null;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
 }

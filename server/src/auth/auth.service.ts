@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   Logger,
   UnauthorizedException,
@@ -292,7 +293,14 @@ export class AuthService {
     await this.socialRepo.delete({ user: { userNum } as User, provider });
   }
 
+  // 토큰 발급 직전에 정지 여부를 확인한다 — 일반 로그인·소셜 로그인이 모두
+  // 이 지점을 지나므로, 로그인 경로가 늘어나도 정지 검사가 빠지지 않는다
   private sign(user: User): string {
+    if (user.suspendedUntil && user.suspendedUntil.getTime() > Date.now()) {
+      const until = user.suspendedUntil.toLocaleString('ko-KR');
+      this.logger.warn(`정지 계정 로그인 시도 — user:${user.userNum}`);
+      throw new ForbiddenException(`정지된 계정입니다 (해제: ${until})`);
+    }
     return this.jwtService.sign({
       sub: user.userNum,
       email: user.email,

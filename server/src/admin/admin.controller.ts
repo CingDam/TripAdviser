@@ -12,8 +12,11 @@ import {
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { AdminReportService } from './admin-report.service';
+import { AdminStatsService } from './admin-stats.service';
+import { AdminUserService } from './admin-user.service';
 import { AdminService } from './admin.service';
 import { HandleReportDto } from './dto/handle-report.dto';
+import { SuspendUserDto } from './dto/suspend-user.dto';
 import { Roles } from './decorators/roles.decorator';
 import { RolesGuard } from './guards/roles.guard';
 import { AdminLogInterceptor } from './interceptors/admin-log.interceptor';
@@ -35,6 +38,8 @@ export class AdminController {
   constructor(
     private readonly adminService: AdminService,
     private readonly reportService: AdminReportService,
+    private readonly statsService: AdminStatsService,
+    private readonly userService: AdminUserService,
   ) {}
 
   // GET /api/admin/me — 관리자 권한 확인용. 프론트 라우트 가드가 호출한다
@@ -77,5 +82,37 @@ export class AdminController {
     @Body() dto: HandleReportDto,
   ) {
     return this.reportService.handle(id, req.user.userNum, dto);
+  }
+
+  // GET /api/admin/stats — 대시보드 지표 (회원·일정·게시글 수, 가입 추이, 인기 도시)
+  @Get('stats')
+  getStats() {
+    return this.statsService.getStats();
+  }
+
+  // GET /api/admin/users — 회원 목록 (?page=1&limit=20&keyword=검색어)
+  @Get('users')
+  findUsers(
+    @Query('page') pageStr?: string,
+    @Query('limit') limitStr?: string,
+    @Query('keyword') keyword?: string,
+  ) {
+    const page = pageStr !== undefined ? Math.max(1, Number(pageStr)) : 1;
+    const limit =
+      limitStr !== undefined
+        ? Math.min(MAX_LIMIT, Math.max(1, Number(limitStr)))
+        : DEFAULT_LIMIT;
+    return this.userService.findAll(page, limit, keyword);
+  }
+
+  // PATCH /api/admin/users/:id/suspend — 회원 정지 (days=0이면 해제)
+  // AdminLogInterceptor가 이 호출을 tb_admin_log에 자동 기록한다
+  @Patch('users/:id/suspend')
+  suspendUser(
+    @Param('id', ParseIntPipe) id: number,
+    @Req() req: AuthRequest,
+    @Body() dto: SuspendUserDto,
+  ) {
+    return this.userService.suspend(id, req.user.userNum, dto);
   }
 }

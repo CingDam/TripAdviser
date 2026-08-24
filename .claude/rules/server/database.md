@@ -37,6 +37,7 @@
 | `profile_img` | VARCHAR(255) NULL | 프로필 이미지 URL |
 | `is_verified` | TINYINT(1) DEFAULT 0 | 이메일 인증 여부 (0=미인증, 1=인증) |
 | `role` | ENUM('user','admin') DEFAULT 'user' | 권한 — 승격은 DB 직접 UPDATE로만 |
+| `suspended_until` | DATETIME NULL | 정지 만료 시각 — 미래면 로그인 차단, NULL이면 정상 |
 | `created_at` | DATETIME DEFAULT NOW() | 가입일 |
 
 ---

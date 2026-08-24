@@ -4,6 +4,7 @@ import { JwtService } from '@nestjs/jwt';
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   UnauthorizedException,
 } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
@@ -251,11 +252,57 @@ describe('AuthService', () => {
         accessToken: 'signed.jwt.token',
       });
     });
+
+    // 정지 계정 — 비밀번호가 맞아도 토큰이 나가면 안 된다
+    it('정지된 계정은 비밀번호가 맞아도 토큰을 발급하지 않는다', async () => {
+      userRepo.findOneBy.mockResolvedValue({
+        userNum: USER_NUM,
+        email: EMAIL,
+        pw: await bcrypt.hash(dto.pw, 10),
+        suspendedUntil: new Date(Date.now() + 86_400_000),
+      });
+
+      await expect(service.login(dto)).rejects.toThrow(ForbiddenException);
+    });
+
+    it('정지가 만료된 계정은 다시 로그인할 수 있다', async () => {
+      userRepo.findOneBy.mockResolvedValue({
+        userNum: USER_NUM,
+        email: EMAIL,
+        pw: await bcrypt.hash(dto.pw, 10),
+        // 어제 만료 — 별도 해제 작업 없이 자동으로 풀려야 한다
+        suspendedUntil: new Date(Date.now() - 86_400_000),
+      });
+
+      await expect(service.login(dto)).resolves.toEqual({
+        accessToken: 'signed.jwt.token',
+      });
+    });
   });
 
   // ── 소셜 로그인 ───────────────────────────────────────────────────────────
 
   describe('socialLogin', () => {
+    // 정지 검사가 sign()에 있어 소셜 경로에서도 동일하게 막혀야 한다
+    it('정지된 계정은 소셜 로그인도 차단한다', async () => {
+      socialRepo.findOne.mockResolvedValue({
+        user: {
+          userNum: USER_NUM,
+          suspendedUntil: new Date(Date.now() + 86_400_000),
+        },
+      });
+
+      await expect(
+        service.socialLogin({
+          provider: 'google',
+          providerId: 'gid',
+          email: EMAIL,
+          name: '홍길동',
+          profileImg: null,
+        } as SocialProfile),
+      ).rejects.toThrow(ForbiddenException);
+    });
+
     it('이미 연동된 소셜 계정이면 새 계정을 만들지 않는다', async () => {
       socialRepo.findOne.mockResolvedValue({
         user: { userNum: USER_NUM },

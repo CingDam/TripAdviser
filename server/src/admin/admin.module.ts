@@ -4,8 +4,11 @@ import { Comment } from '../community/entities/comment.entity';
 import { Community } from '../community/entities/community.entity';
 import { Report } from '../community/entities/report.entity';
 import { Review } from '../review/entities/review.entity';
+import { Plan } from '../plan/entities/plan.entity';
 import { User } from '../user/entities/user.entity';
 import { AdminReportService } from './admin-report.service';
+import { AdminStatsService } from './admin-stats.service';
+import { AdminUserService } from './admin-user.service';
 import { AdminController } from './admin.controller';
 import { AdminService } from './admin.service';
 import { AdminLog } from './entities/admin-log.entity';
@@ -23,12 +26,15 @@ import { AdminLogInterceptor } from './interceptors/admin-log.interceptor';
       Community,
       Comment,
       Review,
+      Plan,
     ]),
   ],
   controllers: [AdminController],
   providers: [
     AdminService,
     AdminReportService,
+    AdminStatsService,
+    AdminUserService,
     RolesGuard,
     AdminLogInterceptor,
   ],
