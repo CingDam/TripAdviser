@@ -1,6 +1,16 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import {
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  FileText,
+  MessageSquare,
+  Star,
+  Trash2,
+  Undo2,
+} from 'lucide-react';
 import Button from '@/components/common/Button';
 import { useSnackbar } from '@/components/common/SnackbarProvider';
 import { nestApi } from '@/config/api.config';
@@ -22,6 +32,13 @@ const TARGET_LABEL: Record<ReportTargetType, string> = {
   community: '게시글',
   comment: '댓글',
   review: '리뷰',
+};
+
+// 대상 종류를 색상이 아닌 아이콘으로도 구분한다
+const TARGET_ICON: Record<ReportTargetType, React.ReactNode> = {
+  community: <FileText size={11} />,
+  comment: <MessageSquare size={11} />,
+  review: <Star size={11} />,
 };
 
 const PAGE_LIMIT = 20;
@@ -94,7 +111,11 @@ export default function ReportListClient() {
         </div>
       ) : reports.length === 0 ? (
         <div className="rounded-3xl border border-[#DBEAFE]/60 dark:border-white/8 bg-white dark:bg-[#2c2c2e] py-20 text-center">
-          <p className="text-4xl mb-3">✨</p>
+          <CheckCircle2
+            size={40}
+            aria-hidden="true"
+            className="mx-auto mb-3 text-[#2563EB]/40 dark:text-[#60A5FA]/40"
+          />
           <p className="text-base font-semibold text-[#0f172a] dark:text-white/90">
             처리할 신고가 없습니다
           </p>
@@ -107,12 +128,14 @@ export default function ReportListClient() {
               className="rounded-2xl border border-[#DBEAFE]/60 dark:border-white/8 bg-white dark:bg-[#2c2c2e] p-6 transition-all duration-200 hover:shadow-lg"
             >
               <div className="flex flex-wrap items-center gap-2 mb-3">
-                <span className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#EFF6FF] text-[#2563EB] dark:bg-white/8 dark:text-[#60A5FA]">
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#EFF6FF] text-[#2563EB] dark:bg-white/8 dark:text-[#60A5FA]">
+                  {TARGET_ICON[r.targetType]}
                   {TARGET_LABEL[r.targetType]}
                 </span>
                 {/* 색상만으로 상태를 전달하지 않도록 텍스트를 함께 표기 */}
                 {r.targetDeleted && (
-                  <span className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-red-50 text-red-500 dark:bg-red-500/10 dark:text-red-400">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-red-50 text-red-500 dark:bg-red-500/10 dark:text-red-400">
+                    <Trash2 size={11} />
                     삭제됨
                   </span>
                 )}
@@ -137,6 +160,7 @@ export default function ReportListClient() {
                   disabled={pendingNum === r.reportNum}
                   onClick={() => void handle(r.reportNum, 'delete')}
                 >
+                  <Trash2 size={13} />
                   삭제
                 </Button>
                 <Button
@@ -145,6 +169,7 @@ export default function ReportListClient() {
                   disabled={pendingNum === r.reportNum}
                   onClick={() => void handle(r.reportNum, 'dismiss')}
                 >
+                  <Undo2 size={13} />
                   반려
                 </Button>
               </div>
@@ -161,6 +186,7 @@ export default function ReportListClient() {
             disabled={page <= 1}
             onClick={() => setPage((p) => p - 1)}
           >
+            <ChevronLeft size={14} />
             이전
           </Button>
           <span className="text-sm text-[#0f172a]/50 dark:text-white/30">
@@ -173,6 +199,7 @@ export default function ReportListClient() {
             onClick={() => setPage((p) => p + 1)}
           >
             다음
+            <ChevronRight size={14} />
           </Button>
         </div>
       )}

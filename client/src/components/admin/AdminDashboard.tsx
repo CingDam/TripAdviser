@@ -2,6 +2,13 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import {
+  ArrowRight,
+  FileText,
+  Flag,
+  Map,
+  Users,
+} from 'lucide-react';
 import { nestApi } from '@/config/api.config';
 
 interface AdminStats {
@@ -27,18 +34,21 @@ const BAR_MAX_HEIGHT = 96;
 const BAR_MIN_HEIGHT = 2;
 
 const StatCard = ({
+  icon,
   label,
   value,
   sub,
 }: {
+  icon: React.ReactNode;
   label: string;
   value: number | null;
   sub?: string;
 }) => (
   <div className="rounded-2xl border border-[#DBEAFE]/60 dark:border-white/8 bg-white dark:bg-[#2c2c2e] p-6">
-    <p className="text-sm font-semibold text-[#0f172a]/50 dark:text-white/30">
-      {label}
-    </p>
+    <div className="flex items-center gap-2 text-[#0f172a]/50 dark:text-white/30">
+      {icon}
+      <p className="text-sm font-semibold">{label}</p>
+    </div>
     <p className="mt-2 text-3xl font-extrabold text-[#0f172a] dark:text-white/90">
       {value?.toLocaleString('ko-KR') ?? '—'}
     </p>
@@ -92,6 +102,7 @@ export default function AdminDashboard() {
       {/* 주요 지표 */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <StatCard
+          icon={<Users size={16} />}
           label="회원"
           value={stats?.totalUsers ?? null}
           sub={
@@ -100,20 +111,30 @@ export default function AdminDashboard() {
               : undefined
           }
         />
-        <StatCard label="일정" value={stats?.totalPlans ?? null} />
-        <StatCard label="게시글" value={stats?.totalPosts ?? null} />
+        <StatCard
+          icon={<Map size={16} />}
+          label="일정"
+          value={stats?.totalPlans ?? null}
+        />
+        <StatCard
+          icon={<FileText size={16} />}
+          label="게시글"
+          value={stats?.totalPosts ?? null}
+        />
         <Link
           href="/admin/reports"
           className="rounded-2xl border border-[#DBEAFE]/60 dark:border-white/8 bg-white dark:bg-[#2c2c2e] p-6 transition-all duration-200 hover:shadow-lg hover:scale-[1.02] focus-visible:ring-2 focus-visible:ring-[#2563EB]"
         >
-          <p className="text-sm font-semibold text-[#0f172a]/50 dark:text-white/30">
-            미처리 신고
-          </p>
+          <div className="flex items-center gap-2 text-[#0f172a]/50 dark:text-white/30">
+            <Flag size={16} />
+            <p className="text-sm font-semibold">미처리 신고</p>
+          </div>
           <p className="mt-2 text-3xl font-extrabold text-[#0f172a] dark:text-white/90">
             {pendingCount?.toLocaleString('ko-KR') ?? '—'}
           </p>
-          <p className="mt-1 text-xs text-[#2563EB] dark:text-[#60A5FA]">
-            처리하러 가기 →
+          <p className="mt-1 flex items-center gap-1 text-xs text-[#2563EB] dark:text-[#60A5FA]">
+            처리하러 가기
+            <ArrowRight size={12} />
           </p>
         </Link>
       </div>
@@ -193,15 +214,19 @@ export default function AdminDashboard() {
       <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
         <Link
           href="/admin/users"
-          className="rounded-2xl border border-[#DBEAFE]/60 dark:border-white/8 bg-white dark:bg-[#2c2c2e] px-6 py-5 text-sm font-semibold text-[#0f172a] dark:text-white/90 transition-all duration-200 hover:shadow-lg hover:scale-[1.01] focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+          className="flex items-center gap-2 rounded-2xl border border-[#DBEAFE]/60 dark:border-white/8 bg-white dark:bg-[#2c2c2e] px-6 py-5 text-sm font-semibold text-[#0f172a] dark:text-white/90 transition-all duration-200 hover:shadow-lg hover:scale-[1.01] focus-visible:ring-2 focus-visible:ring-[#2563EB]"
         >
-          회원 관리 →
+          <Users size={16} className="text-[#2563EB] dark:text-[#60A5FA]" />
+          회원 관리
+          <ArrowRight size={14} className="ml-auto" />
         </Link>
         <Link
           href="/admin/reports"
-          className="rounded-2xl border border-[#DBEAFE]/60 dark:border-white/8 bg-white dark:bg-[#2c2c2e] px-6 py-5 text-sm font-semibold text-[#0f172a] dark:text-white/90 transition-all duration-200 hover:shadow-lg hover:scale-[1.01] focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+          className="flex items-center gap-2 rounded-2xl border border-[#DBEAFE]/60 dark:border-white/8 bg-white dark:bg-[#2c2c2e] px-6 py-5 text-sm font-semibold text-[#0f172a] dark:text-white/90 transition-all duration-200 hover:shadow-lg hover:scale-[1.01] focus-visible:ring-2 focus-visible:ring-[#2563EB]"
         >
-          신고 처리 →
+          <Flag size={16} className="text-[#2563EB] dark:text-[#60A5FA]" />
+          신고 처리
+          <ArrowRight size={14} className="ml-auto" />
         </Link>
       </div>
 

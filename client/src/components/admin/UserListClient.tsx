@@ -1,6 +1,15 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Search,
+  ShieldCheck,
+  Ban,
+  MailWarning,
+  UserX,
+} from 'lucide-react';
 import Button from '@/components/common/Button';
 import { useSnackbar } from '@/components/common/SnackbarProvider';
 import { nestApi } from '@/config/api.config';
@@ -103,6 +112,7 @@ export default function UserListClient() {
           className="flex-1 rounded-xl border border-[#DBEAFE] dark:border-white/10 bg-white dark:bg-[#2c2c2e] px-4 py-2.5 text-sm text-[#0f172a] dark:text-white/90 placeholder:text-[#0f172a]/30 dark:placeholder:text-white/20 focus-visible:ring-2 focus-visible:ring-[#2563EB] outline-none"
         />
         <Button variant="primary" onClick={search}>
+          <Search size={14} />
           검색
         </Button>
       </div>
@@ -118,6 +128,11 @@ export default function UserListClient() {
         </div>
       ) : users.length === 0 ? (
         <div className="rounded-3xl border border-[#DBEAFE]/60 dark:border-white/8 bg-white dark:bg-[#2c2c2e] py-20 text-center">
+          <UserX
+            size={40}
+            aria-hidden="true"
+            className="mx-auto mb-3 text-[#0f172a]/25 dark:text-white/20"
+          />
           <p className="text-base font-semibold text-[#0f172a] dark:text-white/90">
             검색 결과가 없습니다
           </p>
@@ -138,17 +153,20 @@ export default function UserListClient() {
                   </span>
                   {/* 상태는 색상만이 아니라 텍스트로도 구분한다 */}
                   {isAdmin && (
-                    <span className="px-2 py-0.5 rounded-lg text-xs font-semibold bg-[#EFF6FF] text-[#2563EB] dark:bg-white/8 dark:text-[#60A5FA]">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-semibold bg-[#EFF6FF] text-[#2563EB] dark:bg-white/8 dark:text-[#60A5FA]">
+                      <ShieldCheck size={11} />
                       관리자
                     </span>
                   )}
                   {suspended && (
-                    <span className="px-2 py-0.5 rounded-lg text-xs font-semibold bg-red-50 text-red-500 dark:bg-red-500/10 dark:text-red-400">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-semibold bg-red-50 text-red-500 dark:bg-red-500/10 dark:text-red-400">
+                      <Ban size={11} />
                       정지됨
                     </span>
                   )}
                   {!u.isVerified && (
-                    <span className="px-2 py-0.5 rounded-lg text-xs font-semibold bg-gray-100 text-gray-500 dark:bg-white/8 dark:text-white/40">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-semibold bg-gray-100 text-gray-500 dark:bg-white/8 dark:text-white/40">
+                      <MailWarning size={11} />
                       미인증
                     </span>
                   )}
@@ -202,6 +220,7 @@ export default function UserListClient() {
             disabled={page <= 1}
             onClick={() => setPage((p) => p - 1)}
           >
+            <ChevronLeft size={14} />
             이전
           </Button>
           <span className="text-sm text-[#0f172a]/50 dark:text-white/30">
@@ -214,6 +233,7 @@ export default function UserListClient() {
             onClick={() => setPage((p) => p + 1)}
           >
             다음
+            <ChevronRight size={14} />
           </Button>
         </div>
       )}

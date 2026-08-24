@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { ShieldOff } from 'lucide-react';
 import { nestApi } from '@/config/api.config';
 import { useAuthStore } from '@/store/useAuthStore';
 
@@ -57,7 +58,11 @@ export default function AdminGate({ children }: { children: React.ReactNode }) {
   if (!allowed) {
     return (
       <div className="max-w-5xl mx-auto px-4 py-24 text-center">
-        <p className="text-5xl mb-4">🔒</p>
+        <ShieldOff
+          size={48}
+          aria-hidden="true"
+          className="mx-auto mb-4 text-[#0f172a]/25 dark:text-white/20"
+        />
         <h1 className="text-2xl font-bold tracking-tight text-[#0f172a] dark:text-white/90">
           접근 권한이 없습니다
         </h1>
