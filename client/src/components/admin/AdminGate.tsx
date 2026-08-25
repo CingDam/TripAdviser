@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ShieldOff } from 'lucide-react';
-import { nestApi } from '@/config/api.config';
+import { useIsAdmin } from '@/hooks/useIsAdmin';
 import { useAuthStore } from '@/store/useAuthStore';
 
 // 관리자 여부를 서버에 확인한 뒤 children을 렌더한다.
@@ -13,30 +13,12 @@ export default function AdminGate({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const token = useAuthStore((s) => s.token);
   const hasHydrated = useAuthStore((s) => s._hasHydrated);
-  const [allowed, setAllowed] = useState<boolean | null>(null);
+  const allowed = useIsAdmin();
 
   useEffect(() => {
-    // sessionStorage 복원 전에는 판단하지 않는다 — 새로고침 시 오판으로 튕기는 것 방지
-    if (!hasHydrated) return;
-
-    if (!token) {
-      router.replace('/login');
-      return;
-    }
-
-    let cancelled = false;
-    nestApi
-      .get('/admin/me')
-      .then(() => {
-        if (!cancelled) setAllowed(true);
-      })
-      .catch(() => {
-        if (!cancelled) setAllowed(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
+    // 미로그인은 권한 안내가 아니라 로그인 페이지로 보낸다
+    // 복원 전에는 token이 null이라 오판하므로 hasHydrated를 기다린다
+    if (hasHydrated && !token) router.replace('/login');
   }, [hasHydrated, token, router]);
 
   if (allowed === null) {

@@ -1,10 +1,11 @@
 'use client';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
-import { Globe, Menu, X, Sun, Moon, UserCircle, LogOut, Bell, Heart, MessageSquare } from 'lucide-react';
+import { Globe, Menu, X, Sun, Moon, UserCircle, LogOut, Bell, Heart, MessageSquare, ShieldCheck } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { useTheme } from './ThemeProvider';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useIsAdmin } from '@/hooks/useIsAdmin';
 import { useSnackbar } from './SnackbarProvider';
 import usePlanStore from '@/store/usePlanStore';
 import { useNotification } from '@/hook/useNotification';
@@ -26,6 +27,8 @@ export const Header = () => {
   const router = useRouter();
   const pathname = usePathname();
   const { token, userEmail, userName, clearAuth } = useAuthStore();
+  // 관리자에게만 관리 메뉴를 노출 — 서버가 role을 판정한다 (JWT에는 role이 없다)
+  const isAdmin = useIsAdmin();
   const { show } = useSnackbar();
   const dayPlans = usePlanStore((s) => s.dayPlans);
   const setShowExitGuard = usePlanStore((s) => s.setShowExitGuard);
@@ -193,6 +196,18 @@ export const Header = () => {
                   )}
                 </div>
 
+                {/* 관리자에게만 보이는 관리 메뉴 — 숨김은 보안이 아니다.
+                    /admin 직접 접근은 서버 RolesGuard가 막는다 */}
+                {isAdmin && (
+                  <Link
+                    href="/admin"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-medium text-[#2563EB] dark:text-[#60A5FA] hover:bg-[#EFF6FF] dark:hover:bg-white/8 transition-all duration-200"
+                  >
+                    <ShieldCheck size={16} />
+                    관리자
+                  </Link>
+                )}
+
                 {/* 유저네임 클릭 시 마이페이지로 이동 */}
                 <Link
                   href="/mypage"
@@ -287,6 +302,19 @@ export const Header = () => {
               </Link>
             ))}
           </div>
+          {/* 관리자 메뉴는 별도 행 — 로그인/마이페이지 행과 섞이지 않게 한다 */}
+          {mounted && isLoggedIn && isAdmin && (
+            <div className="px-2.5 pt-2 border-t border-[#DBEAFE]/50 dark:border-white/8">
+              <Link
+                href="/admin"
+                onClick={() => setMenuOpen(false)}
+                className="flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:bg-[#EFF6FF] dark:hover:bg-white/8 transition-all"
+              >
+                <ShieldCheck size={15} />
+                관리자 페이지
+              </Link>
+            </div>
+          )}
           <div className="px-2.5 pb-2.5 flex gap-2 border-t border-[#DBEAFE]/50 dark:border-white/8 pt-2">
             {!mounted ? null : isLoggedIn ? (
               <>
