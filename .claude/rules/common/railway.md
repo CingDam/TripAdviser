@@ -9,9 +9,10 @@ type: project
 이 프로젝트는 Railway에 **3개 서비스**로 분리 배포한다.
 
 ```
-client/      → Railway Service "planit-client"
-server/      → Railway Service "planit-server"
-ai-server/   → Railway Service "planit-ai"
+client/      → Railway Service "Next"   (tripit.up.railway.app)
+server/      → Railway Service "Nest"   (nest-production-504b.up.railway.app)
+ai-server/   → Railway Service "fastApi"
+             + Service "MySQL" (mysql-volume) · "Redis" (redis-volume)
 ```
 
 ## 배포 구조
@@ -20,11 +21,11 @@ Railway 대시보드에서 각 서비스마다 **Root Directory**를 다르게 �
 
 | 서비스 | Root Directory | Build | Start |
 |---|---|---|---|
-| planit-client | `client` | `npm run build` | `npm start` |
-| planit-server | `server` | `npm run build` | `npm run start:prod` |
-| planit-ai | `ai-server` | `pip install -r requirements.txt` | `uvicorn main:app --host 0.0.0.0 --port $PORT` |
+| Next | `client` | `npm run build` | `npm start` |
+| Nest | `server` | `npm run build` | `npm run start:prod` |
+| fastApi | `ai-server` | `pip install -r requirements.txt` | `uvicorn main:app --host 0.0.0.0 --port $PORT` |
 
-## 환경변수 — planit-server
+## 환경변수 — Nest (server)
 
 ```env
 PORT=3001
@@ -41,30 +42,30 @@ MAIL_HOST=smtp.gmail.com
 MAIL_PORT=587
 MAIL_USER=<이메일>
 MAIL_PASS=<앱 비밀번호>
-CLIENT_URL=https://<planit-client Railway 도메인>
+CLIENT_URL=https://tripit.up.railway.app
 ```
 
-## 환경변수 — planit-client
+## 환경변수 — Next (client)
 
 ```env
 NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=<API Key>
 NEXT_PUBLIC_GOOGLE_MAPS_ID=<Map ID>
-NEXT_PUBLIC_NEST_URL=https://<planit-server Railway 도메인>
-NEXT_PUBLIC_FASTAPI_URL=https://<planit-ai Railway 도메인>
+NEXT_PUBLIC_NEST_URL=https://nest-production-504b.up.railway.app
+NEXT_PUBLIC_FASTAPI_URL=https://<fastApi Railway 도메인>
 ```
 
 > 환율은 open.er-api.com(무인증·무료)을 쓰므로 API 키 환경변수가 필요 없다.
 
 > `NEXT_PUBLIC_` 접두사는 빌드 시 번들에 포함되므로 **빌드 전**에 Railway에 설정해야 한다.
 
-## 환경변수 — planit-ai
+## 환경변수 — fastApi (ai-server)
 
 ```env
 GEMINI_API_KEY=<Gemini API Key>
 GOOGLE_MAPS_API_KEY=<Google Maps API Key>
 ```
 
-## Redis (planit-server)
+## Redis (Nest)
 
 인증코드·소셜 연동 코드 저장소로 Redis를 쓴다. Railway **Redis 플러그인**을 추가하고
 `REDIS_URL`을 내부 참조(`${{Redis.REDIS_URL}}`)로 주입한다.
@@ -82,6 +83,8 @@ await this.codeStore.set(verifyKey(email), { code, verified: false }, CODE_TTL_M
 
 - `maxmemory-policy`는 **`noeviction`을 유지한다** — 인증코드가 LRU로 축출되면
   사용자 인증이 조용히 깨진다. 만료는 각 키의 TTL로만 관리한다
+  (Railway Redis 플러그인 기본값이 `noeviction`이라 별도 설정은 불필요 —
+  플러그인 Data 탭에서 `CONFIG GET maxmemory-policy`로 확인할 수 있다)
 - 로컬은 `docker compose up -d`로 같은 이미지를 띄운다 (환경별 분기 코드를 두지 않는다)
 
 ## CORS 관리
