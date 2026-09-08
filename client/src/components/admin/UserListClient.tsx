@@ -83,9 +83,12 @@ const SuspendState = ({ user }: { user: AdminUserItem }) =>
 // 정지 버튼 — 프리셋 3개를 행마다 펼치면 표가 버튼으로 뒤덮여서 드롭다운으로 접는다
 const SuspendMenu = ({
   disabled,
+  dropUp,
   onSelect,
 }: {
   disabled: boolean;
+  // 마지막 행 — 아래로 열면 표 밖으로 나가므로 위로 펼친다
+  dropUp: boolean;
   onSelect: (days: number) => void;
 }) => {
   const [open, setOpen] = useState(false);
@@ -116,7 +119,9 @@ const SuspendMenu = ({
       {open && (
         <div
           role="menu"
-          className="absolute right-0 z-10 mt-1 w-24 overflow-hidden rounded-xl border border-[#DBEAFE] bg-white shadow-lg dark:border-white/10 dark:bg-[#2c2c2e]"
+          className={`absolute right-0 z-10 w-24 overflow-hidden rounded-xl border border-[#DBEAFE] bg-white shadow-lg dark:border-white/10 dark:bg-[#2c2c2e] ${
+            dropUp ? 'bottom-full mb-1' : 'mt-1'
+          }`}
         >
           {SUSPEND_PRESETS.map((p) => (
             <button
@@ -233,24 +238,26 @@ export default function UserListClient() {
           </p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-[#DBEAFE]/60 bg-white dark:border-white/8 dark:bg-[#2c2c2e]">
+        <div className="rounded-xl border border-[#DBEAFE]/60 bg-white dark:border-white/8 dark:bg-[#2c2c2e]">
+          {/* overflow-hidden을 쓰지 않는다 — 정지 드롭다운이 컨테이너 경계에서 잘린다.
+              모서리는 헤더·마지막 행 셀의 반경으로 처리한다 */}
           {/* 데스크탑 — 정렬된 컬럼으로 20행을 훑기 쉽게 한다 */}
           <table className="hidden w-full text-sm md:table">
             <thead>
               <tr className="border-b border-[#DBEAFE]/60 text-left text-xs font-semibold text-[#0f172a]/45 dark:border-white/8 dark:text-white/30">
-                <th className="px-4 py-2.5 font-semibold">회원</th>
+                <th className="rounded-tl-xl px-4 py-2.5 font-semibold">회원</th>
                 <th className="px-4 py-2.5 font-semibold">이메일</th>
                 <th className="px-4 py-2.5 font-semibold">가입일</th>
                 <th className="px-4 py-2.5 font-semibold">상태</th>
                 {/* 액션 컬럼 — 내용 폭에 맞춰 좁히되, w-px로 짜내면 버튼 글자가 접힌다 */}
-                <th className="w-0 px-4 py-2.5 whitespace-nowrap" />
+                <th className="w-0 rounded-tr-xl px-4 py-2.5 whitespace-nowrap" />
               </tr>
             </thead>
             <tbody className="divide-y divide-[#DBEAFE]/50 dark:divide-white/8">
-              {users.map((u) => (
+              {users.map((u, i) => (
                 <tr
                   key={u.userNum}
-                  className="transition-colors hover:bg-[#EFF6FF]/40 dark:hover:bg-white/[0.03]"
+                  className="transition-colors last:[&>td:first-child]:rounded-bl-xl last:[&>td:last-child]:rounded-br-xl hover:bg-[#EFF6FF]/40 dark:hover:bg-white/[0.03]"
                 >
                   <td className="px-4 py-2.5">
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -284,6 +291,7 @@ export default function UserListClient() {
                       ) : (
                         <SuspendMenu
                           disabled={pendingNum === u.userNum}
+                          dropUp={i === users.length - 1 && users.length > 1}
                           onSelect={(days) => void suspend(u.userNum, days)}
                         />
                       ))}
