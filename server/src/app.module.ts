@@ -4,7 +4,10 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
+import { ThrottlerStorageRedisService } from '@nest-lab/throttler-storage-redis';
+import Redis from 'ioredis';
 import { RedisModule } from './common/redis/redis.module';
+import { REDIS_CLIENT } from './common/redis/redis.constants';
 import { CommonModule } from './common/common.module';
 import { AuthModule } from './auth/auth.module';
 import { ChatModule } from './chat/chat.module';
@@ -25,7 +28,16 @@ import { AdminModule } from './admin/admin.module';
 
     // Rate Limiting — 기본 60회/분, 인증 엔드포인트는 @Throttle로 별도 제한
     RedisModule,
-    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 60 }]),
+    // 저장소를 Redis로 둔다 — 기본 인메모리는 인스턴스마다 카운터가 따로 놀아
+    // 스케일아웃 시 실효 제한이 인스턴스 수만큼 뚫린다(브루트포스 방지가 무력화).
+    // RedisModule이 export하는 클라이언트를 재사용해 연결을 늘리지 않는다
+    ThrottlerModule.forRootAsync({
+      inject: [REDIS_CLIENT],
+      useFactory: (redis: Redis) => ({
+        throttlers: [{ ttl: 60_000, limit: 60 }],
+        storage: new ThrottlerStorageRedisService(redis),
+      }),
+    }),
 
     // TypeORM — DB 연결 설정은 .env에서만 관리
     TypeOrmModule.forRootAsync({
