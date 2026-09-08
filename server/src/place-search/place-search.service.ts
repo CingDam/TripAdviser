@@ -98,7 +98,7 @@ function nearbyCacheKey(
   radius: number,
 ): string {
   const r = (n: number) => n.toFixed(NEARBY_COORD_PRECISION);
-  return `${r(lat)},${r(lng)}|${category}|${radius}`;
+  return `places:nearby:${r(lat)},${r(lng)}|${category}|${radius}`;
 }
 
 // 두 좌표 사이 직선거리(km) — resolve 결과가 도시 범위 내인지 검증용
@@ -433,7 +433,7 @@ export class PlaceSearchService {
     const includedType = category ? RESOLVE_TYPE_MAP[category] : undefined;
 
     // 캐시 키 — 정규화한 (장소명·도시·카테고리). 같은 입력은 항상 같은 결과라 안전
-    const cacheKey = `${name.trim().toLowerCase()}|${city.trim().toLowerCase()}|${category ?? ''}`;
+    const cacheKey = `places:resolve:${name.trim().toLowerCase()}|${city.trim().toLowerCase()}|${category ?? ''}`;
     const cached = await this.cache.get<{ value: PlaceSearchResult | null }>(
       cacheKey,
     );
