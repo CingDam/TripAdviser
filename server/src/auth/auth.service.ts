@@ -16,6 +16,7 @@ import { SocialLogin, SocialProvider } from './entities/social-login.entity';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { MailService } from './mail.service';
+import { CodeStore } from '../common/redis/code-store';
 
 export interface SocialProfile {
   provider: SocialProvider;
@@ -34,26 +35,24 @@ const CODE_TTL_MS = 5 * 60 * 1000;
 // 소셜 연동 코드 만료 시간 (ms)
 const LINK_CODE_TTL_MS = 5 * 60 * 1000;
 
+// expiresAt 필드가 없는 이유 — 만료를 Redis TTL에 위임했다.
+// 값에 만료 시각을 같이 두면 TTL과 두 벌로 관리돼 어긋난다
 interface VerificationEntry {
   code: string;
-  expiresAt: Date;
   verified: boolean;
 }
 
 interface LinkCodeEntry {
   userNum: number;
-  expiresAt: Date;
 }
+
+// Redis 키 네임스페이스 — 다른 용도(캐시 등)와 섞이지 않게 접두사를 붙인다
+const verifyKey = (email: string) => `auth:verify:${email}`;
+const linkKey = (code: string) => `auth:link:${code}`;
 
 @Injectable()
 export class AuthService {
   private readonly logger = new Logger(AuthService.name);
-
-  // 인증코드 임시 저장소 — 서버 재시작 시 초기화됨 (프로덕션에서는 Redis로 교체)
-  private readonly verificationMap = new Map<string, VerificationEntry>();
-
-  // 소셜 연동 코드 임시 저장소
-  private readonly linkCodeMap = new Map<string, LinkCodeEntry>();
 
   constructor(
     @InjectRepository(User) private readonly userRepo: Repository<User>,
@@ -61,6 +60,9 @@ export class AuthService {
     private readonly socialRepo: Repository<SocialLogin>,
     private readonly jwtService: JwtService,
     private readonly mailService: MailService,
+    // 인증코드·연동코드 저장소 — 프로세스 메모리가 아니라 Redis에 둔다.
+    // 재배포·크래시로 진행 중이던 인증이 무효화되던 문제를 없앤다
+    private readonly codeStore: CodeStore,
   ) {}
 
   async sendVerification(email: string): Promise<void> {
@@ -69,32 +71,35 @@ export class AuthService {
 
     // 6자리 랜덤 숫자 코드
     const code = String(Math.floor(100000 + Math.random() * 900000));
-    this.verificationMap.set(email, {
-      code,
-      expiresAt: new Date(Date.now() + CODE_TTL_MS),
-      verified: false,
-    });
+    await this.codeStore.set<VerificationEntry>(
+      verifyKey(email),
+      { code, verified: false },
+      CODE_TTL_MS,
+    );
 
     await this.mailService.sendVerificationCode(email, code);
   }
 
-  verifyCode(email: string, code: string): void {
-    const entry = this.verificationMap.get(email);
+  async verifyCode(email: string, code: string): Promise<void> {
+    const key = verifyKey(email);
+    const entry = await this.codeStore.get<VerificationEntry>(key);
+    // 만료된 키는 Redis가 이미 지웠으므로 없는 것과 구분되지 않는다 —
+    // 두 경우 모두 재요청을 안내한다
     if (!entry) throw new BadRequestException('인증코드를 먼저 요청해 주세요');
-    if (new Date() > entry.expiresAt) {
-      this.verificationMap.delete(email);
-      throw new BadRequestException(
-        '인증코드가 만료되었습니다. 다시 요청해 주세요',
-      );
-    }
     if (entry.code !== code)
       throw new BadRequestException('인증코드가 올바르지 않습니다');
 
-    entry.verified = true;
+    // update — 남은 TTL을 유지한다. 다시 set하면 인증 성공이 만료를 5분 연장한다
+    await this.codeStore.update<VerificationEntry>(key, {
+      ...entry,
+      verified: true,
+    });
   }
 
   async register(dto: RegisterDto): Promise<{ accessToken: string }> {
-    const entry = this.verificationMap.get(dto.email);
+    const entry = await this.codeStore.get<VerificationEntry>(
+      verifyKey(dto.email),
+    );
     if (!entry?.verified) {
       throw new BadRequestException('이메일 인증을 먼저 완료해 주세요');
     }
@@ -116,7 +121,7 @@ export class AuthService {
     const saved = await this.userRepo.save(user);
 
     // 가입 완료 후 인증 항목 제거
-    this.verificationMap.delete(dto.email);
+    await this.codeStore.delete(verifyKey(dto.email));
 
     this.logger.log(`회원가입 완료 — user:${saved.userNum} (${dto.email})`);
     return { accessToken: this.sign(saved) };
@@ -217,33 +222,32 @@ export class AuthService {
 
   // ── 소셜 연동 코드 ──────────────────────────────────────────
 
-  generateLinkCode(userNum: number): string {
+  async generateLinkCode(userNum: number): Promise<string> {
     const code = randomBytes(16).toString('hex');
-    this.linkCodeMap.set(code, {
-      userNum,
-      expiresAt: new Date(Date.now() + LINK_CODE_TTL_MS),
-    });
+    await this.codeStore.set<LinkCodeEntry>(
+      linkKey(code),
+      { userNum },
+      LINK_CODE_TTL_MS,
+    );
     return code;
   }
 
-  isValidLinkCode(code: string): boolean {
-    const entry = this.linkCodeMap.get(code);
-    if (!entry) return false;
-    if (new Date() > entry.expiresAt) {
-      this.linkCodeMap.delete(code);
-      return false;
-    }
-    return true;
+  async isValidLinkCode(code: string): Promise<boolean> {
+    // 만료 시 Redis가 키를 지우므로 별도 만료 검사·삭제가 필요 없다
+    const entry = await this.codeStore.get<LinkCodeEntry>(linkKey(code));
+    return entry !== null;
   }
 
   async linkSocial(code: string, profile: SocialProfile): Promise<void> {
-    const entry = this.linkCodeMap.get(code);
-    if (!entry || new Date() > entry.expiresAt) {
+    const key = linkKey(code);
+    const entry = await this.codeStore.get<LinkCodeEntry>(key);
+    if (!entry) {
       throw new BadRequestException(
         '연동 코드가 만료되었습니다. 다시 시도해 주세요',
       );
     }
-    this.linkCodeMap.delete(code);
+    // 연동 코드는 1회용 — 검증 직후 삭제해 재사용을 막는다
+    await this.codeStore.delete(key);
 
     // 이미 다른 계정에 연동된 소셜 ID인지 확인
     const existingBySocial = await this.socialRepo.findOne({

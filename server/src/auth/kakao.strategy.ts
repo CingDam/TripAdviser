@@ -48,7 +48,7 @@ export class KakaoStrategy extends PassportStrategy(Strategy, 'kakao') {
     };
 
     const state = req.query?.state as string | undefined;
-    if (state && this.authService.isValidLinkCode(state)) {
+    if (state && (await this.authService.isValidLinkCode(state))) {
       return { linkMode: true, profile: socialProfile };
     }
 

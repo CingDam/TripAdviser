@@ -18,7 +18,7 @@ cd server && npm run start:dev    # localhost:3001
 
 ```
 client/     Next.js 15 App Router
-server/     NestJS
+server/     NestJS (MySQL·MongoDB·Redis)
 ai-server/  FastAPI + Gemini 2.5 (챗봇 Agent: tool=Flash·답변=Pro 하이브리드)
 ```
 

@@ -44,6 +44,8 @@ env/
 .env
 .env.*
 .env.local
+# 비밀값이 없는 템플릿 — 새 환경에서 필요한 변수 목록을 알리려면 커밋돼야 한다
+!.env.example
 .env.development.local
 .env.test.local
 .env.production.local

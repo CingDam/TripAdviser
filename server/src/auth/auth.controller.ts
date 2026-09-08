@@ -72,8 +72,8 @@ export class AuthController {
 
   @Post('verify-code')
   @HttpCode(200)
-  verifyCode(@Body() dto: VerifyCodeDto) {
-    this.authService.verifyCode(dto.email, dto.code);
+  async verifyCode(@Body() dto: VerifyCodeDto) {
+    await this.authService.verifyCode(dto.email, dto.code);
     return { verified: true };
   }
 
@@ -131,20 +131,20 @@ export class AuthController {
   @Post('link-init/:provider')
   @HttpCode(200)
   @UseGuards(AuthGuard('jwt'))
-  linkInit(@Req() req: JwtRequest) {
-    const code = this.authService.generateLinkCode(req.user.userNum);
+  async linkInit(@Req() req: JwtRequest) {
+    const code = await this.authService.generateLinkCode(req.user.userNum);
     return { code };
   }
 
   // step 2: 브라우저가 이 URL로 이동 → OAuth 제공자로 리다이렉트 (linkCode를 state로 전달)
   @Get('google/link')
-  googleLinkStart(
+  async googleLinkStart(
     @Query('lk') code: string,
     @Req() req: Request,
     @Res() res: Response,
     @Next() next: NextFunction,
   ) {
-    if (!this.authService.isValidLinkCode(code)) {
+    if (!(await this.authService.isValidLinkCode(code))) {
       res.redirect(`${this.clientUrl}/mypage?error=invalid_link`);
       return;
     }
@@ -156,13 +156,13 @@ export class AuthController {
   }
 
   @Get('kakao/link')
-  kakaoLinkStart(
+  async kakaoLinkStart(
     @Query('lk') code: string,
     @Req() req: Request,
     @Res() res: Response,
     @Next() next: NextFunction,
   ) {
-    if (!this.authService.isValidLinkCode(code)) {
+    if (!(await this.authService.isValidLinkCode(code))) {
       res.redirect(`${this.clientUrl}/mypage?error=invalid_link`);
       return;
     }
@@ -170,13 +170,13 @@ export class AuthController {
   }
 
   @Get('naver/link')
-  naverLinkStart(
+  async naverLinkStart(
     @Query('lk') code: string,
     @Req() req: Request,
     @Res() res: Response,
     @Next() next: NextFunction,
   ) {
-    if (!this.authService.isValidLinkCode(code)) {
+    if (!(await this.authService.isValidLinkCode(code))) {
       res.redirect(`${this.clientUrl}/mypage?error=invalid_link`);
       return;
     }

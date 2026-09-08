@@ -1,0 +1,17 @@
+# 로컬 개발용 Redis — 운영은 Railway Redis 플러그인을 쓴다.
+# 실행: docker compose up -d
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: planit-redis
+    ports:
+      - '6379:6379'
+    # 인증코드가 축출되면 사용자 인증이 조용히 깨진다 —
+    # LRU 축출을 켜지 않고 만료는 각 키의 TTL로만 관리한다
+    command: redis-server --maxmemory-policy noeviction
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 3s
+      retries: 5

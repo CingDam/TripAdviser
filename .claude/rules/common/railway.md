@@ -36,6 +36,7 @@ DB_NAME=tripit
 MONGODB_URI=mongodb+srv://<user>:<pw>@<host>/<db>?appName=<app>
 JWT_SECRET=<강력한 랜덤 키>
 JWT_EXPIRES_IN=7d
+REDIS_URL=${{Redis.REDIS_URL}}
 MAIL_HOST=smtp.gmail.com
 MAIL_PORT=587
 MAIL_USER=<이메일>
@@ -62,6 +63,26 @@ NEXT_PUBLIC_FASTAPI_URL=https://<planit-ai Railway 도메인>
 GEMINI_API_KEY=<Gemini API Key>
 GOOGLE_MAPS_API_KEY=<Google Maps API Key>
 ```
+
+## Redis (planit-server)
+
+인증코드·소셜 연동 코드 저장소로 Redis를 쓴다. Railway **Redis 플러그인**을 추가하고
+`REDIS_URL`을 내부 참조(`${{Redis.REDIS_URL}}`)로 주입한다.
+
+프로세스 메모리(`Map`)에 두면 **재배포·크래시마다 진행 중이던 인증이 무효화된다**
+(`railway.json`의 `restartPolicyType: ON_FAILURE`로 크래시 시 자동 재시작된다).
+
+```
+# X — 배포가 나가는 순간 사용자가 받은 인증 메일이 무효가 된다
+private readonly verificationMap = new Map<string, VerificationEntry>();
+
+# O — Redis에 TTL과 함께 저장. 만료 청소 로직도 불필요해진다
+await this.codeStore.set(verifyKey(email), { code, verified: false }, CODE_TTL_MS);
+```
+
+- `maxmemory-policy`는 **`noeviction`을 유지한다** — 인증코드가 LRU로 축출되면
+  사용자 인증이 조용히 깨진다. 만료는 각 키의 TTL로만 관리한다
+- 로컬은 `docker compose up -d`로 같은 이미지를 띄운다 (환경별 분기 코드를 두지 않는다)
 
 ## CORS 관리
 

@@ -188,6 +188,33 @@ ALTER TABLE `tb_user`
 엔티티를 고쳤으면 `document/migration_{기능}.sql` 추가와 `rules/server/database.md`
 갱신까지가 한 작업 단위다.
 
+## Redis에 만료 상태를 둘 때 — 값 갱신은 KEEPTTL로
+
+인증코드처럼 "TTL이 곧 보안 제한"인 값은, 값을 갱신할 때 TTL을 다시 주면
+**만료가 무한히 연장된다.** 코드를 반복 재인증하는 것만으로 5분 제한이 무력화된다.
+빌드·기존 테스트는 전부 통과하므로 조용히 새어나간다.
+
+```typescript
+// X — 인증 성공이 만료를 5분 연장한다. 반복하면 제한이 사라진다
+await this.redis.set(key, JSON.stringify({ ...entry, verified: true }), 'PX', TTL_MS);
+
+// O — KEEPTTL로 값만 교체하고 남은 만료 시간을 유지한다
+await this.redis.set(key, JSON.stringify({ ...entry, verified: true }), 'KEEPTTL');
+```
+
+만료 시각을 값 안에도 함께 저장하지 않는다 — TTL과 두 벌로 관리돼 어긋난다.
+만료 판정은 Redis TTL 하나에만 맡긴다.
+
+### 용도별로 장애 대응이 반대다
+
+```typescript
+// 인증·권한 — 실패를 전파한다. 삼키면 인증이 조용히 우회된다
+await this.redis.set(key, value, 'PX', ttl);
+
+// 캐시 — 실패를 삼키고 원본을 호출한다. 캐시가 없어도 기능은 동작해야 한다
+try { await this.redis.get(key); } catch { /* 무시하고 API 직접 호출 */ }
+```
+
 ## 권한 검사는 JWT가 아닌 DB에서 읽는다
 
 JWT에 role을 넣으면 **토큰을 회수할 수 없어** 권한 강등이 만료(`JWT_EXPIRES_IN=7d`)까지

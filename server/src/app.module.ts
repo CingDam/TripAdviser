@@ -4,6 +4,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
+import { RedisModule } from './common/redis/redis.module';
 import { CommonModule } from './common/common.module';
 import { AuthModule } from './auth/auth.module';
 import { ChatModule } from './chat/chat.module';
@@ -23,6 +24,7 @@ import { AdminModule } from './admin/admin.module';
     ConfigModule.forRoot({ isGlobal: true }),
 
     // Rate Limiting — 기본 60회/분, 인증 엔드포인트는 @Throttle로 별도 제한
+    RedisModule,
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 60 }]),
 
     // TypeORM — DB 연결 설정은 .env에서만 관리

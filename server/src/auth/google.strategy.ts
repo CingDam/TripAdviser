@@ -38,7 +38,7 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
 
     // state가 유효한 연동 코드면 링크 모드 — 컨트롤러에서 linkSocial 처리
     const state = req.query?.state as string | undefined;
-    if (state && this.authService.isValidLinkCode(state)) {
+    if (state && (await this.authService.isValidLinkCode(state))) {
       return { linkMode: true, profile: socialProfile };
     }
 
