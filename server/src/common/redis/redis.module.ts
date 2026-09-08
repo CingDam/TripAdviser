@@ -2,6 +2,7 @@ import { Global, Module, OnApplicationShutdown } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ModuleRef } from '@nestjs/core';
 import Redis from 'ioredis';
+import { CacheStore } from './cache-store';
 import { CodeStore } from './code-store';
 import { RedisCodeStore } from './redis-code-store';
 import { REDIS_CLIENT } from './redis.constants';
@@ -20,8 +21,9 @@ import { REDIS_CLIENT } from './redis.constants';
         }),
     },
     { provide: CodeStore, useClass: RedisCodeStore },
+    CacheStore,
   ],
-  exports: [REDIS_CLIENT, CodeStore],
+  exports: [REDIS_CLIENT, CodeStore, CacheStore],
 })
 export class RedisModule implements OnApplicationShutdown {
   constructor(private readonly moduleRef: ModuleRef) {}

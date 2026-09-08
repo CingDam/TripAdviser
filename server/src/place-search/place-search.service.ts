@@ -1,6 +1,7 @@
 import { Injectable, Logger, BadRequestException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import axios from 'axios';
+import { CacheStore } from '../common/redis/cache-store';
 
 const PLACES_URL = 'https://places.googleapis.com/v1/places:searchText';
 const NEARBY_URL = 'https://places.googleapis.com/v1/places:searchNearby';
@@ -77,6 +78,10 @@ const NEARBY_TYPE_MAP: Record<string, string[]> = {
   문화: ['museum', 'art_gallery', 'cultural_center'],
 };
 
+// 도시 좌표 캐시 TTL — 도시 중심 좌표는 사실상 불변이라 길게 잡는다.
+// 도시명이 사용자 자유 입력이라 키 공간이 무한한데, 기존 Map에는 TTL·상한이 없어
+// 오타·장난 입력까지 프로세스 메모리에 영구 적재됐다
+const GEOCODE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 // resolve 결과 캐시 TTL — 장소 폐업·이전을 하루 단위로 반영. 무료(Basic) 티어라
 // 비용보다 자동생성 반복 시 레이턴시·할당량 절감이 목적
 const RESOLVE_TTL_MS = 24 * 60 * 60 * 1000;
@@ -115,32 +120,27 @@ function haversineKm(
 @Injectable()
 export class PlaceSearchService {
   private readonly logger = new Logger(PlaceSearchService.name);
-  // 도시명 → 중심 좌표 캐시 — 같은 도시 반복 resolve 시 Geocoding 재호출 방지
-  private readonly cityCoordCache = new Map<
-    string,
-    { lat: number; lng: number } | null
-  >();
-  // resolve 결과 캐시 — 같은 (장소명·도시·카테고리) 재변환 시 Places 재호출 방지
-  // 정상 결과(찾음/못 찾음)만 저장. 에러(타임아웃·429)는 저장 안 함 — 다음에 재시도 가능해야 함
-  private readonly resolveCache = new Map<
-    string,
-    { value: PlaceSearchResult | null; at: number }
-  >();
-  // nearby 결과 캐시 — 같은 (라운딩 좌표·카테고리·반경) 재조회 시 Places 재호출 방지
-  // 동선교정·챗봇추천이 같은 중심을 반복 조회하는 패턴을 흡수. 에러는 저장 안 함
-  private readonly nearbyCache = new Map<
-    string,
-    { value: NearbyPlace[]; at: number }
-  >();
 
-  constructor(private readonly config: ConfigService) {}
+  constructor(
+    private readonly config: ConfigService,
+    // 캐시를 Redis에 둔다 — 프로세스 메모리에 두면 배포마다 리셋돼
+    // Google API 과금 절감이 매번 0에서 다시 시작된다.
+    // 정상 결과(찾음/못 찾음)만 저장하고 에러(타임아웃·429)는 저장하지 않는다 —
+    // 다음 호출에서 재시도가 가능해야 하기 때문
+    private readonly cache: CacheStore,
+  ) {}
 
   // 도시명을 중심 좌표로 변환 — resolve 결과의 지역 검증·bias용. 실패 시 null
   private async geocodeCity(
     city: string,
   ): Promise<{ lat: number; lng: number } | null> {
-    const key = city.trim().toLowerCase();
-    if (this.cityCoordCache.has(key)) return this.cityCoordCache.get(key)!;
+    const key = `places:geo:${city.trim().toLowerCase()}`;
+    // 찾음/못 찾음을 모두 캐싱한다. JSON으로 오가므로 "미조회"와 "조회했지만 없음"을
+    // null 하나로 구분할 수 없어, 값을 { loc } 래퍼에 담아 구분한다
+    const cached = await this.cache.get<{
+      loc: { lat: number; lng: number } | null;
+    }>(key);
+    if (cached) return cached.loc;
 
     const apiKey = this.config.getOrThrow<string>('GOOGLE_MAPS_API_KEY');
     try {
@@ -152,11 +152,11 @@ export class PlaceSearchService {
         timeout: 8_000,
       });
       const loc = data.results?.[0]?.geometry?.location ?? null;
-      this.cityCoordCache.set(key, loc);
+      await this.cache.set(key, { loc }, GEOCODE_TTL_MS);
       return loc;
     } catch (err: unknown) {
+      // 에러는 캐싱하지 않는다 — 다음 호출에서 재시도할 수 있어야 한다
       this.logger.warn(`도시 geocode 실패 — city:${city} error:${String(err)}`);
-      this.cityCoordCache.set(key, null);
       return null;
     }
   }
@@ -244,8 +244,8 @@ export class PlaceSearchService {
     const includedTypes = NEARBY_TYPE_MAP[category] ?? ['point_of_interest'];
 
     const cacheKey = nearbyCacheKey(lat, lng, category, radiusMeters);
-    const cached = this.nearbyCache.get(cacheKey);
-    if (cached && Date.now() - cached.at < NEARBY_TTL_MS) return cached.value;
+    const cached = await this.cache.get<NearbyPlace[]>(cacheKey);
+    if (cached) return cached;
 
     try {
       const { data } = await axios.post<{ places?: Record<string, unknown>[] }>(
@@ -297,7 +297,7 @@ export class PlaceSearchService {
         `nearby 검색 완료 — category:${category} lat:${lat} lng:${lng} results:${places.length}개`,
       );
       // 성공 응답만 캐싱(빈 배열 포함). 에러는 catch에서 저장 안 함 — 다음 재시도 보존
-      this.nearbyCache.set(cacheKey, { value: places, at: Date.now() });
+      await this.cache.set(cacheKey, places, NEARBY_TTL_MS);
       return places;
     } catch (err: unknown) {
       this.logger.error(
@@ -317,8 +317,8 @@ export class PlaceSearchService {
 
     // category 자리에 'transit' 고정 — 일반 nearby와 키 충돌 방지
     const cacheKey = nearbyCacheKey(lat, lng, 'transit', radiusMeters);
-    const cached = this.nearbyCache.get(cacheKey);
-    if (cached && Date.now() - cached.at < NEARBY_TTL_MS) return cached.value;
+    const cached = await this.cache.get<NearbyPlace[]>(cacheKey);
+    if (cached) return cached;
 
     try {
       const { data } = await axios.post<{ places?: Record<string, unknown>[] }>(
@@ -366,7 +366,7 @@ export class PlaceSearchService {
       this.logger.log(
         `nearby-transit 검색 완료 — lat:${lat} lng:${lng} results:${places.length}개`,
       );
-      this.nearbyCache.set(cacheKey, { value: places, at: Date.now() });
+      await this.cache.set(cacheKey, places, NEARBY_TTL_MS);
       return places;
     } catch (err: unknown) {
       this.logger.error(`nearby-transit 검색 실패 — error:${String(err)}`);
@@ -434,14 +434,16 @@ export class PlaceSearchService {
 
     // 캐시 키 — 정규화한 (장소명·도시·카테고리). 같은 입력은 항상 같은 결과라 안전
     const cacheKey = `${name.trim().toLowerCase()}|${city.trim().toLowerCase()}|${category ?? ''}`;
-    const cached = this.resolveCache.get(cacheKey);
-    if (cached && Date.now() - cached.at < RESOLVE_TTL_MS) return cached.value;
+    const cached = await this.cache.get<{ value: PlaceSearchResult | null }>(
+      cacheKey,
+    );
+    if (cached) return cached.value;
 
     // 정상 결과(찾음/못 찾음)만 캐싱 — catch의 에러 null은 호출하지 않아 다음 재시도 보존
-    const cache = (
+    const cache = async (
       value: PlaceSearchResult | null,
-    ): PlaceSearchResult | null => {
-      this.resolveCache.set(cacheKey, { value, at: Date.now() });
+    ): Promise<PlaceSearchResult | null> => {
+      await this.cache.set(cacheKey, { value }, RESOLVE_TTL_MS);
       return value;
     };
 
@@ -485,7 +487,7 @@ export class PlaceSearchService {
       );
 
       const candidates = data.places ?? [];
-      if (candidates.length === 0) return cache(null);
+      if (candidates.length === 0) return await cache(null);
 
       const parsed = candidates.map((p) => {
         const loc = (p['location'] as Record<string, number>) ?? {};
@@ -512,7 +514,7 @@ export class PlaceSearchService {
         this.logger.warn(
           `resolve 도시 범위 밖 — name:${name} city:${city} 후보 전부 ${CITY_RADIUS_KM}km 초과로 폐기`,
         );
-        return cache(null);
+        return await cache(null);
       }
 
       // 스코어링 — 카테고리 타입 일치(+2), 장소명 포함 일치(+1)
@@ -532,7 +534,7 @@ export class PlaceSearchService {
       scored.sort((a, b) => b.score - a.score);
       // 도시 범위 검증을 통과한 후보 중 최고 점수 — score 0이어도 반환
       // (도트 불일치 케이스: "돈키호테" ↔ "ドン・キホーテ" 등 한자·가나 불일치)
-      return cache(scored[0].place);
+      return await cache(scored[0].place);
     } catch (err: unknown) {
       this.logger.error(
         `장소 resolve 실패 — name:${name} category:${category ?? '없음'} error:${String(err)}`,
