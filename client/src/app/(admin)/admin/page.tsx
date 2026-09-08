@@ -1,10 +1,6 @@
-import AdminGate from '@/components/admin/AdminGate';
 import AdminDashboard from '@/components/admin/AdminDashboard';
 
-const AdminPage = () => (
-  <AdminGate>
-    <AdminDashboard />
-  </AdminGate>
-);
+// 권한 검사는 (admin)/layout.tsx의 AdminGate가 담당한다
+const AdminPage = () => <AdminDashboard />;
 
 export default AdminPage;

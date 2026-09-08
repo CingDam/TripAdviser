@@ -1,13 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  Ban,
   ChevronLeft,
   ChevronRight,
+  MailWarning,
   Search,
   ShieldCheck,
-  Ban,
-  MailWarning,
   UserX,
 } from 'lucide-react';
 import Button from '@/components/common/Button';
@@ -35,6 +35,89 @@ const SUSPEND_PRESETS = [
 // 타입 가드로 선언 — 호출부에서 until이 string으로 좁혀져 non-null 단언이 필요 없다
 const isSuspended = (until: string | null): until is string =>
   until !== null && new Date(until).getTime() > Date.now();
+
+const BADGE = 'inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-semibold';
+
+// 상태 배지 — 색상만이 아니라 아이콘·텍스트로도 구분한다
+const StatusBadges = ({ user }: { user: AdminUserItem }) => (
+  <>
+    {user.role === 'admin' && (
+      <span className={`${BADGE} bg-[#EFF6FF] text-[#2563EB] dark:bg-white/8 dark:text-[#60A5FA]`}>
+        <ShieldCheck size={10} />
+        관리자
+      </span>
+    )}
+    {isSuspended(user.suspendedUntil) && (
+      <span className={`${BADGE} bg-red-50 text-red-500 dark:bg-red-500/10 dark:text-red-400`}>
+        <Ban size={10} />
+        정지됨
+      </span>
+    )}
+    {!user.isVerified && (
+      <span className={`${BADGE} bg-gray-100 text-gray-500 dark:bg-white/8 dark:text-white/40`}>
+        <MailWarning size={10} />
+        미인증
+      </span>
+    )}
+  </>
+);
+
+// 정지 버튼 — 프리셋 3개를 행마다 펼치면 표가 버튼으로 뒤덮여서 드롭다운으로 접는다
+const SuspendMenu = ({
+  disabled,
+  onSelect,
+}: {
+  disabled: boolean;
+  onSelect: (days: number) => void;
+}) => {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    // 바깥을 클릭하면 닫는다 — 표에 행이 많아 열린 메뉴가 겹쳐 보이는 것을 막는다
+    const onDown = (e: MouseEvent) => {
+      if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
+  }, [open]);
+
+  return (
+    <div ref={wrapRef} className="relative">
+      <Button
+        variant="danger"
+        size="sm"
+        disabled={disabled}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        onClick={() => setOpen((v) => !v)}
+      >
+        정지
+      </Button>
+      {open && (
+        <div
+          role="menu"
+          className="absolute right-0 z-10 mt-1 w-24 overflow-hidden rounded-xl border border-[#DBEAFE] bg-white shadow-lg dark:border-white/10 dark:bg-[#2c2c2e]"
+        >
+          {SUSPEND_PRESETS.map((p) => (
+            <button
+              key={p.days}
+              role="menuitem"
+              className="block w-full cursor-pointer px-3 py-2 text-left text-xs text-[#0f172a]/70 transition-colors hover:bg-[#EFF6FF] hover:text-red-500 dark:text-white/60 dark:hover:bg-white/8 dark:hover:text-red-400"
+              onClick={() => {
+                setOpen(false);
+                onSelect(p.days);
+              }}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
 
 export default function UserListClient() {
   const { show } = useSnackbar();
@@ -87,21 +170,18 @@ export default function UserListClient() {
   const totalPages = Math.max(1, Math.ceil(total / PAGE_LIMIT));
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-12">
-      <div className="mb-8">
-        <p className="text-sm font-semibold text-[#2563EB] dark:text-[#60A5FA] mb-2 tracking-widest uppercase">
-          Users
-        </p>
-        <h1 className="text-3xl font-extrabold tracking-tight text-[#0f172a] dark:text-white/90">
+    <div>
+      <div className="mb-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <h1 className="text-xl font-bold tracking-tight text-[#0f172a] dark:text-white/90">
           회원 관리
         </h1>
-        <p className="mt-2 text-sm text-[#0f172a]/50 dark:text-white/30">
+        <span className="text-sm tabular-nums text-[#0f172a]/45 dark:text-white/30">
           총 {total.toLocaleString('ko-KR')}명
-        </p>
+        </span>
       </div>
 
       {/* 검색 — Enter 또는 버튼 클릭 시점에만 조회한다 */}
-      <div className="mb-6 flex gap-2">
+      <div className="mb-4 flex max-w-md gap-2">
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
@@ -109,80 +189,112 @@ export default function UserListClient() {
             if (e.key === 'Enter') search();
           }}
           placeholder="이름 또는 이메일 검색"
-          className="flex-1 rounded-xl border border-[#DBEAFE] dark:border-white/10 bg-white dark:bg-[#2c2c2e] px-4 py-2.5 text-sm text-[#0f172a] dark:text-white/90 placeholder:text-[#0f172a]/30 dark:placeholder:text-white/20 focus-visible:ring-2 focus-visible:ring-[#2563EB] outline-none"
+          className="flex-1 rounded-xl border border-[#DBEAFE] bg-white px-3 py-2 text-sm text-[#0f172a] outline-none placeholder:text-[#0f172a]/30 focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-white/10 dark:bg-[#2c2c2e] dark:text-white/90 dark:placeholder:text-white/20"
         />
-        <Button variant="primary" onClick={search}>
+        <Button variant="primary" size="sm" onClick={search}>
           <Search size={14} />
           검색
         </Button>
       </div>
 
       {loading ? (
-        <div className="space-y-3">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <div
-              key={i}
-              className="h-20 rounded-2xl bg-gray-200 dark:bg-white/10 animate-pulse"
-            />
+        <div className="space-y-2">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <div key={i} className="h-12 animate-pulse rounded-lg bg-gray-200 dark:bg-white/10" />
           ))}
         </div>
       ) : users.length === 0 ? (
-        <div className="rounded-3xl border border-[#DBEAFE]/60 dark:border-white/8 bg-white dark:bg-[#2c2c2e] py-20 text-center">
+        <div className="rounded-xl border border-[#DBEAFE]/60 bg-white py-20 text-center dark:border-white/8 dark:bg-[#2c2c2e]">
           <UserX
-            size={40}
+            size={36}
             aria-hidden="true"
             className="mx-auto mb-3 text-[#0f172a]/25 dark:text-white/20"
           />
-          <p className="text-base font-semibold text-[#0f172a] dark:text-white/90">
+          <p className="text-sm font-semibold text-[#0f172a] dark:text-white/90">
             검색 결과가 없습니다
           </p>
         </div>
       ) : (
-        <ul className="space-y-3">
-          {users.map((u) => {
-            const suspended = isSuspended(u.suspendedUntil);
-            const isAdmin = u.role === 'admin';
-            return (
-              <li
-                key={u.userNum}
-                className="rounded-2xl border border-[#DBEAFE]/60 dark:border-white/8 bg-white dark:bg-[#2c2c2e] p-5 transition-all duration-200 hover:shadow-lg"
-              >
-                <div className="flex flex-wrap items-center gap-2 mb-2">
+        <div className="overflow-hidden rounded-xl border border-[#DBEAFE]/60 bg-white dark:border-white/8 dark:bg-[#2c2c2e]">
+          {/* 데스크탑 — 정렬된 컬럼으로 20행을 훑기 쉽게 한다 */}
+          <table className="hidden w-full text-sm md:table">
+            <thead>
+              <tr className="border-b border-[#DBEAFE]/60 text-left text-xs font-semibold text-[#0f172a]/45 dark:border-white/8 dark:text-white/30">
+                <th className="px-4 py-2.5 font-semibold">회원</th>
+                <th className="px-4 py-2.5 font-semibold">이메일</th>
+                <th className="px-4 py-2.5 font-semibold">가입일</th>
+                <th className="px-4 py-2.5 font-semibold">정지 해제</th>
+                <th className="w-px px-4 py-2.5" />
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#DBEAFE]/50 dark:divide-white/8">
+              {users.map((u) => (
+                <tr
+                  key={u.userNum}
+                  className="transition-colors hover:bg-[#EFF6FF]/40 dark:hover:bg-white/[0.03]"
+                >
+                  <td className="px-4 py-2.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-semibold text-[#0f172a] dark:text-white/90">
+                        {u.name}
+                      </span>
+                      <StatusBadges user={u} />
+                    </div>
+                  </td>
+                  <td className="max-w-[220px] truncate px-4 py-2.5 text-[#0f172a]/55 dark:text-white/35">
+                    {u.email ?? '(소셜 전용 계정)'}
+                  </td>
+                  <td className="px-4 py-2.5 tabular-nums text-[#0f172a]/45 dark:text-white/30">
+                    {new Date(u.createdAt).toLocaleDateString('ko-KR')}
+                  </td>
+                  <td className="px-4 py-2.5 text-xs tabular-nums text-[#0f172a]/45 dark:text-white/30">
+                    {isSuspended(u.suspendedUntil)
+                      ? new Date(u.suspendedUntil).toLocaleString('ko-KR')
+                      : '—'}
+                  </td>
+                  <td className="px-4 py-2.5">
+                    {/* 관리자 계정은 서버에서도 정지를 거부하므로 버튼을 노출하지 않는다 */}
+                    {u.role !== 'admin' &&
+                      (isSuspended(u.suspendedUntil) ? (
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          disabled={pendingNum === u.userNum}
+                          onClick={() => void suspend(u.userNum, 0)}
+                        >
+                          해제
+                        </Button>
+                      ) : (
+                        <SuspendMenu
+                          disabled={pendingNum === u.userNum}
+                          onSelect={(days) => void suspend(u.userNum, days)}
+                        />
+                      ))}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          {/* 모바일 — 표는 가로 스크롤이 필요해지므로 카드로 폴백한다 */}
+          <ul className="divide-y divide-[#DBEAFE]/50 md:hidden dark:divide-white/8">
+            {users.map((u) => (
+              <li key={u.userNum} className="p-4">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <span className="text-sm font-semibold text-[#0f172a] dark:text-white/90">
                     {u.name}
                   </span>
-                  {/* 상태는 색상만이 아니라 텍스트로도 구분한다 */}
-                  {isAdmin && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-semibold bg-[#EFF6FF] text-[#2563EB] dark:bg-white/8 dark:text-[#60A5FA]">
-                      <ShieldCheck size={11} />
-                      관리자
-                    </span>
-                  )}
-                  {suspended && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-semibold bg-red-50 text-red-500 dark:bg-red-500/10 dark:text-red-400">
-                      <Ban size={11} />
-                      정지됨
-                    </span>
-                  )}
-                  {!u.isVerified && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-semibold bg-gray-100 text-gray-500 dark:bg-white/8 dark:text-white/40">
-                      <MailWarning size={11} />
-                      미인증
-                    </span>
-                  )}
+                  <StatusBadges user={u} />
                 </div>
-
-                <p className="text-xs text-[#0f172a]/50 dark:text-white/30 break-all">
+                <p className="mt-1 text-xs break-all text-[#0f172a]/50 dark:text-white/30">
                   {u.email ?? '(소셜 전용 계정)'} · 가입{' '}
                   {new Date(u.createdAt).toLocaleDateString('ko-KR')}
                   {isSuspended(u.suspendedUntil) &&
                     ` · 해제 ${new Date(u.suspendedUntil).toLocaleString('ko-KR')}`}
                 </p>
-
-                {/* 관리자 계정은 서버에서도 정지를 거부하므로 버튼을 노출하지 않는다 */}
-                {!isAdmin && (
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {suspended ? (
+                {u.role !== 'admin' && (
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {isSuspended(u.suspendedUntil) ? (
                       <Button
                         variant="secondary"
                         size="sm"
@@ -207,13 +319,13 @@ export default function UserListClient() {
                   </div>
                 )}
               </li>
-            );
-          })}
-        </ul>
+            ))}
+          </ul>
+        </div>
       )}
 
       {totalPages > 1 && (
-        <div className="mt-8 flex items-center justify-center gap-3">
+        <div className="mt-6 flex items-center justify-center gap-3">
           <Button
             variant="ghost"
             size="sm"
@@ -223,7 +335,7 @@ export default function UserListClient() {
             <ChevronLeft size={14} />
             이전
           </Button>
-          <span className="text-sm text-[#0f172a]/50 dark:text-white/30">
+          <span className="text-sm tabular-nums text-[#0f172a]/50 dark:text-white/30">
             {page} / {totalPages}
           </span>
           <Button

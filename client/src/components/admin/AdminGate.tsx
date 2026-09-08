@@ -23,7 +23,7 @@ export default function AdminGate({ children }: { children: React.ReactNode }) {
 
   if (allowed === null) {
     return (
-      <div className="max-w-5xl mx-auto px-4 py-16">
+      <div className="py-4">
         <div className="h-8 w-48 rounded-xl bg-gray-200 dark:bg-white/10 animate-pulse" />
         <div className="mt-6 space-y-3">
           {Array.from({ length: 3 }).map((_, i) => (
@@ -39,7 +39,7 @@ export default function AdminGate({ children }: { children: React.ReactNode }) {
 
   if (!allowed) {
     return (
-      <div className="max-w-5xl mx-auto px-4 py-24 text-center">
+      <div className="py-24 text-center">
         <ShieldOff
           size={48}
           aria-hidden="true"
