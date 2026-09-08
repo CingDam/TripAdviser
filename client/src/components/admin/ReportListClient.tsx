@@ -166,7 +166,8 @@ export default function ReportListClient() {
                 <th className="px-4 py-2.5 font-semibold">내용</th>
                 <th className="w-44 px-4 py-2.5 font-semibold">신고자 · 사유</th>
                 <th className="w-36 px-4 py-2.5 font-semibold">신고 일시</th>
-                <th className="w-px px-4 py-2.5" />
+                {/* 액션 컬럼 — 내용 폭에 맞춰 좁히되, w-px로 짜내면 버튼 글자가 접힌다 */}
+                <th className="w-0 px-4 py-2.5 whitespace-nowrap" />
               </tr>
             </thead>
             <tbody className="divide-y divide-[#DBEAFE]/50 dark:divide-white/8">
@@ -190,7 +191,7 @@ export default function ReportListClient() {
                   <td className="px-4 py-3 align-top text-xs tabular-nums text-[#0f172a]/45 dark:text-white/30">
                     {new Date(r.createdAt).toLocaleString('ko-KR')}
                   </td>
-                  <td className="px-4 py-3 align-top">{actions(r)}</td>
+                  <td className="px-4 py-3 align-top whitespace-nowrap">{actions(r)}</td>
                 </tr>
               ))}
             </tbody>

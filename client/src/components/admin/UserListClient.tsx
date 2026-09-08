@@ -5,6 +5,7 @@ import {
   Ban,
   ChevronLeft,
   ChevronRight,
+  CircleCheck,
   MailWarning,
   Search,
   ShieldCheck,
@@ -38,19 +39,14 @@ const isSuspended = (until: string | null): until is string =>
 
 const BADGE = 'inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-semibold';
 
-// 상태 배지 — 색상만이 아니라 아이콘·텍스트로도 구분한다
+// 계정 속성 배지 — 색상만이 아니라 아이콘·텍스트로도 구분한다
+// 정지 여부는 별도 '상태' 컬럼(SuspendState)이 담당하므로 여기서 다루지 않는다
 const StatusBadges = ({ user }: { user: AdminUserItem }) => (
   <>
     {user.role === 'admin' && (
       <span className={`${BADGE} bg-[#EFF6FF] text-[#2563EB] dark:bg-white/8 dark:text-[#60A5FA]`}>
         <ShieldCheck size={10} />
         관리자
-      </span>
-    )}
-    {isSuspended(user.suspendedUntil) && (
-      <span className={`${BADGE} bg-red-50 text-red-500 dark:bg-red-500/10 dark:text-red-400`}>
-        <Ban size={10} />
-        정지됨
       </span>
     )}
     {!user.isVerified && (
@@ -61,6 +57,28 @@ const StatusBadges = ({ user }: { user: AdminUserItem }) => (
     )}
   </>
 );
+
+// 정지 상태 — 정상/정지됨 둘 중 하나를 항상 표기한다.
+// 빈칸(—)으로 두면 '정상'인지 '아직 안 불러온 것'인지 구분되지 않는다
+const SuspendState = ({ user }: { user: AdminUserItem }) =>
+  isSuspended(user.suspendedUntil) ? (
+    <div className="flex flex-col items-start gap-0.5">
+      <span className={`${BADGE} bg-red-50 text-red-500 dark:bg-red-500/10 dark:text-red-400`}>
+        <Ban size={10} />
+        정지됨
+      </span>
+      <span className="text-[11px] tabular-nums text-[#0f172a]/40 dark:text-white/25">
+        {new Date(user.suspendedUntil).toLocaleString('ko-KR')} 해제
+      </span>
+    </div>
+  ) : (
+    <span
+      className={`${BADGE} bg-[#EFF6FF]/70 text-[#0f172a]/45 dark:bg-white/5 dark:text-white/35`}
+    >
+      <CircleCheck size={10} />
+      정상
+    </span>
+  );
 
 // 정지 버튼 — 프리셋 3개를 행마다 펼치면 표가 버튼으로 뒤덮여서 드롭다운으로 접는다
 const SuspendMenu = ({
@@ -223,8 +241,9 @@ export default function UserListClient() {
                 <th className="px-4 py-2.5 font-semibold">회원</th>
                 <th className="px-4 py-2.5 font-semibold">이메일</th>
                 <th className="px-4 py-2.5 font-semibold">가입일</th>
-                <th className="px-4 py-2.5 font-semibold">정지 해제</th>
-                <th className="w-px px-4 py-2.5" />
+                <th className="px-4 py-2.5 font-semibold">상태</th>
+                {/* 액션 컬럼 — 내용 폭에 맞춰 좁히되, w-px로 짜내면 버튼 글자가 접힌다 */}
+                <th className="w-0 px-4 py-2.5 whitespace-nowrap" />
               </tr>
             </thead>
             <tbody className="divide-y divide-[#DBEAFE]/50 dark:divide-white/8">
@@ -247,12 +266,10 @@ export default function UserListClient() {
                   <td className="px-4 py-2.5 tabular-nums text-[#0f172a]/45 dark:text-white/30">
                     {new Date(u.createdAt).toLocaleDateString('ko-KR')}
                   </td>
-                  <td className="px-4 py-2.5 text-xs tabular-nums text-[#0f172a]/45 dark:text-white/30">
-                    {isSuspended(u.suspendedUntil)
-                      ? new Date(u.suspendedUntil).toLocaleString('ko-KR')
-                      : '—'}
-                  </td>
                   <td className="px-4 py-2.5">
+                    <SuspendState user={u} />
+                  </td>
+                  <td className="px-4 py-2.5 whitespace-nowrap">
                     {/* 관리자 계정은 서버에서도 정지를 거부하므로 버튼을 노출하지 않는다 */}
                     {u.role !== 'admin' &&
                       (isSuspended(u.suspendedUntil) ? (
@@ -285,12 +302,11 @@ export default function UserListClient() {
                     {u.name}
                   </span>
                   <StatusBadges user={u} />
+                  <SuspendState user={u} />
                 </div>
                 <p className="mt-1 text-xs break-all text-[#0f172a]/50 dark:text-white/30">
                   {u.email ?? '(소셜 전용 계정)'} · 가입{' '}
                   {new Date(u.createdAt).toLocaleDateString('ko-KR')}
-                  {isSuspended(u.suspendedUntil) &&
-                    ` · 해제 ${new Date(u.suspendedUntil).toLocaleString('ko-KR')}`}
                 </p>
                 {u.role !== 'admin' && (
                   <div className="mt-3 flex flex-wrap gap-2">

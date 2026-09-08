@@ -38,7 +38,7 @@ const Button = ({
   <button
     disabled={disabled}
     className={`
-      inline-flex items-center justify-center gap-1.5 font-semibold
+      inline-flex items-center justify-center gap-1.5 font-semibold whitespace-nowrap
       transition-all active:scale-95 cursor-pointer
       disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100
       ${VARIANT_STYLES[variant]}
