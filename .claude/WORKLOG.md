@@ -1,9 +1,11 @@
 # Work Log
 
 > 세션 시작: 2026-04-16
-> 마지막 업데이트: 2026-09-08 10:38
+> 마지막 업데이트: 2026-09-08 12:09
 
 ## 기능 목록
+
+- [x] Redis 도입 단계 2~4 — Places 캐시 3종(cityCoordCache는 TTL·상한 없이 무제한 증가하던 상태) · Throttler 저장소 · Socket.IO pub/sub 어댑터를 Redis로 이전. CacheStore는 장애를 삼켜 원본 API 호출(인증과 반대), 테스트 147개
 
 - [x] Redis 도입 단계 1 — 인증코드·소셜 연동 코드를 프로세스 메모리 Map → Redis 이전(CodeStore 추상화), KEEPTTL로 인증 성공 시 만료 무한연장 차단, 관련 메서드 async 전환. 테스트 142개 통과 (다음: 단계 2 Places 캐시)
 

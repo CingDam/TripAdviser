@@ -8,7 +8,7 @@
 실시간 통신    NestJS + Socket.IO (WebSocket)
 채팅방 메타    MySQL — tb_chat_room, tb_chat_room_member (기존 유지)
 채팅 기록      MongoDB Atlas — chat_messages 컬렉션
-브로커         없음 (서버 1대 기준 — 스케일아웃 시 Redis 추가)
+브로커         Redis pub/sub (@socket.io/redis-adapter — RedisIoAdapter)
 ```
 
 ## 모듈 구조
@@ -21,6 +21,30 @@ src/chat/
 └── schemas/
     └── message.schema.ts  Mongoose 스키마
 ```
+
+## Redis 어댑터
+
+`main.ts`에서 `RedisIoAdapter`를 `listen` 전에 연결한다. 브로커가 없으면
+A인스턴스에 붙은 사용자와 B인스턴스에 붙은 사용자가 같은 방에서 서로의
+메시지를 받지 못한다 (인스턴스 1대인 현재는 동작 차이 없음 — 스케일아웃 대비).
+
+pub/sub은 **전용 연결이 필요하다** — 구독 모드에 들어간 연결은 일반 명령을
+받지 못하므로 `RedisModule`의 공용 클라이언트를 재사용할 수 없다.
+`duplicate()`로 설정만 물려받아 2개를 새로 만든다.
+
+```typescript
+// X — 공용 클라이언트를 그대로 쓰면 다른 Redis 명령이 막힌다
+createAdapter(redisClient, redisClient);
+
+// O — duplicate()로 pub/sub 전용 연결을 만든다
+const pubClient = base.duplicate();
+const subClient = base.duplicate();
+```
+
+종료 시에는 **Socket.IO 서버를 먼저 닫고 pub/sub을 끊는다**(`close()`에서
+`super.close()` 후 `quit()`). 순서가 반대면 어댑터가 이미 닫힌 연결에
+명령을 보내 `Connection is closed`가 난다. 종료 경로의 `quit()` 예외는
+무해하므로 삼킨다 — 던지면 정상 종료가 실패로 보인다.
 
 ## Mongoose 스키마 규칙
 

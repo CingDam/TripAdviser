@@ -31,6 +31,7 @@ export class RedisModule implements OnApplicationShutdown {
   // 종료 시 연결을 닫지 않으면 Nest가 이벤트 루프를 비우지 못해 프로세스가 매달린다
   async onApplicationShutdown(): Promise<void> {
     const client = this.moduleRef.get<Redis>(REDIS_CLIENT);
-    await client.quit();
+    // 종료 순서에 따라 이미 닫혔을 수 있다 — 그 경우의 예외는 무시한다
+    await client.quit().catch(() => undefined);
   }
 }

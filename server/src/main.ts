@@ -17,6 +17,7 @@ import { join } from 'path';
 import { AppModule } from './app.module';
 import { HttpLoggingInterceptor } from './common/http-logging.interceptor';
 import { AllExceptionsFilter } from './common/all-exceptions.filter';
+import { RedisIoAdapter } from './common/redis/redis-io.adapter';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
@@ -37,6 +38,14 @@ async function bootstrap() {
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
 
   app.setGlobalPrefix('api');
+
+  // Socket.IO를 Redis pub/sub으로 묶는다 — listen 전에 연결해야 게이트웨이가 어댑터를 쓴다
+  const redisIoAdapter = new RedisIoAdapter(app);
+  await redisIoAdapter.connect();
+  app.useWebSocketAdapter(redisIoAdapter);
+
+  // 종료 시 pub/sub 연결을 닫지 않으면 이벤트 루프가 비지 않아 프로세스가 매달린다
+  app.enableShutdownHooks();
 
   const port = process.env.PORT ?? 3001;
   await app.listen(port);
