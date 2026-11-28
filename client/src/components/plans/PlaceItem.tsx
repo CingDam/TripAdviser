@@ -17,7 +17,7 @@ const TRANSIT_ICONS: Record<TransitMode, LucideIcon> = {
 
 // 타임라인 장소 카드 — 번호 원 + 세로 연결선 + 썸네일 + 정보
 const PlaceItem = ({
-  place, index, isLast, color, onRemove, setDetailPlace, dragHandleProps, isNew, nextPlace,
+  place, index, isLast, color, onRemove, setDetailPlace, isNew, nextPlace,
 }: {
   place: GooglePlace;
   index: number;
@@ -25,8 +25,6 @@ const PlaceItem = ({
   color: string;
   onRemove: () => void;
   setDetailPlace: (p: GooglePlace) => void;
-  // dragHandleProps: useSortable listeners — 드래그 핸들에 spread해서 드래그 이벤트 바인딩
-  dragHandleProps?: React.HTMLAttributes<HTMLElement>;
   isNew?: boolean;
   // 다음 장소 — 둘 사이 이동시간 배지 계산용. 마지막 항목이면 undefined
   nextPlace?: GooglePlace;
@@ -44,12 +42,9 @@ const PlaceItem = ({
     <div className={`flex gap-3 ${isNew ? 'animate-place-card-in' : ''}`}>
       {/* 왼쪽: 드래그 핸들 + 번호 원 + 연결선 */}
       <div className="flex flex-col items-center flex-shrink-0">
-        {/* 드래그 핸들 */}
+        {/* 드래그 핸들 — 시각 표시용. 실제 드래그 리스너는 SortablePlaceItem 래퍼(카드 전체)에 있다 */}
         <div
-          {...dragHandleProps}
-          // touch-none: 모바일에서 브라우저가 터치를 스크롤로 가져가 pointercancel을 내는 것을 막는다.
-          // p-2 -m-2: 아이콘은 14px 그대로 두고 터치 영역만 30px로 키운다
-          className="text-gray-300 dark:text-white/20 hover:text-gray-500 dark:hover:text-white/50 cursor-grab active:cursor-grabbing mb-1 select-none flex items-center touch-none p-2 -m-2"
+          className="text-gray-300 dark:text-white/20 hover:text-gray-500 dark:hover:text-white/50 cursor-grab active:cursor-grabbing mb-1 select-none flex items-center"
         >
           <GripVertical size={14} />
         </div>
@@ -164,7 +159,7 @@ const PlaceItem = ({
 };
 
 // 드래그 가능한 PlaceItem 래퍼 — useSortable 훅으로 DnD 바인딩
-export const SortablePlaceItem = (props: Omit<Parameters<typeof PlaceItem>[0], 'dragHandleProps'>) => {
+export const SortablePlaceItem = (props: Parameters<typeof PlaceItem>[0]) => {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: props.place.place_id,
   });
@@ -180,9 +175,13 @@ export const SortablePlaceItem = (props: Omit<Parameters<typeof PlaceItem>[0], '
         zIndex: isDragging ? 10 : 'auto',
       }}
       {...attributes}
+      // 카드 전체에 listeners 바인딩 — 모바일은 카드 어디든 길게 눌러 드래그(TouchSensor delay),
+      // 데스크톱은 8px 이상 끌어야 활성화돼 짧은 클릭은 그대로 상세 보기로 동작한다
+      {...listeners}
+      // select-none + touch-callout 비활성: iOS 길게 누르기 시 텍스트 선택·미리보기 메뉴가 드래그를 가로채지 않게
+      className="select-none [-webkit-touch-callout:none]"
     >
-      {/* listeners는 드래그 핸들 요소에만 전달 — 카드 전체가 아닌 핸들만 드래그 가능 */}
-      <PlaceItem {...props} dragHandleProps={listeners} />
+      <PlaceItem {...props} />
     </div>
   );
 };

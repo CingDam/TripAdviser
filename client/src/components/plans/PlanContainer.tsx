@@ -16,7 +16,8 @@ import { useSnackbar } from '@/components/common/SnackbarProvider'
 import {
   DndContext,
   closestCenter,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   KeyboardSensor,
   useSensor,
   useSensors,
@@ -77,10 +78,13 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
   // 이전 places 길이를 기억해 새로 추가된 항목만 애니메이션 트리거
   const prevPlacesLengthRef = useRef<number>(0);
 
-  // PointerSensor: 마우스/터치 드래그 — activationConstraint로 클릭과 구분 (8px 이동 후 활성화)
+  // MouseSensor: 데스크톱 — 8px 이동 후 활성화해 클릭(상세 보기)과 구분
+  // TouchSensor: 모바일 — 250ms 길게 누르면 활성화. 그냥 쓸어내리면 리스트 스크롤로 동작한다
+  //   (PointerSensor는 모바일에서 브라우저가 터치를 스크롤로 가져가 pointercancel로 드래그가 끊김)
   // KeyboardSensor: 키보드 접근성 지원
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(MouseSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 8 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
