@@ -8,13 +8,13 @@ const FOOTER_LINKS = {
     { label: '커뮤니티', href: '/#community' },
   ],
   지원: [
-    { label: '공지사항', href: '#' },
-    { label: '자주 묻는 질문', href: '#' },
-    { label: '문의하기', href: '#' },
+    { label: '공지사항', href: '/notice' },
+    { label: '자주 묻는 질문', href: '/faq' },
+    { label: '문의하기', href: '/contact' },
   ],
   약관: [
-    { label: '서비스 이용약관', href: '#' },
-    { label: '개인정보 처리방침', href: '#' },
+    { label: '서비스 이용약관', href: '/terms' },
+    { label: '개인정보 처리방침', href: '/privacy' },
   ],
 };
 
@@ -38,9 +38,9 @@ const Footer = () => {
               AI와 함께하는 스마트한<br />여행 일정 플래너
             </p>
             <div className="flex gap-2 mt-4">
-              <a href="#" className="w-8 h-8 rounded-lg bg-[#DBEAFE]/10 dark:bg-white/6 flex items-center justify-center hover:bg-[#DBEAFE]/20 dark:hover:bg-white/12 transition-colors">
+              <Link href="/contact" aria-label="문의하기" className="w-8 h-8 rounded-lg bg-[#DBEAFE]/10 dark:bg-white/6 flex items-center justify-center hover:bg-[#DBEAFE]/20 dark:hover:bg-white/12 transition-colors">
                 <Mail size={14} className="text-[#DBEAFE]/60 dark:text-white/50" />
-              </a>
+              </Link>
             </div>
           </div>
 

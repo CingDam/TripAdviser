@@ -335,6 +335,10 @@ export default function SignupForm() {
             >
               {loading ? '가입 중...' : '회원가입'}
             </Button>
+            <p className="text-center text-xs text-[#0f172a]/40 dark:text-white/30">
+              가입하면 <Link href="/terms" className="underline hover:text-[#2563EB]">이용약관</Link>과{' '}
+              <Link href="/privacy" className="underline hover:text-[#2563EB]">개인정보 처리방침</Link>에 동의하게 됩니다.
+            </p>
           </form>
 
           <div className="flex items-center gap-3 my-5">
