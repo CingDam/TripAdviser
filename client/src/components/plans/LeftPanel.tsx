@@ -76,7 +76,7 @@ const LeftPanel = ({ initialQuery, city, isEdit, isDesktop, onDatesConfirmed }: 
       </div>
 
       {/* AI/검색 탭 — 데스크톱 전용. 모바일은 하단 탭바에서 AI로 진입한다 */}
-      <div className="hidden md:flex border-b border-gray-100 dark:border-white/8 flex-shrink-0">
+      <div className="hidden lg:flex border-b border-gray-100 dark:border-white/8 flex-shrink-0">
         {([
           { id: 'ai' as LeftTab, label: 'AI 도우미', icon: <Sparkles size={13} /> },
           { id: 'search' as LeftTab, label: '검색', icon: <Search size={13} /> },

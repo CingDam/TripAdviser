@@ -26,12 +26,12 @@ interface Props {
 }
 
 // 모바일 탭 활성/비활성 클래스 — visibility 사용 (display:hidden 시 구글 맵이 크기를 0으로 인식해 마커 미렌더링)
-// 데스크톱(md 이상)에선 항상 visible + relative로 3패널 나란히 배치
+// 데스크톱(lg 이상 — 폴드 펼침·태블릿(768~1023px)은 20% 패널이 너무 좁아 모바일 탭 레이아웃 사용)에선 항상 visible + relative로 3패널 나란히 배치
 const panelClass = (isActive: boolean) =>
-  `absolute inset-0 md:static md:inset-auto md:h-full ${
+  `absolute inset-0 lg:static lg:inset-auto lg:h-full ${
     isActive
       ? 'visible'
-      : 'invisible pointer-events-none md:visible md:pointer-events-auto'
+      : 'invisible pointer-events-none lg:visible lg:pointer-events-auto'
   }`;
 
 export default function PlanPageClient({ initialQuery, initialCenter, editPlanNum, city }: Props) {
@@ -40,11 +40,11 @@ export default function PlanPageClient({ initialQuery, initialCenter, editPlanNu
   const [isPlanCollapsed, setIsPlanCollapsed] = useState(false);
   const selectedPlace = usePlanStore((s) => s.selectedPlace);
 
-  // md(768px) 이상 여부 — AI 챗봇 인스턴스를 데스크톱(좌측 패널)·모바일(하단 탭) 중
+  // lg(1024px) 이상 여부 — AI 챗봇 인스턴스를 데스크톱(좌측 패널)·모바일(하단 탭) 중
   // 한쪽에만 마운트하기 위함. 둘 다 마운트하면 대화 sessionStorage가 이중 기록된다
   const [isDesktop, setIsDesktop] = useState(false);
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 768px)');
+    const mq = window.matchMedia('(min-width: 1024px)');
     const update = () => setIsDesktop(mq.matches);
     update();
     mq.addEventListener('change', update);
@@ -57,12 +57,12 @@ export default function PlanPageClient({ initialQuery, initialCenter, editPlanNu
   }, [selectedPlace]);
 
   return (
-    <div className="flex flex-col md:flex-row w-full h-full bg-gray-50 dark:bg-[#252527]">
+    <div className="flex flex-col lg:flex-row w-full h-full bg-gray-50 dark:bg-[#252527]">
       {editPlanNum && <PlanEditLoader planNum={editPlanNum} />}
 
       {/* 3패널 영역 — 모바일은 absolute로 겹쳐 두고 visibility 토글, 데스크톱은 static으로 나란히 배치 */}
-      <div className="flex-1 md:flex-1 md:flex md:flex-row overflow-hidden relative min-h-0">
-        <div className={`${panelClass(activeTab === 'search')} md:w-[20%] md:flex-shrink-0`}>
+      <div className="flex-1 lg:flex-1 lg:flex lg:flex-row overflow-hidden relative min-h-0">
+        <div className={`${panelClass(activeTab === 'search')} lg:w-[20%] lg:min-w-[280px] lg:flex-shrink-0`}>
           <LeftPanel
             initialQuery={initialQuery}
             city={city}
@@ -71,11 +71,11 @@ export default function PlanPageClient({ initialQuery, initialCenter, editPlanNu
             onDatesConfirmed={() => setActiveTab('ai')}
           />
         </div>
-        {/* 접힌 상태에서 md:w-10, 펼쳐진 상태에서 md:w-[20%] — 모바일은 항상 inset-0 fullscreen */}
-        <div className={`${panelClass(activeTab === 'plan')} ${isPlanCollapsed ? 'md:w-10' : 'md:w-[20%]'} md:flex-shrink-0 md:transition-all md:duration-300`}>
+        {/* 접힌 상태에서 lg:w-10, 펼쳐진 상태에서 lg:w-[20%] — 모바일은 항상 inset-0 fullscreen */}
+        <div className={`${panelClass(activeTab === 'plan')} ${isPlanCollapsed ? 'lg:w-10' : 'lg:w-[20%] lg:min-w-[280px]'} lg:flex-shrink-0 lg:transition-all lg:duration-300`}>
           <PlanContainer isCollapsed={isPlanCollapsed} onCollapse={setIsPlanCollapsed} />
         </div>
-        <div className={`${panelClass(activeTab === 'map')} md:flex-1 md:min-w-0`}>
+        <div className={`${panelClass(activeTab === 'map')} lg:flex-1 lg:min-w-0`}>
           <MapContainer initialCenter={initialCenter} initialQuery={initialQuery} />
         </div>
         {/* AI 탭 — 모바일 전용. 데스크톱에서는 좌측 패널의 AI 탭으로 접근 */}
@@ -87,7 +87,7 @@ export default function PlanPageClient({ initialQuery, initialCenter, editPlanNu
       </div>
 
       {/* 하단 탭바 — 모바일에서만 표시 */}
-      <nav className="md:hidden flex-shrink-0 flex bg-white dark:bg-[#2c2c2e] border-t border-gray-100 dark:border-white/8 safe-bottom">
+      <nav className="lg:hidden flex-shrink-0 flex bg-white dark:bg-[#2c2c2e] border-t border-gray-100 dark:border-white/8 safe-bottom">
         {TABS.map(({ id, label, icon }) => {
           const isActive = activeTab === id;
           return (

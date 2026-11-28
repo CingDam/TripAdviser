@@ -99,7 +99,7 @@ export const Header = () => {
           </div>
 
           {/* 데스크톱 네비게이션 — 가운데 고정 */}
-          <nav className="hidden md:flex items-center gap-0.5 bg-[#EFF6FF]/80 dark:bg-white/6 rounded-xl p-1">
+          <nav className="hidden lg:flex items-center gap-0.5 bg-[#EFF6FF]/80 dark:bg-white/6 rounded-xl p-1">
             <button
               onClick={() => setCityModalOpen(true)}
               className="px-4 py-1.5 rounded-lg text-sm font-medium text-[#0f172a]/60 dark:text-white/55 hover:text-[#0f172a] dark:hover:text-white hover:bg-white dark:hover:bg-white/10 hover:shadow-sm transition-all duration-200 cursor-pointer"
@@ -118,7 +118,7 @@ export const Header = () => {
           </nav>
 
           {/* 우측 버튼 그룹 */}
-          <div className="hidden md:flex flex-1 items-center justify-end gap-1.5">
+          <div className="hidden lg:flex flex-1 items-center justify-end gap-1.5">
             {/* 다크모드 토글 */}
             <button
               onClick={toggle}
@@ -244,7 +244,7 @@ export const Header = () => {
 
           {/* 모바일 우측 */}
 
-          <div className="md:hidden flex flex-1 items-center justify-end gap-1.5">
+          <div className="lg:hidden flex flex-1 items-center justify-end gap-1.5">
             <button
               onClick={toggle}
               className="w-9 h-9 flex items-center justify-center rounded-xl text-[#0f172a]/40 dark:text-white/40 hover:bg-[#EFF6FF] dark:hover:bg-white/8 transition-colors cursor-pointer"
@@ -265,7 +265,7 @@ export const Header = () => {
       {/* 모바일 오버레이 메뉴 */}
       <div
         className={`
-          fixed inset-0 z-40 md:hidden transition-all duration-300
+          fixed inset-0 z-40 lg:hidden transition-all duration-300
           ${menuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}
         `}
       >

@@ -303,7 +303,7 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
     return (
       // 접힌 상태 — 얇은 세로 탭만 표시, 클릭 시 펼침 (데스크톱 전용 — 모바일에선 접기 버튼이 숨겨져 진입 불가)
       <div
-        className="h-full hidden md:flex flex-col items-center justify-center bg-white dark:bg-[#2c2c2e] border-r border-gray-100 dark:border-white/8 w-full cursor-pointer group transition-colors hover:bg-[#EFF6FF] dark:hover:bg-[#2563EB]/8 relative overflow-hidden"
+        className="h-full hidden lg:flex flex-col items-center justify-center bg-white dark:bg-[#2c2c2e] border-r border-gray-100 dark:border-white/8 w-full cursor-pointer group transition-colors hover:bg-[#EFF6FF] dark:hover:bg-[#2563EB]/8 relative overflow-hidden"
         onClick={() => onCollapse(false)}
         title="일정 패널 펼치기"
       >
@@ -372,7 +372,7 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
         {/* 접기 버튼 — 데스크톱 전용, 탭 오른쪽 끝 고정 */}
         <button
           onClick={() => onCollapse(true)}
-          className="hidden md:block ml-auto flex-shrink-0 p-1 rounded-xl text-gray-400 dark:text-white/30 hover:text-gray-800 dark:hover:text-[#60A5FA] hover:bg-gray-100 dark:hover:bg-white/8 transition-colors cursor-pointer"
+          className="hidden lg:block ml-auto flex-shrink-0 p-1 rounded-xl text-gray-400 dark:text-white/30 hover:text-gray-800 dark:hover:text-[#60A5FA] hover:bg-gray-100 dark:hover:bg-white/8 transition-colors cursor-pointer"
           title="패널 접기"
         >
           <ChevronLeft size={16} />
