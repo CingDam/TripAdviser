@@ -119,7 +119,7 @@ const TimeField = ({ value, onChange, label }: TimeFieldProps) => {
       <div className="flex items-center gap-2">
         <span className="w-24 flex-shrink-0 text-[11px] font-semibold text-gray-500 dark:text-white/40">{label}</span>
         <div
-          className={`flex-1 flex items-center gap-2 px-3 py-2 rounded-xl border bg-white dark:bg-[#252527] transition-all
+          className={`flex-1 min-w-0 flex items-center gap-2 px-3 py-2 rounded-xl border bg-white dark:bg-[#252527] transition-all
             ${open
               ? 'border-[#2563EB] dark:border-[#3B82F6] ring-2 ring-[#DBEAFE] dark:ring-[#2563EB]/20'
               : 'border-[#DBEAFE] dark:border-white/10'

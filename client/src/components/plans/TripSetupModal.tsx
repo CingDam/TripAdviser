@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X, Plane, Hotel, Train } from 'lucide-react';
 import usePlanStore, { GooglePlace, TripConfig } from '@/store/usePlanStore';
 import Button from '@/components/common/Button';
@@ -96,12 +97,15 @@ const TripSetupModal = ({ onClose }: TripSetupModalProps) => {
     </div>
   );
 
-  return (
-    <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/30 backdrop-blur-sm">
-      <div className="bg-white dark:bg-[#2c2c2e] rounded-2xl shadow-2xl w-[340px] max-h-[88vh] flex flex-col overflow-hidden">
+  // body로 포탈 + fixed — 패널(absolute, overflow-hidden) 안에 두면 모바일에서 헤더·하단 탭바 사이 높이로
+  // 잘리고, 88vh 기준이라 실제 남는 높이보다 커져 상단 제목·하단 버튼이 가려졌다.
+  // p-4 + max-h-full로 화면 안에 맞추고, 넘치는 건 가운데 본문만 스크롤된다
+  return createPortal(
+    <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/30 backdrop-blur-sm">
+      <div className="bg-white dark:bg-[#2c2c2e] rounded-2xl shadow-2xl w-full max-w-[340px] max-h-full flex flex-col overflow-hidden">
         {/* 헤더 — 바깥 클릭으로 닫히지 않으므로 X 버튼 없음, 하단 취소 버튼으로만 닫기 */}
         {/* 날짜 직후 자동 진입을 고려해 '왜 떴는지 + 선택사항'임을 함께 안내 */}
-        <div className="px-5 py-4 border-b border-gray-100 dark:border-white/8">
+        <div className="flex-shrink-0 px-5 py-4 border-b border-gray-100 dark:border-white/8">
           <h2 className="text-sm font-bold text-gray-900 dark:text-white/90">교통편 · 숙소 먼저 정하기</h2>
           <p className="text-xs text-gray-400 dark:text-white/30 mt-1 leading-relaxed">
             공항·역과 호텔을 먼저 정하면 일정 앞뒤에 자동 배치돼 동선이 깔끔해져요. 나중에 정해도 괜찮아요.
@@ -109,7 +113,7 @@ const TripSetupModal = ({ onClose }: TripSetupModalProps) => {
         </div>
 
         {/* 스텝 탭 */}
-        <div className="flex border-b border-gray-100 dark:border-white/8">
+        <div className="flex-shrink-0 flex border-b border-gray-100 dark:border-white/8">
           {(['airport', 'hotel'] as Step[]).map((s) => (
             <button
               key={s}
@@ -289,7 +293,7 @@ const TripSetupModal = ({ onClose }: TripSetupModalProps) => {
         </div>
 
         {/* 하단 버튼 */}
-        <div className="flex gap-2 px-5 py-4 border-t border-gray-100 dark:border-white/8">
+        <div className="flex-shrink-0 flex gap-2 px-5 py-4 border-t border-gray-100 dark:border-white/8">
           <Button variant="ghost" onClick={onClose} className="flex-1">
             건너뛰기
           </Button>
@@ -304,7 +308,8 @@ const TripSetupModal = ({ onClose }: TripSetupModalProps) => {
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 };
 
