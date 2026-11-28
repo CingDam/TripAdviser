@@ -47,7 +47,9 @@ const PlaceItem = ({
         {/* 드래그 핸들 */}
         <div
           {...dragHandleProps}
-          className="text-gray-300 dark:text-white/20 hover:text-gray-500 dark:hover:text-white/50 cursor-grab active:cursor-grabbing mb-1 select-none flex items-center"
+          // touch-none: 모바일에서 브라우저가 터치를 스크롤로 가져가 pointercancel을 내는 것을 막는다.
+          // p-2 -m-2: 아이콘은 14px 그대로 두고 터치 영역만 30px로 키운다
+          className="text-gray-300 dark:text-white/20 hover:text-gray-500 dark:hover:text-white/50 cursor-grab active:cursor-grabbing mb-1 select-none flex items-center touch-none p-2 -m-2"
         >
           <GripVertical size={14} />
         </div>
