@@ -6,6 +6,7 @@ import { Plan } from './entities/plan.entity';
 import { DayPlan } from './entities/day-plan.entity';
 import { City } from '../city/entities/city.entity';
 import { PexelsService } from '../city/pexels.service';
+import { PlaceSearchService } from '../place-search/place-search.service';
 import { SavePlanDto } from './dto/save-plan.dto';
 
 const OWNER = 1;
@@ -68,6 +69,10 @@ describe('PlanService', () => {
         },
         { provide: getRepositoryToken(DayPlan), useFactory: mockDayPlanRepo },
         { provide: PexelsService, useFactory: mockPexels },
+        {
+          provide: PlaceSearchService,
+          useValue: { geocodeCity: jest.fn().mockResolvedValue(null) },
+        },
       ],
     }).compile();
 

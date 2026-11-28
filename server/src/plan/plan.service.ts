@@ -13,6 +13,7 @@ import { CreatePlanDto } from './dto/create-plan.dto';
 import { UpdatePlanDto } from './dto/update-plan.dto';
 import { SavePlanDto } from './dto/save-plan.dto';
 import { PexelsService } from '../city/pexels.service';
+import { PlaceSearchService } from '../place-search/place-search.service';
 
 @Injectable()
 export class PlanService {
@@ -23,6 +24,7 @@ export class PlanService {
     @InjectRepository(DayPlan)
     private readonly dayPlanRepo: Repository<DayPlan>,
     private readonly pexels: PexelsService,
+    private readonly placeSearch: PlaceSearchService,
   ) {}
 
   // cityNum이 있으면 그대로 사용, 없으면 cityName+country로 도시를 조회하고 없으면 새로 생성
@@ -44,13 +46,21 @@ export class PlanService {
       dto.country,
     );
 
+    // 도시 좌표는 도시명으로 geocode한 값을 우선한다. 클라이언트가 보내는 cityLat/Lng는
+    // 저장 시점의 '지도 중심'이라, 검색이 엉뚱한 곳(예: 시즈오카 검색 → 도쿄 디즈니랜드)으로
+    // 지도를 옮겨 놓은 상태면 그 좌표가 도시 좌표로 굳어 이후 모든 도시 진입 검색이 틀어졌다.
+    // geocode 실패 시에만 클라이언트 좌표로 폴백한다
+    const geo = await this.placeSearch.geocodeCity(
+      `${dto.cityName}, ${dto.country}`,
+    );
+
     const created = await em.save(
       City,
       em.create(City, {
         cityName: dto.cityName,
         country: dto.country,
-        lat: dto.cityLat ?? 0,
-        lng: dto.cityLng ?? 0,
+        lat: geo?.lat ?? dto.cityLat ?? 0,
+        lng: geo?.lng ?? dto.cityLng ?? 0,
         imageUrl,
       }),
     );

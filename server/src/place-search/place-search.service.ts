@@ -130,8 +130,8 @@ export class PlaceSearchService {
     private readonly cache: CacheStore,
   ) {}
 
-  // 도시명을 중심 좌표로 변환 — resolve 결과의 지역 검증·bias용. 실패 시 null
-  private async geocodeCity(
+  // 도시명을 중심 좌표로 변환 — resolve 결과의 지역 검증·bias용, 직접 입력 도시 등록 시 좌표용. 실패 시 null
+  async geocodeCity(
     city: string,
   ): Promise<{ lat: number; lng: number } | null> {
     const key = `places:geo:${city.trim().toLowerCase()}`;
