@@ -7,6 +7,7 @@ import { nestApi } from '@/config/api.config'
 import PlaceDetailContainer from './PlaceDetailContainer'
 import SavePlanModal from './SavePlanModal'
 import TripSetupModal from './TripSetupModal'
+import ModalOverlay from '@/components/common/ModalOverlay'
 import SlotEditModal from './SlotEditModal'
 import SlotItem from './SlotItem'
 import PlaceItem, { SortablePlaceItem } from './PlaceItem'
@@ -630,8 +631,8 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
 
       {/* 날짜별 도시 입력 모달 */}
       {showCityInput && (
-        <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/30 backdrop-blur-sm">
-          <div className="bg-white dark:bg-[#2c2c2e] rounded-3xl shadow-2xl w-[300px] max-h-[480px] flex flex-col overflow-hidden border border-[#DBEAFE]/60 dark:border-white/8">
+        <ModalOverlay>
+          <div className="bg-white dark:bg-[#2c2c2e] rounded-3xl shadow-2xl w-full max-w-[300px] max-h-[min(480px,100%)] flex flex-col overflow-hidden border border-[#DBEAFE]/60 dark:border-white/8">
             {/* 헤더 */}
             <div className="px-5 pt-5 pb-3">
               <p className="text-sm font-bold text-[#0f172a] dark:text-white">날짜별 여행 도시</p>
@@ -670,7 +671,7 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
               </Button>
             </div>
           </div>
-        </div>
+        </ModalOverlay>
       )}
 
       {/* 하단 버튼 */}
@@ -734,8 +735,8 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
 
       {/* 초기화 확인 모달 */}
       {showClearConfirm && (
-        <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/30 backdrop-blur-sm">
-          <div className="bg-white dark:bg-[#2c2c2e] rounded-2xl shadow-2xl w-[300px] p-5 flex flex-col gap-4">
+        <ModalOverlay>
+          <div className="bg-white dark:bg-[#2c2c2e] rounded-2xl shadow-2xl w-full max-w-[300px] p-5 flex flex-col gap-4">
             <div>
               <p className="text-sm font-bold text-gray-900 dark:text-white/90">
                 {isAllView ? '전체 일정을 초기화할까요?' : '이 날의 장소를 모두 삭제할까요?'}
@@ -765,7 +766,7 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
               </Button>
             </div>
           </div>
-        </div>
+        </ModalOverlay>
       )}
     </div>
   );

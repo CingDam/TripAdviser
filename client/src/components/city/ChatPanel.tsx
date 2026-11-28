@@ -195,7 +195,7 @@ function RoomList({
               type="text"
               value={roomName}
               onChange={(e) => setRoomName(e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter') void handleCreate(); }}
+              onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) void handleCreate(); }}
               placeholder="채팅방 이름을 입력하세요"
               maxLength={100}
               autoFocus
@@ -435,7 +435,7 @@ function ChatRoom({
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } }}
+              onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing && !e.shiftKey) { e.preventDefault(); sendMessage(); } }}
               placeholder="메시지를 입력하세요..."
               maxLength={500}
               className="flex-1 bg-transparent text-sm text-[#0f172a] dark:text-white/90 placeholder:text-[#0f172a]/30 dark:placeholder:text-white/30 outline-none"

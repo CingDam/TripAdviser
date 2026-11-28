@@ -3,6 +3,7 @@ import { useState, useEffect, useRef, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { X, Save, Globe, Lock, MapPin, PenLine, LogIn, Search, Check, ChevronDown } from 'lucide-react';
 import Button from '@/components/common/Button';
+import ModalOverlay from '@/components/common/ModalOverlay';
 import { nestApi } from '@/config/api.config';
 import usePlanStore, { DayPlan } from '@/store/usePlanStore';
 import { useSnackbar } from '@/components/common/SnackbarProvider';
@@ -158,12 +159,9 @@ const SavePlanModal = ({ onClose, onSaved }: SavePlanModalProps) => {
   const totalPlaces = dayPlans.reduce((acc, d) => acc + d.places.filter((p) => !p.slotType).length, 0);
 
   return (
-    <div
-      className="absolute inset-0 z-20 flex items-center justify-center bg-black/30 backdrop-blur-sm"
-      onClick={onClose}
-    >
+    <ModalOverlay onClose={onClose}>
       <div
-        className="bg-white dark:bg-[#2c2c2e] rounded-2xl shadow-2xl p-6 w-80 flex flex-col gap-4"
+        className="bg-white dark:bg-[#2c2c2e] rounded-2xl shadow-2xl p-6 w-full max-w-80 max-h-full overflow-y-auto flex flex-col gap-4"
         onClick={(e) => e.stopPropagation()}
       >
         {/* 로그인 안내 화면 */}
@@ -232,7 +230,7 @@ const SavePlanModal = ({ onClose, onSaved }: SavePlanModalProps) => {
           <input
             value={planName}
             onChange={(e) => setPlanName(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && handleSave()}
+            onKeyDown={(e) => e.key === 'Enter' && !e.nativeEvent.isComposing && handleSave()}
             placeholder="예: 도쿄 3박 4일 여행"
             maxLength={45}
             autoFocus
@@ -387,7 +385,7 @@ const SavePlanModal = ({ onClose, onSaved }: SavePlanModalProps) => {
           </>
         )}
       </div>
-    </div>
+    </ModalOverlay>
   );
 };
 

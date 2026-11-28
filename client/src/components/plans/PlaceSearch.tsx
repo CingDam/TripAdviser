@@ -76,7 +76,7 @@ const PlaceSearch = ({ mode, onSelect, resultMaxHeight = 'max-h-40' }: PlaceSear
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && searchPlaces()}
+          onKeyDown={(e) => e.key === 'Enter' && !e.nativeEvent.isComposing && searchPlaces()}
           placeholder={placeholder}
           className="flex-1 px-3 py-2 text-sm border border-gray-200 dark:border-white/10 rounded-xl outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6] focus:ring-2 focus:ring-[#DBEAFE] dark:focus:ring-[#2563EB]/20 transition-all bg-white dark:bg-white/5 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-white/25"
         />

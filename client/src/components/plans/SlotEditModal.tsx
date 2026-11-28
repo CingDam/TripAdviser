@@ -4,6 +4,7 @@ import usePlanStore, { GooglePlace } from '@/store/usePlanStore';
 import Button from '@/components/common/Button';
 import PlaceSearch from './PlaceSearch';
 import { getAirportLabel } from './SlotItem';
+import ModalOverlay from '@/components/common/ModalOverlay';
 import { PlaceSearchResult, TRANSIT_TYPES } from '@/types/place';
 
 interface SlotEditModalProps {
@@ -57,12 +58,9 @@ const SlotEditModal = ({ date, slotType, isBeforeSlot, onClose }: SlotEditModalP
   const Icon = slotType === 'hotel' ? Hotel : Plane;
 
   return (
-    <div
-      className="absolute inset-0 z-30 flex items-center justify-center bg-black/30 backdrop-blur-sm"
-      onClick={onClose}
-    >
+    <ModalOverlay onClose={onClose}>
       <div
-        className="bg-white dark:bg-[#2c2c2e] rounded-2xl shadow-2xl w-[320px] flex flex-col overflow-hidden"
+        className="bg-white dark:bg-[#2c2c2e] rounded-2xl shadow-2xl w-full max-w-[320px] max-h-full overflow-y-auto flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* 헤더 */}
@@ -114,7 +112,7 @@ const SlotEditModal = ({ date, slotType, isBeforeSlot, onClose }: SlotEditModalP
           </Button>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   );
 };
 

@@ -131,7 +131,7 @@ const TimeField = ({ value, onChange, label }: TimeFieldProps) => {
             onChange={(e) => setText(e.target.value)}
             onBlur={commitTyped}
             onKeyDown={(e) => {
-              if (e.key === 'Enter') { commitTyped(); setOpen(false); (e.target as HTMLInputElement).blur(); }
+              if (e.key === 'Enter' && !e.nativeEvent.isComposing) { commitTyped(); setOpen(false); (e.target as HTMLInputElement).blur(); }
               if (e.key === 'Escape') { setText(formatDisplay(value)); setOpen(false); (e.target as HTMLInputElement).blur(); }
             }}
             placeholder="14:30"
