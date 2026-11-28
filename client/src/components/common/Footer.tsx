@@ -4,8 +4,8 @@ import { Globe, Mail } from 'lucide-react';
 const FOOTER_LINKS = {
   서비스: [
     { label: '여행 계획 만들기', href: '/plan' },
-    { label: '인기 여행지', href: '#popular' },
-    { label: '커뮤니티', href: '#community' },
+    { label: '인기 여행지', href: '/#popular' },
+    { label: '커뮤니티', href: '/#community' },
   ],
   지원: [
     { label: '공지사항', href: '#' },

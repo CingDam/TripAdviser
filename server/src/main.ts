@@ -22,6 +22,11 @@ import { RedisIoAdapter } from './common/redis/redis-io.adapter';
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
+  // Railway 프록시 뒤에서 실행되므로 X-Forwarded-For의 첫 홉을 클라이언트 IP로 신뢰한다.
+  // 이게 없으면 req.ip가 프록시 IP로 모두 같아져, ThrottlerGuard(IP 기준)가 전체 사용자를
+  // 한 버킷으로 묶는다 — 전역 60회/분, AI 일정 생성 5회/분을 모든 사용자가 나눠 써 429가 난다
+  app.set('trust proxy', 1);
+
   // 개발 환경에서 로컬 업로드 파일을 정적으로 서빙
   if ((process.env.NODE_ENV ?? 'development') !== 'production') {
     app.useStaticAssets(join(process.cwd(), 'uploads'), { prefix: '/uploads' });
