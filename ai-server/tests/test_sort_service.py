@@ -67,7 +67,7 @@ class TestSortGuardrails:
         chain = type("Chain", (), {"ainvoke": llm_returning(llm_payload)})()
         with patch.object(type(sort_service.sort_prompt), "__or__",
                           return_value=chain), \
-             patch.object(sort_service, "estimate_transit_modes",
+             patch.object(sort_service, "infer_transit_modes",
                           AsyncMock(return_value={})):
             return await sort_places(SortRequest(places=places, date="2026-01-01"))
 

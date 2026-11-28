@@ -9,7 +9,8 @@ from config import settings
 from core.llm_errors import QUOTA_MESSAGE, is_quota_error
 from core.models import SortRequest, SortResponse, SortedPlace, Place
 from core.prompts import sort_prompt
-from services.transit_service import estimate_transit_modes
+from services.route_refine import refine_within_slots
+from services.transit_service import infer_transit_modes
 
 logger = logging.getLogger(__name__)
 
@@ -125,10 +126,15 @@ async def sort_places(req: SortRequest) -> SortResponse:
 
     logger.info("AI 정렬 완료 — date:%s places:%d개 llm:%dms", req.date, len(sorted_places), llm_ms)
 
-    # 3. 이동수단 추정 — 정렬과 분리한 별도 경량 호출. 확정된 순서의 좌표만 넘겨 구간별 수단을 채운다
-    # 실패해도 빈 맵이 와서 배지만 누락되고 정렬은 그대로 반환된다 (transit_service가 예외를 흡수)
+    # 2-1. 같은 시간대 안 순서를 이동거리 기준으로 보정 — 시간대·역 위치는 AI 결정을 유지
+    sorted_places, saved_km = refine_within_slots(sorted_places)
+    if saved_km > 0:
+        logger.info("시간대 내 순서 보정 — 이동거리 %.1fkm 단축", saved_km)
+
+    # 3. 이동수단 — 거리·실제 도보시간·도착지 근처 역 종류로 정하고, 못 정한 구간만 AI 추정
+    # 실패해도 빈 값이 와서 배지만 누락되고 정렬은 그대로 반환된다 (transit_service가 예외를 흡수)
     ordered = [sp.place for sp in sorted_places]
-    modes = await estimate_transit_modes(ordered, use_car=req.use_car)
+    modes = await infer_transit_modes(ordered, use_car=req.use_car)
     for sp in sorted_places:
         sp.transit_mode = modes.get(sp.place.place_id)
 

@@ -1,10 +1,13 @@
+import asyncio
 import json
 import logging
 import re
 import time
+import httpx
 from langchain_google_genai import ChatGoogleGenerativeAI
 
-from config import settings
+from config import nest_headers, settings
+from core.geo import haversine_km
 from core.llm_errors import is_quota_error
 from core.models import Place
 from core.prompts import transit_prompt
@@ -116,4 +119,124 @@ async def estimate_transit_modes(ordered_places: list[Place], use_car: bool = Tr
 
     llm_ms = int((time.monotonic() - started_at) * 1000)
     logger.info("이동수단 추정 완료 — places:%d개 llm:%dms", len(ordered_places), llm_ms)
+    return modes
+
+
+# ── 실제 데이터 기반 이동수단 판단 ─────────────────────────────────────────────
+# 챗봇 일정 생성의 '하차역 넣기'(client insertTransitStops)와 같은 기준을 쓴다:
+#   ~0.8km 도보 / 0.8~2.5km 실제 도보시간 15분 이내면 도보 / 그 이상은 탑승
+# 탑승 구간의 수단은 도착지 근처에 실제로 있는 역·정류장 종류로 정한다(지하철역 → 전철 등).
+# 근처에 역이 없어 못 정한 구간만 기존 AI 추정으로 채운다 — 데이터가 있는 곳은 추측하지 않는다.
+WALK_CONFIRM_KM = 0.8
+TRANSIT_CONFIRM_KM = 2.5
+WALK_LIMIT_MIN = 15
+INTERCITY_KM = 30
+NEARBY_TRANSIT_RADIUS_M = 1000
+_RAIL_TYPES = {"subway_station", "light_rail_station", "train_station"}
+_BUS_TYPES = {"bus_station", "bus_stop", "transit_station"}
+# 구간 조회 동시 실행 상한 — Nest·Google 쪽에 순간 부하를 몰지 않게
+_LOOKUP_CONCURRENCY = 4
+
+
+async def _nest_post(path: str, payload: dict):
+    async with httpx.AsyncClient(timeout=8.0) as client:
+        res = await client.post(f"{settings.nest_url}/api/place-search/{path}", json=payload, headers=nest_headers())
+        res.raise_for_status()
+        return res.json()
+
+
+async def _walk_minutes(a: Place, b: Place) -> float | None:
+    try:
+        data = await _nest_post("walk-distance", {
+            "fromLat": a.location.lat, "fromLng": a.location.lng,
+            "toLat": b.location.lat, "toLng": b.location.lng,
+        })
+        m = data.get("minutes") if isinstance(data, dict) else None
+        return float(m) if m is not None else None
+    except Exception as e:
+        logger.info("도보시간 조회 실패 — error:%s", type(e).__name__)
+        return None
+
+
+async def _nearby_stop_types(p: Place) -> set[str] | None:
+    """도착지 반경의 역·정류장 type 합집합. 조회 실패면 None(→ AI 폴백), 역이 없으면 빈 집합."""
+    try:
+        data = await _nest_post("nearby-transit", {
+            "lat": p.location.lat, "lng": p.location.lng, "radius": NEARBY_TRANSIT_RADIUS_M,
+        })
+    except Exception as e:
+        logger.info("근처 역 조회 실패 — error:%s", type(e).__name__)
+        return None
+    types: set[str] = set()
+    for c in data if isinstance(data, list) else []:
+        if isinstance(c, dict):
+            types.update(c.get("types") or [])
+    return types
+
+
+def _mode_from_stop_types(types: set[str], dist_km: float) -> str | None:
+    if types & _RAIL_TYPES:
+        return "기차" if dist_km > INTERCITY_KM else "전철"
+    if types & _BUS_TYPES:
+        return "버스"
+    return None
+
+
+async def _segment_mode(a: Place, b: Place) -> str | None:
+    """a→b 구간 수단. None이면 데이터로 못 정한 구간(AI 폴백 대상)."""
+    d = haversine_km(a.location.lat, a.location.lng, b.location.lat, b.location.lng)
+    if d <= WALK_CONFIRM_KM:
+        return "도보"
+    if d <= TRANSIT_CONFIRM_KM:
+        minutes = await _walk_minutes(a, b)
+        if minutes is not None and minutes <= WALK_LIMIT_MIN:
+            return "도보"
+    # 도착지 자체가 역이면 그 역의 종류가 곧 수단
+    own = set(b.types) & (_RAIL_TYPES | _BUS_TYPES)
+    if own:
+        return _mode_from_stop_types(own, d)
+    stop_types = await _nearby_stop_types(b)
+    if stop_types is None:
+        return None
+    return _mode_from_stop_types(stop_types, d)
+
+
+async def infer_transit_modes(ordered_places: list[Place], use_car: bool = True) -> dict[str, str | None]:
+    """정렬된 순서의 구간별 이동수단 — 실제 데이터 우선, 못 정한 구간만 AI 추정.
+
+    estimate_transit_modes와 같은 형식(place_id → 수단, 첫 장소 None)을 반환하고,
+    어떤 실패도 정렬을 깨지 않는다(못 정하면 배지만 비운다).
+    """
+    if len(ordered_places) < 2:
+        return {}
+    sem = asyncio.Semaphore(_LOOKUP_CONCURRENCY)
+
+    async def run(i: int) -> str | None:
+        async with sem:
+            try:
+                return await _segment_mode(ordered_places[i - 1], ordered_places[i])
+            except Exception as e:
+                logger.info("구간 이동수단 판단 실패 — error:%s", type(e).__name__)
+                return None
+
+    started_at = time.monotonic()
+    results = await asyncio.gather(*(run(i) for i in range(1, len(ordered_places))))
+    modes: dict[str, str | None] = {ordered_places[0].place_id: None}
+    unresolved: list[str] = []
+    for place, mode in zip(ordered_places[1:], results):
+        modes[place.place_id] = mode
+        if mode is None:
+            unresolved.append(place.place_id)
+
+    # 근처에 역·정류장이 없는 구간(외곽·자연 명소 등)만 AI 추정으로 채운다
+    if unresolved:
+        guessed = await estimate_transit_modes(ordered_places, use_car=use_car)
+        for pid in unresolved:
+            modes[pid] = guessed.get(pid)
+
+    logger.info(
+        "이동수단 판단 완료 — 구간:%d 데이터:%d AI폴백:%d %dms",
+        len(ordered_places) - 1, len(ordered_places) - 1 - len(unresolved), len(unresolved),
+        int((time.monotonic() - started_at) * 1000),
+    )
     return modes

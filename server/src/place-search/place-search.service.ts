@@ -87,6 +87,8 @@ const GEOCODE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const RESOLVE_TTL_MS = 24 * 60 * 60 * 1000;
 // nearby 결과 캐시 TTL — 신규 가게·평점 변동 신선도 고려해 resolve보다 짧게
 const NEARBY_TTL_MS = 60 * 60 * 1000;
+// 도보시간 캐시 — 길이 거의 안 바뀌어 7일 유지 (정렬 반복 시 Routes 과금 방지)
+const WALK_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 // nearby 캐시 키의 좌표 라운딩 자릿수 — 소수 3자리 ≈ 110m 격자. 미세 좌표차로 캐시 미스 방지
 const NEARBY_COORD_PRECISION = 3;
 
@@ -383,6 +385,13 @@ export class PlaceSearchService {
   ): Promise<number | null> {
     const apiKey = this.config.getOrThrow<string>('GOOGLE_MAPS_API_KEY');
 
+    // 도보 경로는 거의 변하지 않으므로 오래 캐싱 — 같은 일정을 다시 정렬해도 Routes 재호출 없음.
+    // 못 찾음(null)도 { m } 래퍼로 함께 캐싱해 미조회와 구분한다
+    const r = (v: number) => v.toFixed(NEARBY_COORD_PRECISION);
+    const cacheKey = `places:walk:${r(from.lat)},${r(from.lng)}:${r(to.lat)},${r(to.lng)}`;
+    const cached = await this.cache.get<{ m: number | null }>(cacheKey);
+    if (cached) return cached.m;
+
     try {
       const { data } = await axios.post<{
         routes?: { duration?: string }[];
@@ -411,11 +420,13 @@ export class PlaceSearchService {
       );
 
       const route = data.routes?.[0];
-      if (!route?.duration) return null;
       // duration은 "1234s" 형식 문자열 — 초를 분으로 변환
-      const seconds = parseInt(route.duration.replace('s', ''), 10);
-      if (Number.isNaN(seconds)) return null;
-      return seconds / 60;
+      const seconds = route?.duration
+        ? parseInt(route.duration.replace('s', ''), 10)
+        : NaN;
+      const minutes = Number.isNaN(seconds) ? null : seconds / 60;
+      await this.cache.set(cacheKey, { m: minutes }, WALK_TTL_MS);
+      return minutes;
     } catch (err: unknown) {
       this.logger.warn(`도보시간 조회 실패 — error:${String(err)}`);
       return null;
