@@ -1,13 +1,13 @@
 from fastapi import APIRouter, Request
 from fastapi.responses import StreamingResponse
 from slowapi import Limiter
-from slowapi.util import get_remote_address
+from core.rate_limit import client_key
 from core.models import ChatRequest, ChatResponse, GenerateRequest, GenerateResponse, SelectTransitRequest, SelectTransitResponse
 from services.agent_service import agent_stream
 from services.chat_service import chat, generate, select_transit
 
 router = APIRouter(prefix="/api", tags=["chat"])
-limiter = Limiter(key_func=get_remote_address)
+limiter = Limiter(key_func=client_key)
 
 # 채팅: IP당 분당 20회 — 일반 대화 허용하되 과도 호출 차단
 @router.post("/chat", response_model=ChatResponse)

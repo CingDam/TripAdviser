@@ -15,9 +15,9 @@
 | **AI 플래너 (챗봇)** | 장소 추천 · 일정 분석 · 예산 추정 · 날씨 조회 · 두 장소 비교 — SSE 스트리밍 + tool 호출 기반 Agent |
 | **일정 자동생성** | "3박4일 오사카-교토" 같은 요청으로 날짜별 일정 전체 생성, 꼭 가고 싶은 장소(`must_visit`) 강제 포함 |
 | **동선 정렬** | 날짜별 담은 장소를 Gemini가 이동 효율 기준으로 재정렬, 중간 교통 거점(역) 자동 삽입 |
-| **3패널 에디터** | `검색(좌) · 일정(중) · 지도(우)` 구조, 드래그 앤 드롭 순서 변경, 일자별 색상 구분 |
-| **반응형** | 데스크톱 3패널 유지, 모바일은 하단 탭바(검색·일정·지도)로 전환 |
-| **지도 연동** | Google Maps 위에 장소·마커·동선 표시, Places 검색 |
+| **3패널 에디터** | `검색(좌) · 일정(중) · 지도(우)` 구조, 드래그 앤 드롭 순서 변경(모바일은 카드 길게 눌러 드래그), 일자별 색상 구분 |
+| **반응형** | 1024px 이상은 3패널, 그 미만(모바일·태블릿·폴더블 펼침)은 하단 탭바(AI·검색·일정·지도)로 전환 |
+| **지도 연동** | Google Maps 위에 장소·마커·동선 표시, Places 검색(장소명 직접 매칭 우선 + 주변 카테고리, 검색어 유지한 채 카테고리 전환) |
 | **커뮤니티** | 게시글 · 댓글/대댓글 · 좋아요 · 이미지 첨부 · 일정 공유 |
 | **리뷰** | 장소 리뷰 작성 · 평점 · 좋아요 · 이미지 |
 | **실시간 채팅** | 도시별/1:1 채팅방, WebSocket(Socket.IO) + MongoDB 메시지 저장 |
@@ -193,6 +193,8 @@ NestJS 서버는 `/api` 프리픽스를 사용한다.
 
 FastAPI(ai-server) 엔드포인트: `/api/chat` · `/api/chat/stream`(SSE) · `/api/generate` · `/api/sort` · `/api/select-transit`
 
+**Rate limit** — Nest(`@nestjs/throttler`, Redis 저장소)가 사용자 IP 기준으로 1차 제한한다. Railway 프록시 뒤에서 실제 IP를 얻기 위해 `trust proxy`를 켠다. ai-server는 Nest가 넘기는 `X-Client-IP`(내부 시크릿 검증 후에만 신뢰)를 키로 2차 제한한다.
+
 WebSocket 게이트웨이는 REST와 별도다 — 채팅 메시지(`chat.gateway`), 알림(`notification.gateway`)은 Socket.IO 이벤트로 주고받는다.
 
 ---
@@ -200,7 +202,7 @@ WebSocket 게이트웨이는 REST와 별도다 — 채팅 메시지(`chat.gatewa
 ## 테스트 · CI
 
 ```bash
-cd server && npm test                  # Jest 106개 — 서비스·DTO 단위 테스트
+cd server && npm test                  # Jest 147개 — 서비스·DTO 단위 테스트
 cd ai-server && python -m pytest tests/ -q   # pytest 32개 — 파싱·가드레일
 ```
 

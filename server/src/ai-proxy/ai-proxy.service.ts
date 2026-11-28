@@ -36,19 +36,21 @@ export class AiProxyService {
     }
   }
 
-  private get headers() {
+  // clientIp — 실제 사용자 IP. ai-server rate limit이 Nest 서버 IP 하나로 묶이지 않도록 전달
+  private headers(clientIp?: string) {
     return {
       'Content-Type': 'application/json',
       // ai-server 내부 인증 헤더 — INTERNAL_SECRET 미설정 시 개발 환경 폴백
       ...(this.internalSecret && { 'X-Internal-Secret': this.internalSecret }),
+      ...(clientIp && { 'X-Client-IP': clientIp }),
     };
   }
 
-  async forwardChat(dto: ChatRequest): Promise<unknown> {
+  async forwardChat(dto: ChatRequest, clientIp?: string): Promise<unknown> {
     try {
       const response = await firstValueFrom(
         this.httpService.post<unknown>(`${this.aiBaseUrl}/api/chat`, dto, {
-          headers: this.headers,
+          headers: this.headers(clientIp),
         }),
       );
       return response.data;
@@ -59,11 +61,14 @@ export class AiProxyService {
     }
   }
 
-  async forwardGenerate(dto: GenerateRequest): Promise<unknown> {
+  async forwardGenerate(
+    dto: GenerateRequest,
+    clientIp?: string,
+  ): Promise<unknown> {
     try {
       const response = await firstValueFrom(
         this.httpService.post<unknown>(`${this.aiBaseUrl}/api/generate`, dto, {
-          headers: this.headers,
+          headers: this.headers(clientIp),
           // 모듈 기본 30초로는 60초까지 걸리는 generate를 못 기다려 502가 난다 (위 상수 주석 참조)
           timeout: GENERATE_TIMEOUT_MS,
         }),
@@ -76,7 +81,11 @@ export class AiProxyService {
     }
   }
 
-  async pipeStreamChat(dto: ChatRequest, res: Response): Promise<void> {
+  async pipeStreamChat(
+    dto: ChatRequest,
+    res: Response,
+    clientIp?: string,
+  ): Promise<void> {
     // ai-server SSE 스트림을 Node.js IncomingMessage로 받아 클라이언트에 파이프
     try {
       const response = await firstValueFrom(
@@ -84,7 +93,7 @@ export class AiProxyService {
           `${this.aiBaseUrl}/api/chat/stream`,
           dto,
           {
-            headers: this.headers,
+            headers: this.headers(clientIp),
             responseType: 'stream',
             // SSE 스트림은 연결이 길게 유지되므로 axios 전체 timeout 비활성화
             // 모듈 기본값(30s)이 적용되면 Gemini 응답 중 강제 종료됨
@@ -109,11 +118,11 @@ export class AiProxyService {
     }
   }
 
-  async forwardSort(dto: SortRequest): Promise<unknown> {
+  async forwardSort(dto: SortRequest, clientIp?: string): Promise<unknown> {
     try {
       const response = await firstValueFrom(
         this.httpService.post<unknown>(`${this.aiBaseUrl}/api/sort`, dto, {
-          headers: this.headers,
+          headers: this.headers(clientIp),
         }),
       );
       return response.data;
@@ -124,13 +133,16 @@ export class AiProxyService {
     }
   }
 
-  async forwardSelectTransit(dto: SelectTransitRequest): Promise<unknown> {
+  async forwardSelectTransit(
+    dto: SelectTransitRequest,
+    clientIp?: string,
+  ): Promise<unknown> {
     try {
       const response = await firstValueFrom(
         this.httpService.post<unknown>(
           `${this.aiBaseUrl}/api/select-transit`,
           dto,
-          { headers: this.headers },
+          { headers: this.headers(clientIp) },
         ),
       );
       return response.data;

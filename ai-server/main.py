@@ -6,7 +6,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from slowapi import Limiter, _rate_limit_exceeded_handler
-from slowapi.util import get_remote_address
+from core.rate_limit import client_key
 from slowapi.errors import RateLimitExceeded
 from routers import sort, chat
 from config import settings
@@ -23,7 +23,7 @@ if os.getenv("NODE_ENV") == "production" and not settings.internal_secret:
     raise RuntimeError("INTERNAL_SECRET must be set in production environment")
 
 # IP 기반 rate limiter — Gemini API 비용 보호 및 남용 방지
-limiter = Limiter(key_func=get_remote_address)
+limiter = Limiter(key_func=client_key)
 
 app = FastAPI(title="Travle Planner API")
 app.state.limiter = limiter
