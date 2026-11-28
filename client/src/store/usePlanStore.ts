@@ -69,6 +69,8 @@ export interface TripConfig {
 interface PlanState {
   searchParams: string;
   setSearchParams: (value: string) => void;
+  // 검색 요청마다 증가 — 같은 검색어로 다시 검색해도 MapHandler가 재실행되도록
+  searchRequestId: number;
   searchResults: GooglePlace[];
   setSearchResults: (value: GooglePlace[]) => void;
   appendSearchResults: (value: GooglePlace[]) => void;
@@ -150,7 +152,8 @@ interface PlanState {
 
 const usePlanStore = create<PlanState>((set) => ({
   searchParams: "",
-  setSearchParams: (value) => set({ searchParams: value }),
+  setSearchParams: (value) => set((state) => ({ searchParams: value, searchRequestId: state.searchRequestId + 1 })),
+  searchRequestId: 0,
   searchResults: [],
   setSearchResults: (value) => set({ searchResults: value }),
   appendSearchResults: (value) => set((state) => ({

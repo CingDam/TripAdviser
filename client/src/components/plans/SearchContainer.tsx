@@ -49,6 +49,7 @@ const SkeletonCard = () => (
 
 const SearchContainer = ({ initialQuery }: { initialQuery?: string | null }) => {
   const [inputVal, setInputVal] = useState(initialQuery ?? '');
+  const inputRef = useRef<HTMLInputElement>(null);
   // 검색을 한 번이라도 실행했는지 — 미검색(진입 직후) 안내와 '결과 없음'을 구분
   const [hasSearched, setHasSearched] = useState(false);
   const setSearchParams        = usePlanStore((s) => s.setSearchParams);
@@ -127,7 +128,10 @@ const SearchContainer = ({ initialQuery }: { initialQuery?: string | null }) => 
   const handleSearch = () => {
     if (!inputVal.trim()) return;
     // 선택한 카테고리는 유지 — 교통 칩을 켠 채 '시즈오카공항'을 검색하면 교통 안에서 찾는다
-    setSearchParams(inputVal);
+    // 같은 검색어여도 searchRequestId가 올라가 재검색된다
+    setSearchParams(inputVal.trim());
+    // 모바일 키보드 닫기 — 결과 목록이 가려지지 않게
+    inputRef.current?.blur();
   };
 
   // 새 검색 결과가 오면 스크롤을 맨 위로 리셋 — 첫 번째 결과 place_id 변경이 "새 검색"을 의미
@@ -189,18 +193,32 @@ const SearchContainer = ({ initialQuery }: { initialQuery?: string | null }) => 
 
       {/* 검색창 */}
       <div className="p-3 border-b border-gray-100 dark:border-white/8">
-        <div className="flex gap-2">
+        {/* form submit — 모바일 키보드의 '검색'·엔터와 버튼 탭이 같은 경로를 탄다 */}
+        <form
+          className="flex gap-2"
+          onSubmit={(e) => { e.preventDefault(); handleSearch(); }}
+        >
           <input
+            ref={inputRef}
+            type="text"
+            enterKeyHint="search"
             value={inputVal}
             onChange={(e) => setInputVal(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
             placeholder="장소, 도시 검색..."
             className="flex-1 px-3 py-2 text-sm border border-gray-200 dark:border-white/10 rounded-xl outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6]/60 focus:ring-2 focus:ring-[#DBEAFE]/60 dark:focus:ring-[#3B82F6]/20 transition-all bg-white dark:bg-white/5 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-white/25"
           />
-          <Button variant="primary" size="sm" onClick={handleSearch}>
+          {/* onMouseDown preventDefault — 탭 순간 입력창 포커스가 빠져 키보드가 먼저 닫히면
+              레이아웃이 밀려 click이 버튼을 빗나가던 문제 방지. 키보드는 handleSearch에서 blur로 닫는다 */}
+          <Button
+            type="submit"
+            variant="primary"
+            size="sm"
+            aria-label="검색"
+            onMouseDown={(e) => e.preventDefault()}
+          >
             <Search size={16} />
           </Button>
-        </div>
+        </form>
       </div>
 
       {/* 카테고리 필터 — flex-wrap 대신 overflow-x-auto로 고정 높이 유지 */}

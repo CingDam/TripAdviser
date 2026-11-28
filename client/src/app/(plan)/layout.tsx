@@ -97,7 +97,10 @@ export default function PlanLayout({ children }: { children: React.ReactNode }) 
   };
 
   return (
-    <div className="flex flex-col h-screen">
+    // h-dvh — 모바일 브라우저에서 100vh(h-screen)는 주소창·하단 툴바까지 포함한 높이라
+    // 실제 보이는 영역보다 길어 하단 탭바가 화면 밖으로 밀렸다(검색 후 키보드가 닫히며 특히 두드러짐).
+    // dvh는 툴바를 뺀 실제 보이는 높이. overflow-hidden으로 바깥 문서 스크롤 자체를 막는다
+    <div className="flex flex-col h-dvh overflow-hidden">
       <Header />
       <main className="flex-1 overflow-hidden">
         {children}

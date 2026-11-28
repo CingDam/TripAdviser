@@ -65,6 +65,7 @@ const MapHandler = ({ initialCenter, initialQuery }: { initialCenter?: { lat: nu
   const map          = useMap();
   const placeLib     = useMapsLibrary('places');
   const searchParams = usePlanStore((s) => s.searchParams);
+  const searchRequestId = usePlanStore((s) => s.searchRequestId);
   const searchTypes  = usePlanStore((s) => s.searchTypes);
   const searchTrigger   = usePlanStore((s) => s.searchTrigger);
   const categoryTrigger = usePlanStore((s) => s.categoryTrigger);
@@ -105,7 +106,7 @@ const MapHandler = ({ initialCenter, initialQuery }: { initialCenter?: { lat: nu
     searchRef.current(searchParams, activeTypes, true, cityCenter);
     // activeTypes/setShowAreaSearch/setSelectedPlace는 searchRef로 최신값을 읽으므로 deps 불필요
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams, map, placeLib]);
+  }, [searchRequestId, map, placeLib]);
 
   // "이 지역 검색" 버튼 클릭 → searchTrigger 증가 → 여기서 실제 검색 실행
   useEffect(() => {
