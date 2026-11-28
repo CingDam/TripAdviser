@@ -3,7 +3,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { ThrottlerStorageRedisService } from '@nest-lab/throttler-storage-redis';
 import Redis from 'ioredis';
 import { RedisModule } from './common/redis/redis.module';
@@ -20,6 +20,8 @@ import { UserModule } from './user/user.module';
 import { PlaceSearchModule } from './place-search/place-search.module';
 import { AiProxyModule } from './ai-proxy/ai-proxy.module';
 import { AdminModule } from './admin/admin.module';
+import { AgentTraceModule } from './agent-trace/agent-trace.module';
+import { AppThrottlerGuard } from './common/guards/app-throttler.guard';
 
 @Module({
   imports: [
@@ -100,10 +102,12 @@ import { AdminModule } from './admin/admin.module';
     AiProxyModule,
     ChatModule,
     AdminModule,
+    AgentTraceModule,
   ],
   providers: [
     // 전역 Rate Limit Guard — ThrottlerModule 설정 자동 적용
-    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    // ai-server 내부 호출(검증된 X-Internal-Secret)은 제외 — AppThrottlerGuard 참고
+    { provide: APP_GUARD, useClass: AppThrottlerGuard },
   ],
 })
 export class AppModule {}

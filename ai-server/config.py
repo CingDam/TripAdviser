@@ -20,6 +20,9 @@ class Settings(BaseSettings):
     transit_thinking_budget: int = 256
     # Agent loop가 NestJS place-search tool을 호출할 때 사용 — 로컬 개발 폴백 포함
     nest_url: str = "http://localhost:3001"
+    # 에이전트 턴 기록(궤적 + 토큰 사용량) — Nest 내부 엔드포인트로 보내 MongoDB에 저장.
+    # ToolSmith식 '실패 궤적 캐기'와 토큰 비용 계측의 재료. 끄면 로그 한 줄만 남긴다
+    agent_trace_enabled: bool = True
     # 하이브리드 모델 — tool 호출(JSON 생성)은 빠르고 싼 Flash-Lite, 사용자가 읽는 최종 답변만 Pro
     # tool 판단은 "어떤 tool을 부를지" JSON 결정만이라 Lite로 충분 — 답변 품질은 Pro가 담당
     # Lite는 Flash 대비 입력 단가 약 1/3 — multi-step 대화에서 step마다 호출되므로 절감폭이 크다
@@ -45,3 +48,12 @@ class Settings(BaseSettings):
         env_file = ".env"
 
 settings = Settings()
+
+
+def nest_headers() -> dict[str, str]:
+    """ai-server → Nest 내부 호출 헤더. Nest는 이 secret이 검증된 요청을 전역 rate limit에서 제외한다
+    (ai-server는 IP가 하나라 모든 사용자의 tool 호출이 한 버킷을 나눠 쓰게 되기 때문)."""
+    headers = {"Content-Type": "application/json"}
+    if settings.internal_secret:
+        headers["X-Internal-Secret"] = settings.internal_secret
+    return headers

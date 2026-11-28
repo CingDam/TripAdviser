@@ -35,6 +35,7 @@ from services.chat_service import (
     _format_day_plans,
     _format_trip_duration,
 )
+from services.agent_trace import AgentTrace
 from services.tools import TOOL_EXECUTORS, TOOL_LABELS, TOOL_SCHEMAS
 
 logger = logging.getLogger(__name__)
@@ -281,6 +282,8 @@ async def agent_stream(req: ChatRequest) -> AsyncGenerator[str, None]:
         "agent 요청 — city:%s conv_city:%s history:%d턴 nearby:%d",
         req.city, conversation_city or "없음", len(req.history), len(req.nearby_places),
     )
+    # 턴 기록 — tool 궤적·실패 신호·모델별 토큰. 아래 LLM 3개에 callbacks로 붙여 사용량을 모은다
+    trace = AgentTrace(req.message, conversation_city or req.city, len(req.history), len(req.day_plans))
 
     # 하이브리드 — tool 호출(JSON 생성)은 빠르고 싼 Flash-Lite, 사용자가 읽는 최종 답변은 Pro
     # tool step에는 Pro를 쓰지 않으므로 비용·지연 영향 최소, 품질이 드러나는 답변만 Pro
@@ -295,6 +298,7 @@ async def agent_stream(req: ChatRequest) -> AsyncGenerator[str, None]:
         temperature=settings.agent_tool_temperature,
         request_timeout=settings.llm_timeout_chat,
         max_retries=0,
+        callbacks=[trace.usage],
         thinking_budget=settings.agent_tool_thinking_budget,
     )
     # 답변은 사용자가 읽는 문장 — 톤·묘사 다양성을 위해 판단 단계보다 높게 둔다
@@ -304,6 +308,7 @@ async def agent_stream(req: ChatRequest) -> AsyncGenerator[str, None]:
         temperature=settings.agent_reply_temperature,
         request_timeout=settings.llm_timeout_chat,
         max_retries=0,
+        callbacks=[trace.usage],
     )
     # 버튼 누락 보정 전용 — Lite가 propose를 빠뜨렸을 때만 Flash로 한 번 더 강제한다.
     # 정상 tool 판단(Lite)보다 판단력이 높아 누락된 propose를 더 확실히 끌어낸다.
@@ -314,6 +319,7 @@ async def agent_stream(req: ChatRequest) -> AsyncGenerator[str, None]:
         temperature=settings.agent_tool_temperature,
         request_timeout=settings.llm_timeout_chat,
         max_retries=0,
+        callbacks=[trace.usage],
         thinking_budget=settings.agent_tool_thinking_budget,
     )
     tools_payload = _format_tools_for_gemini()
@@ -336,6 +342,7 @@ async def agent_stream(req: ChatRequest) -> AsyncGenerator[str, None]:
         else:
             # 요약 실패 시 오래된 턴 중 마지막 2개를 recent에 합산 — 컨텍스트 완전 소실 방지
             logger.info("history 요약 실패 — old 마지막 2턴을 recent에 포함")
+            trace.flag("history_summary_failed")
             recent_history = old_history[-2:] + recent_history
 
     # 초기 메시지 — system + (요약된 옛 history) + 최근 history + 현재 user
@@ -392,6 +399,7 @@ async def agent_stream(req: ChatRequest) -> AsyncGenerator[str, None]:
                 # (messages에 ToolMessage가 섞여 있어 tool 미바인드 호출은 400 위험 → bind된 인스턴스 유지)
                 if not final_text:
                     logger.info("답변 토큰 없음 — 답변 강제 재생성")
+                    trace.flag("forced_plain_reply")
                     final_text = await _force_plain_reply(reply_messages, reply_llm_with_tools)
 
                 action = _build_action(proposals, city=conversation_city or req.city)
@@ -401,6 +409,7 @@ async def agent_stream(req: ChatRequest) -> AsyncGenerator[str, None]:
                 # tool 단계를 한 번 더 강제해 누락된 proposal을 채운다 (Flash/Pro 분리로 생기는 불일치)
                 if action is None and _mentions_button(final_text):
                     logger.info("propose 누락 감지 — Flash로 강제 재호출")
+                    trace.flag("force_propose")
                     forced = await _force_propose(messages, force_llm_with_tools, tool_context)
                     if forced:
                         proposals = forced
@@ -410,6 +419,7 @@ async def agent_stream(req: ChatRequest) -> AsyncGenerator[str, None]:
                 # 없는 버튼을 누르라고 안내하면 사용자가 혼란스러우므로 약속 문구를 답변에서 걷어낸다.
                 if action is None and _mentions_button(final_text):
                     logger.warning("버튼 약속했으나 action 생성 실패 — 약속 문구 제거")
+                    trace.flag("button_promise_stripped")
                     final_text = _strip_button_promise(final_text)
                 # 후속 질문 — 답변 맥락에 맞는 2개를 경량 호출(Lite)로 뽑는다.
                 # 스트림 본문(Pro)에 섞으면 JSON이 화면에 노출되므로 별도 호출로 분리한다.
@@ -417,6 +427,7 @@ async def agent_stream(req: ChatRequest) -> AsyncGenerator[str, None]:
 
                 ms = int((time.monotonic() - started_at) * 1000)
                 logger.info("agent 완료 — steps:%d llm:%dms proposals:%d", step - 1, ms, len(proposals))
+                trace.finish("done", reply=final_text, has_action=action is not None)
                 yield _sse(
                     "done",
                     reply=final_text,
@@ -441,6 +452,7 @@ async def agent_stream(req: ChatRequest) -> AsyncGenerator[str, None]:
 
                 executor = TOOL_EXECUTORS.get(name)
                 if executor is None:
+                    trace.tool_call(step, name, args, ok=False, error="unknown_tool")
                     yield _sse("thinking_result", step=step, summary="지원하지 않는 tool", ok=False)
                     messages.append(ToolMessage(content="error: unknown tool", tool_call_id=call_id))
                     continue
@@ -489,6 +501,7 @@ async def agent_stream(req: ChatRequest) -> AsyncGenerator[str, None]:
                 if idx in cache_hits:
                     result = cache_hits[idx]
                     summary, ok = _summarize_tool_result(name, result)
+                    trace.tool_call(step, name, call.get("args") or {}, summary=summary, ok=ok, cached=True)
                     yield _sse("thinking_result", step=step, summary=f"{summary} (캐시)", ok=ok)
                     messages.append(ToolMessage(
                         content=json.dumps(result, ensure_ascii=False),
@@ -501,6 +514,7 @@ async def agent_stream(req: ChatRequest) -> AsyncGenerator[str, None]:
                 _, _, raw_result = executed[idx]
                 if isinstance(raw_result, Exception):
                     logger.warning("tool 실행 실패 — name:%s error:%s", name, type(raw_result).__name__)
+                    trace.tool_call(step, name, call.get("args") or {}, ok=False, error=type(raw_result).__name__)
                     yield _sse("thinking_result", step=step, summary="실행 실패", ok=False)
                     messages.append(ToolMessage(
                         content=f"error: {type(raw_result).__name__}",
@@ -510,6 +524,7 @@ async def agent_stream(req: ChatRequest) -> AsyncGenerator[str, None]:
 
                 result = raw_result  # dict
                 summary, ok = _summarize_tool_result(name, result)
+                trace.tool_call(step, name, call.get("args") or {}, summary=summary, ok=ok)
                 yield _sse("thinking_result", step=step, summary=summary, ok=ok)
 
                 if name in ("propose_add_places", "propose_replace_places", "generate_full_itinerary"):
@@ -522,6 +537,8 @@ async def agent_stream(req: ChatRequest) -> AsyncGenerator[str, None]:
 
         # max_steps 초과 — 마지막 응답이라도 만들어 반환
         logger.warning("agent max_steps(%d) 도달 — 종료", settings.agent_max_steps)
+        trace.flag("max_steps")
+        trace.finish("max_steps")
         yield _sse(
             "done",
             reply="여러 단계를 시도했지만 명확한 답을 만들지 못했어요. 질문을 좀 더 구체적으로 다시 해주세요.",
@@ -531,7 +548,12 @@ async def agent_stream(req: ChatRequest) -> AsyncGenerator[str, None]:
     except Exception as e:
         # 본문까지 로깅 — 크레딧 소진·할당량 등 사유를 즉시 식별하기 위함
         logger.error("agent loop 실패 — error_type:%s detail:%s", type(e).__name__, e)
+        trace.finish("error", error_type=type(e).__name__)
         yield _sse("error", message=user_message(e))
+    finally:
+        # 클라이언트가 중간에 끊으면(GeneratorExit) 위 분기를 못 탄다 — 그래도 한 건은 남긴다
+        if not trace.finished:
+            trace.finish("aborted")
 
 
 async def _force_plain_reply(

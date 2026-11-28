@@ -10,7 +10,7 @@ import logging
 
 import httpx
 
-from config import settings
+from config import nest_headers, settings
 
 logger = logging.getLogger(__name__)
 
@@ -80,7 +80,7 @@ async def _resolve(name: str, city: str) -> dict | None:
     payload = {"name": name, "city": city or ""}
     try:
         async with httpx.AsyncClient(timeout=10.0) as client:
-            resp = await client.post(url, json=payload)
+            resp = await client.post(url, json=payload, headers=nest_headers())
             resp.raise_for_status()
             data = resp.json()
             return data if isinstance(data, dict) else None

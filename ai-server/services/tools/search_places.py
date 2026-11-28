@@ -10,7 +10,7 @@ import logging
 
 import httpx
 
-from config import settings
+from config import nest_headers, settings
 from core.city_coords import get_city_coords
 
 logger = logging.getLogger(__name__)
@@ -73,7 +73,7 @@ async def execute_search_places(
 
     try:
         async with httpx.AsyncClient(timeout=10.0) as client:
-            resp = await client.post(url, json=payload)
+            resp = await client.post(url, json=payload, headers=nest_headers())
             resp.raise_for_status()
             raw = resp.json()
     except httpx.HTTPError as e:
