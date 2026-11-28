@@ -67,6 +67,7 @@ const MapHandler = ({ initialCenter, initialQuery }: { initialCenter?: { lat: nu
   const searchParams = usePlanStore((s) => s.searchParams);
   const searchTypes  = usePlanStore((s) => s.searchTypes);
   const searchTrigger   = usePlanStore((s) => s.searchTrigger);
+  const categoryTrigger = usePlanStore((s) => s.categoryTrigger);
   const loadMoreTrigger = usePlanStore((s) => s.loadMoreTrigger);
   const selectedPlace = usePlanStore((s) => s.selectedPlace);
   const detailPlace   = usePlanStore((s) => s.detailPlace);
@@ -75,7 +76,7 @@ const MapHandler = ({ initialCenter, initialQuery }: { initialCenter?: { lat: nu
   const setShowAreaSearch = usePlanStore((s) => s.setShowAreaSearch);
   const setCurrentLatLng  = usePlanStore((s) => s.setCurrentLatLng);
 
-  const { search, loadMore } = usePlaceSearch(placeLib, map);
+  const { search, loadMore, getLastQuery } = usePlaceSearch(placeLib, map);
   const searchRef   = useRef(search);
   const loadMoreRef = useRef(loadMore);
 
@@ -115,6 +116,20 @@ const MapHandler = ({ initialCenter, initialQuery }: { initialCenter?: { lat: nu
     // activeTypes/setSelectedPlace는 searchRef 경유로 최신값을 읽으므로 deps 불필요
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchTrigger]);
+
+  // 카테고리 칩 선택 → 직전 검색 맥락을 유지한 채 재검색
+  useEffect(() => {
+    if (!categoryTrigger) return;
+    setSelectedPlace(null);
+    const lastQuery = getLastQuery();
+    if (lastQuery) {
+      const cityCenter = lastQuery === initialQuery ? initialCenter : null;
+      searchRef.current(lastQuery, activeTypes, true, cityCenter);
+    } else {
+      searchRef.current('', activeTypes, false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [categoryTrigger]);
 
   // SearchContainer 스크롤 끝 → loadMoreTrigger 증가 → 버퍼에서 다음 20개 추가
   useEffect(() => {

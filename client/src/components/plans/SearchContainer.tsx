@@ -60,7 +60,7 @@ const SearchContainer = ({ initialQuery }: { initialQuery?: string | null }) => 
   const selectedDate           = usePlanStore((s) => s.selectedDate);
   const searchTypes                = usePlanStore((s) => s.searchTypes);
   const setSearchTypes             = usePlanStore((s) => s.setSearchTypes);
-  const incrementSearchTrigger     = usePlanStore((s) => s.incrementSearchTrigger);
+  const incrementCategoryTrigger   = usePlanStore((s) => s.incrementCategoryTrigger);
 
   const isSearching            = usePlanStore((s) => s.isSearching);
   const hasMore                = usePlanStore((s) => s.hasMore);
@@ -98,18 +98,19 @@ const SearchContainer = ({ initialQuery }: { initialQuery?: string | null }) => 
     if (isSearching) setHasSearched(true);
   }, [isSearching]);
 
-  // 기본 검색(관광지·식당·카페)에 없는 카테고리 — 선택 즉시 자동 API 재검색
+  // 기본 검색(관광지·식당·카페)에 없는 카테고리 — 선택·해제 시 자동 재검색
+  // 재검색은 MapHandler가 직전 검색 맥락을 이어서 한다: 텍스트 검색 중이면 같은 검색어+카테고리로,
+  // 이 지역 검색 중이면 지도 영역으로. (예전엔 항상 지도 영역 검색이라 '시즈오카공항' 검색 후
+  // 교통을 누르면 검색어가 버려지고 결과가 통째로 갈아치워졌다)
   const API_ONLY_TYPES: SearchType[] = ['shopping', 'bar', 'hotel', 'transport'];
 
   const handleCategoryClick = (type: SearchType) => {
     if (searchTypes.includes(type)) {
-      // 해제 시 기본 카테고리(관광지·식당·카페)로 재검색
       setSearchTypes([]);
-      if (API_ONLY_TYPES.includes(type)) incrementSearchTrigger();
+      if (API_ONLY_TYPES.includes(type)) incrementCategoryTrigger();
     } else {
       setSearchTypes([type]);
-      // 기본 검색에 없는 카테고리는 선택 즉시 자동 검색 — "이 지역 검색" 버튼 불필요
-      if (API_ONLY_TYPES.includes(type)) incrementSearchTrigger();
+      if (API_ONLY_TYPES.includes(type)) incrementCategoryTrigger();
     }
   };
 
@@ -125,8 +126,7 @@ const SearchContainer = ({ initialQuery }: { initialQuery?: string | null }) => 
 
   const handleSearch = () => {
     if (!inputVal.trim()) return;
-    // 카테고리 선택 상태에서 새 검색 시 필터 초기화 — 검색은 전체 카테고리로 실행
-    setSearchTypes([]);
+    // 선택한 카테고리는 유지 — 교통 칩을 켠 채 '시즈오카공항'을 검색하면 교통 안에서 찾는다
     setSearchParams(inputVal);
   };
 

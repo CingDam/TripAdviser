@@ -109,6 +109,9 @@ interface PlanState {
   // MapHandler가 감지해서 재검색을 트리거하는 카운터
   searchTrigger: number;
   incrementSearchTrigger: () => void;
+  // 카테고리 칩 선택 — 직전 검색이 텍스트 검색이면 같은 검색어로, 아니면 지도 영역으로 재검색
+  categoryTrigger: number;
+  incrementCategoryTrigger: () => void;
   // 지도 이동 후 "이 지역 검색" 버튼 표시 여부
   showAreaSearch: boolean;
   setShowAreaSearch: (value: boolean) => void;
@@ -183,6 +186,8 @@ const usePlanStore = create<PlanState>((set) => ({
   setSearchTypes: (types) => set({ searchTypes: types }),
   searchTrigger: 0,
   incrementSearchTrigger: () => set((state) => ({ searchTrigger: state.searchTrigger + 1 })),
+  categoryTrigger: 0,
+  incrementCategoryTrigger: () => set((state) => ({ categoryTrigger: state.categoryTrigger + 1 })),
   showAreaSearch: false,
   setShowAreaSearch: (value) => set({ showAreaSearch: value }),
 
