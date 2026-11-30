@@ -1,8 +1,10 @@
 'use client';
 import { useState, useRef, useEffect } from 'react';
+import { sortDayPlaces } from '@/utils/aiSort';
+import { arrangeWithSlots } from '@/utils/slotLayout';
 import { X, Plus, Loader2, ArrowLeftRight, MapPin, RefreshCw } from 'lucide-react';
 import { nestApi } from '@/config/api.config';
-import usePlanStore, { GooglePlace, TransitMode } from '@/store/usePlanStore';
+import usePlanStore, { GooglePlace } from '@/store/usePlanStore';
 import { useSnackbar } from '@/components/common/SnackbarProvider';
 import { ChatAction, ChatActionPlace, CATEGORY_EMOJI, getActionPlaceName, getActionPlaceCategory } from './types';
 
@@ -217,39 +219,9 @@ export default function ActionCard({ action, city, onDone }: { action: ChatActio
       const normalPlaces = [...currentPlaces.filter((p) => !p.slotType), ...addedPlaces];
       if (normalPlaces.length >= 2) {
         try {
-          const response = await nestApi.post<{ places: { place: GooglePlace; time_slot: string; transit_mode?: TransitMode | null }[] }>(
-            '/ai/sort',
-            // use_car — 끄면 ai-server가 이동수단 추정에서 '차량'을 제외 (호출 시점 최신값을 getState로 조회)
-            { places: normalPlaces, date: selectedDate, use_car: usePlanStore.getState().tripConfig.useCar },
-          );
-          const sortedNormal = response.data.places.map((item) => ({ ...item.place, timeSlot: item.time_slot, transitMode: item.transit_mode }));
-          const firstNormalIdx = currentPlaces.findIndex((p) => !p.slotType);
-          const lastNormalIdx = currentPlaces.map((p, i) => (!p.slotType ? i : -1)).filter((i) => i !== -1).at(-1) ?? -1;
-          let beforeSlots: typeof currentPlaces;
-          let afterSlots: typeof currentPlaces;
-          if (firstNormalIdx === -1) {
-            const dayIndex = dayPlans.findIndex((d) => d.date === selectedDate);
-            const isFirst = dayIndex === 0;
-            const isLast = dayIndex === dayPlans.length - 1;
-            if (isFirst) {
-              beforeSlots = currentPlaces.filter((p) => p.slotType === 'airport_depart' || p.slotType === 'airport_arrive');
-              afterSlots = currentPlaces.filter((p) => p.slotType === 'hotel');
-            } else if (isLast) {
-              // 마지막날 귀국: 현지 출국(arrive) → 집 도착(depart) 순서로 뒤에 배치
-              beforeSlots = currentPlaces.filter((p) => p.slotType === 'hotel');
-              const arrive = currentPlaces.filter((p) => p.slotType === 'airport_arrive');
-              const depart = currentPlaces.filter((p) => p.slotType === 'airport_depart');
-              afterSlots = [...arrive, ...depart];
-            } else {
-              const hotelSlots = currentPlaces.filter((p) => p.slotType === 'hotel');
-              beforeSlots = hotelSlots.slice(0, 1);
-              afterSlots = hotelSlots.slice(1);
-            }
-          } else {
-            beforeSlots = currentPlaces.slice(0, firstNormalIdx).filter((p) => p.slotType);
-            afterSlots = lastNormalIdx === -1 ? [] : currentPlaces.slice(lastNormalIdx + 1).filter((p) => p.slotType);
-          }
-          reorderDayPlan(selectedDate, [...beforeSlots, ...sortedNormal, ...afterSlots]);
+          const sortedNormal = await sortDayPlaces(normalPlaces, selectedDate);
+          const dayIndex = dayPlans.findIndex((d) => d.date === selectedDate);
+          reorderDayPlan(selectedDate, arrangeWithSlots(currentPlaces, sortedNormal, dayIndex, dayPlans.length));
         } catch {
           sortFailedLocal = true;
           setSortFailed(true);
@@ -287,19 +259,11 @@ export default function ActionCard({ action, city, onDone }: { action: ChatActio
   async function handleRetrySort() {
     if (!lastAddedPlaces) return;
     try {
-      const response = await nestApi.post<{ places: { place: GooglePlace; time_slot: string; transit_mode?: TransitMode | null }[] }>(
-        '/ai/sort',
-        { places: lastAddedPlaces.places, date: lastAddedPlaces.date, use_car: usePlanStore.getState().tripConfig.useCar },
-      );
-      const sorted = response.data.places.map((item) => ({ ...item.place, timeSlot: item.time_slot, transitMode: item.transit_mode }));
+      const sorted = await sortDayPlaces(lastAddedPlaces.places, lastAddedPlaces.date);
       const retryDate = lastAddedPlaces.date;
-      const retryDay = dayPlans.find((d) => d.date === retryDate);
-      const retryPlaces = retryDay?.places ?? [];
-      const retryFirstNormal = retryPlaces.findIndex((p) => !p.slotType);
-      const retryLastNormal = retryPlaces.map((p, i) => (!p.slotType ? i : -1)).filter((i) => i !== -1).at(-1) ?? -1;
-      const retryBefore = retryFirstNormal === -1 ? [] : retryPlaces.slice(0, retryFirstNormal).filter((p) => p.slotType);
-      const retryAfter = retryLastNormal === -1 ? [] : retryPlaces.slice(retryLastNormal + 1).filter((p) => p.slotType);
-      reorderDayPlan(retryDate, [...retryBefore, ...sorted, ...retryAfter]);
+      const retryPlaces = dayPlans.find((d) => d.date === retryDate)?.places ?? [];
+      const retryIndex = dayPlans.findIndex((d) => d.date === retryDate);
+      reorderDayPlan(retryDate, arrangeWithSlots(retryPlaces, sorted, retryIndex, dayPlans.length));
       setSortFailed(false);
       setLastAddedPlaces(null);
       show('정렬 완료!', 'success');

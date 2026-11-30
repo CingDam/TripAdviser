@@ -2,19 +2,19 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import { ClipboardList, Sparkles, ChevronLeft, ChevronRight, Settings2 } from 'lucide-react'
-import usePlanStore, { GooglePlace, TransitMode } from '@/store/usePlanStore'
-import { nestApi } from '@/config/api.config'
+import usePlanStore, { GooglePlace } from '@/store/usePlanStore'
 import PlaceDetailContainer from './PlaceDetailContainer'
 import SavePlanModal from './SavePlanModal'
 import TripSetupModal from './TripSetupModal'
 import ModalOverlay from '@/components/common/ModalOverlay'
-import { insertTransitStops } from '@/utils/transitStops'
+import { arrangeWithSlots } from '@/utils/slotLayout'
+import { useDaySort } from './hooks/useDaySort'
+import { useAutoFill } from './hooks/useAutoFill'
 import SlotEditModal from './SlotEditModal'
 import SlotItem from './SlotItem'
 import PlaceItem, { SortablePlaceItem } from './PlaceItem'
 import { DAY_COLORS, getDayColor } from '@/constants/dayColors'
 import Button from '@/components/common/Button'
-import { useSnackbar } from '@/components/common/SnackbarProvider'
 import {
   DndContext,
   closestCenter,
@@ -31,12 +31,6 @@ import {
   verticalListSortingStrategy,
   arrayMove,
 } from '@dnd-kit/sortable'
-
-// AI로 채우기 — 동시에 처리할 날짜 수
-const DAY_CONCURRENCY = 3
-
-// 예산 스낵바 — 원 단위 예상액을 '만원'으로 환산해 표시
-const MAN_WON = 10_000;
 
 // AI 자동생성 카테고리 표시 순서 및 라벨
 const CATEGORY_ORDER = ['관광지', '자연', '문화', '식당', '카페', '쇼핑'];
@@ -55,7 +49,6 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
   const setSelectedDate      = usePlanStore((s) => s.setSelectedDate);
   const searchParams         = usePlanStore((s) => s.searchParams);
   const removePlaceFromDayPlan = usePlanStore((s) => s.removePlaceFromDayPlan);
-  const addPlaceToDayPlan    = usePlanStore((s) => s.addPlaceToDayPlan);
   const clearDayPlans        = usePlanStore((s) => s.clearDayPlans);
   const reorderDayPlan       = usePlanStore((s) => s.reorderDayPlan);
   const fullReset            = usePlanStore((s) => s.fullReset);
@@ -64,15 +57,8 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
   const dayCities            = usePlanStore((s) => s.dayCities);
   const setDayCities         = usePlanStore((s) => s.setDayCities);
   const aiBusy               = usePlanStore((s) => s.aiBusy);
-  const setAiBusy            = usePlanStore((s) => s.setAiBusy);
-  const tripConfig           = usePlanStore((s) => s.tripConfig);
 
   const router = useRouter();
-  const { show } = useSnackbar();
-  const [isSorting, setIsSorting] = useState(false);
-  const [isGenerating, setIsGenerating] = useState(false);
-  // "Day 1/3 생성 중..." 형태로 오버레이에 표시
-  const [generateProgress, setGenerateProgress] = useState<string | null>(null);
   const [showSaveModal, setShowSaveModal] = useState(false);
   const [showTripSetup, setShowTripSetup] = useState(false);
   const [showClearConfirm, setShowClearConfirm] = useState(false);
@@ -109,6 +95,10 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
   const hasEmptyNormalDay = dayPlans.some((d) => d.places.filter((p) => !p.slotType).length === 0);
   const canSortSelectedDay = !isAllView && normalPlaces.length >= 2;
 
+  // 정렬·AI로 채우기 동작은 훅으로 분리 — 이 컴포넌트는 화면과 상호작용 연결만 맡는다
+  const { isSorting, handleSort } = useDaySort(selectedDate, currentPlaces);
+  const { isGenerating, generateProgress, handleGenerate } = useAutoFill();
+
   // 새 장소가 추가됐을 때 마지막 항목에 애니메이션 트리거 — 300ms 후 초기화
   useEffect(() => {
     const prev = prevPlacesLengthRef.current;
@@ -122,173 +112,6 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
     prevPlacesLengthRef.current = currentPlaces.length;
   }, [currentPlaces, isAllView]);
 
-  const handleSort = async () => {
-    if (!selectedDate || normalPlaces.length < 2 || isSorting) return;
-    setIsSorting(true);
-    setAiBusy(true);
-    try {
-      // 슬롯(호텔·공항)은 정렬 대상에서 제외 — 위치가 고정이므로 AI에 넘기지 않음
-      const response = await nestApi.post<{ places: { place: GooglePlace; time_slot: string; transit_mode?: TransitMode | null }[] }>(
-        '/ai/sort',
-        // use_car — 끄면 ai-server가 이동수단 추정에서 '차량'을 제외 (호출 시점 최신값을 getState로 조회)
-        { places: normalPlaces, date: selectedDate, use_car: usePlanStore.getState().tripConfig.useCar },
-      );
-      const sortedNormal: GooglePlace[] = response.data.places.map((item) => ({ ...item.place, timeSlot: item.time_slot, transitMode: item.transit_mode }));
-      // 슬롯 순서 유지하면서 일반 장소만 AI 정렬 결과로 교체
-      const firstNormalIdx = currentPlaces.findIndex((p) => !p.slotType);
-      const lastNormalIdx  = currentPlaces.map((p, i) => (!p.slotType ? i : -1)).filter((i) => i !== -1).at(-1) ?? -1;
-      const beforeSlots = firstNormalIdx === -1 ? [] : currentPlaces.slice(0, firstNormalIdx);
-      const afterSlots  = lastNormalIdx  === -1 ? [] : currentPlaces.slice(lastNormalIdx + 1);
-      reorderDayPlan(selectedDate, [...beforeSlots, ...sortedNormal, ...afterSlots]);
-    } catch (err) {
-      console.error('정렬 실패', err);
-    } finally {
-      setIsSorting(false);
-      setAiBusy(false);
-    }
-  };
-
-  // AI 일정 자동생성 — Gemini로 장소 목록 생성 후 resolve + 정렬까지 한 번에
-  const handleGenerate = async () => {
-    if (dayPlans.length === 0 || isGenerating) return;
-    const cityName = searchParams || '여행지';
-
-    setIsGenerating(true);
-    setAiBusy(true);
-    setGenerateProgress('일정 계획 중...');
-    try {
-      const dates = dayPlans.map((d) => d.date);
-      const res = await nestApi.post<{
-        city: string;
-        day_plans: { date: string; city?: string; places: { name: string; category: string; reason: string }[] }[];
-        budget_estimate?: { estimated_total_krw: number; over_budget: boolean; note: string } | null;
-      }>('/ai/generate', {
-        city: cityName,
-        dates,
-        day_cities: dayCities,
-        // 예산이 설정돼 있으면 그 안에 맞춰 생성 — 미설정이면 필드 자체를 보내지 않음
-        ...(tripConfig.budget ? { budget_krw: tripConfig.budget } : {}),
-      });
-
-      const total = res.data.day_plans.length;
-      let doneDays = 0;
-      setGenerateProgress(`장소 찾는 중... (0 / ${total}일)`);
-
-      // 하루치 처리 — 장소 찾기(resolve)는 동시에, 일정에는 AI가 준 순서대로 넣는다.
-      // 예전엔 장소 하나·날짜 하루씩 차례로 기다려 4일×5곳이면 resolve 20번 + 정렬 4번이 줄지어 돌았다
-      const processDay = async (dp: (typeof res.data.day_plans)[number]): Promise<{ added: number; failed: number }> => {
-        const existing = dayPlans.find((d) => d.date === dp.date);
-        const hasNormal = existing?.places.some((p) => !p.slotType) ?? false;
-        // 이미 일반 장소가 있는 날은 건너뜀 — 사용자가 직접 추가한 장소 보호
-        if (hasNormal) return { added: 0, failed: 0 };
-
-        // 사용자 입력 도시 → Gemini 반환 도시 → 대표 도시 순으로 폴백
-        const resolveCity = dayCities[dp.date] || dp.city || cityName;
-        const resolvedOrNull = await Promise.all(
-          dp.places.map((place) =>
-            nestApi
-              .post<GooglePlace | null>('/place-search/resolve', { name: place.name, city: resolveCity, category: place.category })
-              .then((r): GooglePlace | null => (r.data ? { ...r.data, rating: null, category: place.category } : null))
-              .catch(() => null),
-          ),
-        );
-        const resolvedPlaces = resolvedOrNull.filter((p): p is GooglePlace => p !== null);
-        resolvedPlaces.forEach((gp) => addPlaceToDayPlan(dp.date, gp));
-
-        // 날짜별 장소 삽입 후 /ai/sort 호출 — timeSlot 부여·동선 정렬·이동수단, 이어서 하차역 삽입(챗봇 생성과 동일)
-        if (resolvedPlaces.length >= 2) {
-          try {
-            const sortRes = await nestApi.post<{ places: { place: GooglePlace; time_slot: string; transit_mode?: TransitMode | null }[] }>(
-              '/ai/sort',
-              { places: resolvedPlaces, date: dp.date, use_car: usePlanStore.getState().tripConfig.useCar },
-            );
-            const sortedPlaces = sortRes.data.places.map((item) => ({ ...item.place, timeSlot: item.time_slot, transitMode: item.transit_mode }));
-            const existingPlaces = existing?.places ?? [];
-            const dayIndex = dayPlans.findIndex((d) => d.date === dp.date);
-            const isFirst = dayIndex === 0;
-            const isLast = dayIndex === dayPlans.length - 1;
-
-            // 첫날만 도착 공항을 기준점으로 앞에 붙여 공항→첫 관광지 구간에도 하차역을 넣는다 (챗봇 생성과 동일)
-            const airportArrive = existingPlaces.find((p) => p.slotType === 'airport_arrive');
-            const anchorBefore = isFirst && airportArrive ? airportArrive : null;
-            const withStops = await insertTransitStops([...(anchorBefore ? [anchorBefore] : []), ...sortedPlaces]);
-            const slotPlaces = anchorBefore ? withStops.filter((p) => p.place_id !== anchorBefore.place_id) : withStops;
-
-            // 슬롯(호텔·공항) 앞뒤 위치 유지 — 첫/마지막 일반 장소 인덱스 기준으로 분리
-            // 모든 슬롯을 앞에 몰면 체크아웃·도착 공항 같은 후반 슬롯도 앞에 붙는 문제 방지
-            const firstNormalIdx = existingPlaces.findIndex((p) => !p.slotType);
-            const lastNormalIdx = existingPlaces.map((p, i) => (!p.slotType ? i : -1)).filter((i) => i !== -1).at(-1) ?? -1;
-            let beforeSlots: typeof existingPlaces;
-            let afterSlots: typeof existingPlaces;
-            if (firstNormalIdx === -1) {
-              // 슬롯만 있던 날: dayIndex 기준으로 applyTripConfig와 동일하게 before/after 분리
-              if (isFirst) {
-                beforeSlots = existingPlaces.filter((p) => p.slotType === 'airport_depart' || p.slotType === 'airport_arrive');
-                afterSlots = existingPlaces.filter((p) => p.slotType === 'hotel');
-              } else if (isLast) {
-                // 마지막날: hotel → before / 현지 출국(arrive) → 집 귀국(depart) → after
-                beforeSlots = existingPlaces.filter((p) => p.slotType === 'hotel');
-                const arrive = existingPlaces.filter((p) => p.slotType === 'airport_arrive');
-                const depart = existingPlaces.filter((p) => p.slotType === 'airport_depart');
-                afterSlots = [...arrive, ...depart];
-              } else {
-                const hotelSlots = existingPlaces.filter((p) => p.slotType === 'hotel');
-                beforeSlots = hotelSlots.slice(0, 1);
-                afterSlots = hotelSlots.slice(1);
-              }
-            } else {
-              beforeSlots = existingPlaces.slice(0, firstNormalIdx);
-              afterSlots = lastNormalIdx === -1 ? [] : existingPlaces.slice(lastNormalIdx + 1);
-            }
-            reorderDayPlan(dp.date, [...beforeSlots, ...slotPlaces, ...afterSlots]);
-          } catch {
-            // 정렬 실패는 이미 추가된 장소 유지
-          }
-        }
-
-        doneDays += 1;
-        setGenerateProgress(`일정 채우는 중... (${doneDays} / ${total}일)`);
-        return { added: resolvedPlaces.length, failed: dp.places.length - resolvedPlaces.length };
-      };
-
-      // 날짜는 최대 DAY_CONCURRENCY개씩 동시에 — 한꺼번에 다 보내면 하차역 선택(분당 30회 제한)에 걸릴 수 있다
-      const dayResults: { added: number; failed: number }[] = [];
-      for (let i = 0; i < res.data.day_plans.length; i += DAY_CONCURRENCY) {
-        dayResults.push(...(await Promise.all(res.data.day_plans.slice(i, i + DAY_CONCURRENCY).map(processDay))));
-      }
-      const totalAdded = dayResults.reduce((n, r) => n + r.added, 0);
-      const totalFailed = dayResults.reduce((n, r) => n + r.failed, 0);
-
-      // 결과 피드백
-      if (totalAdded === 0) {
-        show('장소 정보를 가져오지 못했어요. 다시 시도해 주세요.', 'error');
-      } else if (totalFailed > 0) {
-        show(`${totalAdded}개 추가 완료, ${totalFailed}개는 찾을 수 없어 건너뛰었어요.`, 'warning');
-      } else {
-        show(`${totalAdded}개 장소를 일정에 추가하고 정렬했어요.`, 'success');
-      }
-
-      // 예산 안내 — 예산을 설정한 경우에만 예상 경비와 초과 여부를 별도로 알린다
-      const est = res.data.budget_estimate;
-      if (totalAdded > 0 && est && tripConfig.budget) {
-        const estimateMan = Math.round(est.estimated_total_krw / MAN_WON);
-        const budgetMan = Math.round(tripConfig.budget / MAN_WON);
-        if (est.over_budget) {
-          const overMan = estimateMan - budgetMan;
-          show(`예상 경비 약 ${estimateMan}만원 — 예산보다 ${overMan}만원 초과해요. 일부 장소를 조정해 보세요.`, 'warning');
-        } else {
-          show(`예상 경비 약 ${estimateMan}만원으로 예산(${budgetMan}만원) 안에 맞췄어요.`, 'info');
-        }
-      }
-    } catch {
-      show('일정 자동생성에 실패했어요. 잠시 후 다시 시도해 주세요.', 'error');
-    } finally {
-      setIsGenerating(false);
-      setAiBusy(false);
-      setGenerateProgress(null);
-    }
-  };
-
   // 드래그 종료 — 슬롯이 아닌 일반 장소만 재정렬, 슬롯은 앞뒤 위치 유지
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
@@ -298,14 +121,8 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
     if (oldIndex === -1 || newIndex === -1) return;
     const reordered = arrayMove(normalPlaces, oldIndex, newIndex);
 
-    // 앞 슬롯: currentPlaces에서 첫 번째 일반 장소 이전에 있는 슬롯들
-    const firstNormalIdx = currentPlaces.findIndex((p) => !p.slotType);
-    const beforeSlots = firstNormalIdx === -1 ? [] : currentPlaces.slice(0, firstNormalIdx).filter((p) => p.slotType);
-    // 뒤 슬롯: 마지막 일반 장소 이후에 있는 슬롯들
-    const lastNormalIdx = currentPlaces.map((p, i) => (!p.slotType ? i : -1)).filter((i) => i !== -1).at(-1) ?? -1;
-    const afterSlots = lastNormalIdx === -1 ? [] : currentPlaces.slice(lastNormalIdx + 1).filter((p) => p.slotType);
-
-    reorderDayPlan(selectedDate, [...beforeSlots, ...reordered, ...afterSlots]);
+    const dayIndex = dayPlans.findIndex((d) => d.date === selectedDate);
+    reorderDayPlan(selectedDate, arrangeWithSlots(currentPlaces, reordered, dayIndex, dayPlans.length));
   };
 
   const currentDayColor = selectedDate && selectedDate !== 'all' ? getDayColor(selectedDate, dayPlans) : DAY_COLORS[0];

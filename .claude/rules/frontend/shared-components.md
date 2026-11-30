@@ -45,6 +45,8 @@
 | 경로 | 역할 |
 |---|---|
 | `components/info/InfoPage.tsx` | 약관·처리방침·FAQ·공지·문의 페이지 레이아웃(`InfoPage`·`Section`·`Bullets`), 문의 URL·시행일 상수 |
+| `utils/slotLayout.ts` | `arrangeWithSlots(dayPlaces, normals, dayIndex, totalDays)` — 일반 장소 순서를 바꾸는 모든 경로(정렬·드래그·자동생성·챗봇 제안)는 이걸로 슬롯을 다시 붙인다. 슬롯 위치 규칙은 여기에만 둔다 |
+| `utils/aiSort.ts` | `sortDayPlaces(places, date, signal?)` — `/ai/sort` 호출 + 응답 변환 |
 | `utils/transitStops.ts` | 일정 구간 하차역 넣기(`insertTransitStops`) — 챗봇 생성·AI로 채우기 공용. 기준은 ai-server `transit_service`와 같다(0.8km / 2.5km / 도보 15분) |
 
 ## 공용 상수

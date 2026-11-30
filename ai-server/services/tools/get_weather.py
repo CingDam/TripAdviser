@@ -3,6 +3,7 @@
 클라이언트(CityHubClient)에서 이미 사용 중인 API — 동일 weathercode 매핑 사용.
 API 키 불필요·rate limit 무제한(개인 용도) — 별도 환경변수 설정 없음.
 """
+from services.tools.base import ToolSpec
 import logging
 from datetime import date as dt_date, datetime, timedelta
 
@@ -125,3 +126,19 @@ def _decode_weather_code(code: int | None) -> str:
     if code <= 86:
         return "눈 소나기"
     return "뇌우"
+
+
+# ThinkingBox 요약 — 결과의 "error"는 agent_service가 공통 처리
+def summarize(result: dict) -> tuple[str, bool]:
+    cond = result.get("condition", "")
+    temp_max = result.get("max_temp_c")
+    prob = result.get("precipitation_probability")
+    parts = [cond]
+    if temp_max is not None:
+        parts.append(f"최고 {temp_max}°C")
+    if prob is not None:
+        parts.append(f"강수확률 {prob}%")
+    return ", ".join(parts), True
+
+
+TOOL = ToolSpec(schema=GET_WEATHER_SCHEMA, execute=execute_get_weather, label="날씨 확인 중", summarize=summarize)

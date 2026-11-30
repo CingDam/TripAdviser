@@ -7,6 +7,7 @@ Haversine 공식으로 직선 거리 계산 → 거리 구간별 평균 속도�
 한계: 실제 경로(우회·신호)는 반영하지 못함 — "대략적 추정"이라는 점을 응답에 명시할 것.
 좌표가 없는 일정(구버전 클라이언트)에서는 같은 날 묶임 여부만 알려준다.
 """
+from services.tools.base import ToolSpec
 import logging
 import math
 
@@ -144,3 +145,13 @@ async def execute_get_directions(
         ),
         "note": "장소 좌표 정보가 없어 거리 추정 불가",
     }
+
+
+# ThinkingBox 요약 — 결과의 "error"는 agent_service가 공통 처리
+def summarize(result: dict) -> tuple[str, bool]:
+    if result.get("distance_km") is not None:
+        return f"{result['distance_km']}km · 약 {result['estimated_minutes']}분 ({result['suggested_mode']})", True
+    return result.get("estimate", "추정 불가"), True
+
+
+TOOL = ToolSpec(schema=GET_DIRECTIONS_SCHEMA, execute=execute_get_directions, label="이동 시간 추정 중", summarize=summarize)

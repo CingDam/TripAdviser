@@ -56,6 +56,11 @@ ChatGoogleGenerativeAI(
 원인: thinking_budget을 지정하지 않으면 Gemini가 추론 토큰을 동적으로 생성하는데,
 순열 탐색이 필요한 작업(동선 최적화 등)에서 이 양이 급증해 request_timeout을 초과한다.
 
+## 챗봇 tool 추가
+
+- tool 모듈 하나가 `TOOL = ToolSpec(schema, execute, label, summarize)`를 export하고 `services/tools/__init__.py`의 `TOOLS`에 한 줄 추가한다 — agent_service는 고치지 않는다
+- `summarize`는 정상 결과만 다룬다(`"error"` 키는 agent_service가 공통 처리). 문구를 바꾸면 `tests/test_tool_registry.py`도 함께 갱신
+
 ## Nest 호출·관측
 
 - ai-server → Nest 호출은 항상 `config.nest_headers()` 헤더를 쓴다 (내부 인증 + 전역 rate limit 제외)

@@ -3,6 +3,7 @@
 evaluate_day_balance가 단일 날짜에 집중한다면, 이 tool은 전체 여행을 한눈에 본다.
 "내 일정 전체적으로 어때?" "어디부터 보완하면 좋을까?" 류 질문에 사용.
 """
+from services.tools.base import ToolSpec
 import logging
 
 logger = logging.getLogger(__name__)
@@ -74,3 +75,13 @@ async def execute_get_trip_context(
         "heavy_dates": heavy_dates,
         "next_action": next_action,
     }
+
+
+# ThinkingBox 요약 — 결과의 "error"는 agent_service가 공통 처리
+def summarize(result: dict) -> tuple[str, bool]:
+    days = result.get("total_days", 0)
+    empty = len(result.get("empty_dates", []))
+    return f"{days}일 일정, 빈 날짜 {empty}곳", True
+
+
+TOOL = ToolSpec(schema=GET_TRIP_CONTEXT_SCHEMA, execute=execute_get_trip_context, label="전체 일정 분석 중", summarize=summarize)

@@ -6,6 +6,7 @@ Gemini 학습 데이터 추측 대신 Google Places 실시간 결과를 AI가 �
 내부적으로 NestJS의 /place-search/nearby를 호출 — 현재 일정 중심 좌표(center) 컨텍스트로
 주변 장소를 찾고, 카테고리 필터링까지 위임한다.
 """
+from services.tools.base import ToolSpec
 import logging
 
 import httpx
@@ -110,3 +111,12 @@ async def execute_search_places(
         places.append(entry)
 
     return {"category": category, "keyword": keyword, "places": places}
+
+
+# ThinkingBox 요약 — 결과의 "error"는 agent_service가 공통 처리
+def summarize(result: dict) -> tuple[str, bool]:
+    count = len(result.get("places", []))
+    return f"{count}곳 발견", count > 0
+
+
+TOOL = ToolSpec(schema=SEARCH_PLACES_SCHEMA, execute=execute_search_places, label="장소 검색 중", summarize=summarize)

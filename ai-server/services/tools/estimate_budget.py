@@ -3,6 +3,7 @@
 Gemini가 도시 물가를 직접 판단해 추정 — 하드코딩 단가 테이블 없음.
 어떤 도시든 대응 가능하며, 장소 목록 맥락(고급 식당 vs 로컬 맛집 등)도 반영.
 """
+from services.tools.base import ToolSpec
 import json
 import logging
 import re
@@ -96,3 +97,14 @@ async def execute_estimate_budget(
     except Exception as e:
         logger.error("예산 추정 LLM 실패 — date:%s error:%s detail:%s", date, type(e).__name__, e)
         return {"error": "예산 추정에 실패했습니다. 잠시 후 다시 시도해주세요."}
+
+
+# ThinkingBox 요약 — 결과의 "error"는 agent_service가 공통 처리
+def summarize(result: dict) -> tuple[str, bool]:
+    total = result.get("per_person_total_krw")
+    if total is None:
+        return result.get("advice") or result.get("error", "추정 불가"), False
+    return f"1인 약 {total:,}원", True
+
+
+TOOL = ToolSpec(schema=ESTIMATE_BUDGET_SCHEMA, execute=execute_estimate_budget, label="예산 추정 중", summarize=summarize)

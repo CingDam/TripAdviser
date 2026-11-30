@@ -5,6 +5,7 @@
 
 내부적으로 NestJS의 /place-search/resolve를 두 번 호출.
 """
+from services.tools.base import ToolSpec
 import asyncio
 import logging
 
@@ -87,3 +88,12 @@ async def _resolve(name: str, city: str) -> dict | None:
     except httpx.HTTPError as e:
         logger.warning("compare resolve 실패 — name:%s error:%s", name, type(e).__name__)
         return None
+
+
+# ThinkingBox 요약 — 결과의 "error"는 agent_service가 공통 처리
+def summarize(result: dict) -> tuple[str, bool]:
+    winner = result.get("winner_by_popularity", "")
+    return f"인기도 우위: {winner}", True
+
+
+TOOL = ToolSpec(schema=COMPARE_PLACES_SCHEMA, execute=execute_compare_places, label="두 장소 비교 중", summarize=summarize)

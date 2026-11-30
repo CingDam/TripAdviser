@@ -5,6 +5,7 @@
 
 외부 호출 없음 — agent_service가 주입한 day_plans 컨텍스트만 사용.
 """
+from services.tools.base import ToolSpec
 import logging
 
 logger = logging.getLogger(__name__)
@@ -129,3 +130,13 @@ def _classify_by_name(name: str) -> str:
     if any(kw in lower for kw in _RESTAURANT_KEYWORDS):
         return "restaurant"
     return "other"
+
+
+# ThinkingBox 요약 — 결과의 "error"는 agent_service가 공통 처리
+def summarize(result: dict) -> tuple[str, bool]:
+    verdict = result.get("verdict", "")
+    total = result.get("total", 0)
+    return f"{verdict} ({total}곳)", True
+
+
+TOOL = ToolSpec(schema=EVALUATE_DAY_BALANCE_SCHEMA, execute=execute_evaluate_day_balance, label="하루 일정 평가 중", summarize=summarize)

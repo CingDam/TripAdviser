@@ -1,11 +1,13 @@
 'use client';
 import { useState, useRef, useEffect } from 'react';
 import { nestApi } from '@/config/api.config';
-import usePlanStore, { GooglePlace, DayPlan, TransitMode } from '@/store/usePlanStore';
+import usePlanStore, { GooglePlace, DayPlan } from '@/store/usePlanStore';
 import { Message, ThinkingStep, ChatAction, GenerateAction, chatSessionKey, nowHHMM, relativeDayLabel } from '../types';
 import { detectCityInText, detectNearbyCategory } from '../utils/detect';
 import { buildFollowUpChips } from '../utils/chips';
 import { haversineKm, insertTransitStops } from '@/utils/transitStops';
+import { sortDayPlaces } from '@/utils/aiSort';
+import { arrangeWithSlots } from '@/utils/slotLayout';
 
 // 동선 검증 — 자동생성 직후 같은 날 장소가 동선상 고립됐는지 판단
 // 최근접 이웃(가장 가까운 같은 날 장소)까지 거리가 이 값 초과면 '고립'으로 본다.
@@ -237,7 +239,6 @@ async function runFullGenerate(
           : existing?.places ?? [];
         const dayIndex = dayPlans.findIndex((d) => d.date === dp.date);
         const isFirst = dayIndex === 0;
-        const isLast = dayIndex === dayPlans.length - 1;
 
         // 첫날만 도착 공항(airport_arrive)을 앞에 붙여 공항→첫 관광지 구간에도 하차역을 넣는다
         // 마지막날 after 공항(귀국편)은 한국 공항이므로 anchor 불가 — 수백km 떨어져 거리 판단이 무의미
@@ -246,13 +247,7 @@ async function runFullGenerate(
 
         // 먼저 동선 정렬 — 역 삽입은 정렬 확정된 순서의 인접 구간 기준이어야 한다.
         // (정렬 전 순서로 역을 끼우면 sort가 관광지를 재배치할 때 역이 엉뚱한 구간에 남는다)
-        const sortRes = await nestApi.post<{ places: { place: GooglePlace; time_slot: string; transit_mode?: TransitMode | null }[] }>(
-          '/ai/sort',
-          // use_car — 끄면 ai-server가 이동수단 추정에서 '차량'을 제외 (호출 시점 최신값을 getState로 조회)
-          { places: resolvedPlaces, date: dp.date, use_car: usePlanStore.getState().tripConfig.useCar },
-          { signal },
-        );
-        const sortedPlaces = sortRes.data.places.map((item) => ({ ...item.place, timeSlot: item.time_slot, transitMode: item.transit_mode }));
+        const sortedPlaces = await sortDayPlaces(resolvedPlaces, dp.date, signal);
 
         // 정렬된 순서에 anchor를 앞에 붙여 구간별 하차역 삽입 — anchor는 삽입 기준에만 사용, 결과에서 제거
         const placesForTransit = [
@@ -263,30 +258,7 @@ async function runFullGenerate(
         const slotPlaces = anchorBefore
           ? withTransitFull.filter((p) => p.place_id !== anchorBefore.place_id)
           : withTransitFull;
-        const firstNormalIdx = existingPlaces.findIndex((p) => !p.slotType);
-        const lastNormalIdx = existingPlaces.map((p, i) => (!p.slotType ? i : -1)).filter((i) => i !== -1).at(-1) ?? -1;
-        let beforeSlots: typeof existingPlaces;
-        let afterSlots: typeof existingPlaces;
-        if (firstNormalIdx === -1) {
-          if (isFirst) {
-            beforeSlots = existingPlaces.filter((p) => p.slotType === 'airport_depart' || p.slotType === 'airport_arrive');
-            afterSlots = existingPlaces.filter((p) => p.slotType === 'hotel');
-          } else if (isLast) {
-            // 마지막날 귀국: 현지 출국(arrive) → 집 도착(depart) 순서로 뒤에 배치
-            beforeSlots = existingPlaces.filter((p) => p.slotType === 'hotel');
-            const arrive = existingPlaces.filter((p) => p.slotType === 'airport_arrive');
-            const depart = existingPlaces.filter((p) => p.slotType === 'airport_depart');
-            afterSlots = [...arrive, ...depart];
-          } else {
-            const hotelSlots = existingPlaces.filter((p) => p.slotType === 'hotel');
-            beforeSlots = hotelSlots.slice(0, 1);
-            afterSlots = hotelSlots.slice(1);
-          }
-        } else {
-          beforeSlots = existingPlaces.slice(0, firstNormalIdx);
-          afterSlots = lastNormalIdx === -1 ? [] : existingPlaces.slice(lastNormalIdx + 1);
-        }
-        reorderDayPlan(dp.date, [...beforeSlots, ...slotPlaces, ...afterSlots]);
+        reorderDayPlan(dp.date, arrangeWithSlots(existingPlaces, slotPlaces, dayIndex, dayPlans.length));
         replaced = false; // sort가 교체본까지 반영 완료 — 아래 동기화 불필요
       } catch {
         // 정렬 실패 — 교체본은 아래 동기화에서 반영(replaced 유지)

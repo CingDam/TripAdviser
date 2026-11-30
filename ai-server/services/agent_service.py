@@ -36,7 +36,7 @@ from services.chat_service import (
     _format_trip_duration,
 )
 from services.agent_trace import AgentTrace
-from services.tools import TOOL_EXECUTORS, TOOL_LABELS, TOOL_SCHEMAS
+from services.tools import TOOL_EXECUTORS, TOOL_LABELS, TOOL_SCHEMAS, TOOLS_BY_NAME
 
 logger = logging.getLogger(__name__)
 
@@ -214,59 +214,11 @@ def _format_tools_for_gemini() -> list:
 
 
 def _summarize_tool_result(tool_name: str, result: dict) -> tuple[str, bool]:
-    """thinking_result SSE에 보낼 짧은 요약 + 성공 여부."""
+    """thinking_result SSE에 보낼 짧은 요약 + 성공 여부 — tool별 요약은 각 tool 모듈(ToolSpec.summarize)이 맡는다."""
     if "error" in result:
         return result["error"], False
-    if tool_name == "search_places":
-        count = len(result.get("places", []))
-        return f"{count}곳 발견", count > 0
-    if tool_name == "get_weather":
-        cond = result.get("condition", "")
-        temp_max = result.get("max_temp_c")
-        prob = result.get("precipitation_probability")
-        parts = [cond]
-        if temp_max is not None:
-            parts.append(f"최고 {temp_max}°C")
-        if prob is not None:
-            parts.append(f"강수확률 {prob}%")
-        return ", ".join(parts), True
-    if tool_name == "compare_places":
-        winner = result.get("winner_by_popularity", "")
-        return f"인기도 우위: {winner}", True
-    if tool_name == "get_directions":
-        if result.get("distance_km") is not None:
-            return f"{result['distance_km']}km · 약 {result['estimated_minutes']}분 ({result['suggested_mode']})", True
-        return result.get("estimate", "추정 불가"), True
-    if tool_name == "get_trip_context":
-        days = result.get("total_days", 0)
-        empty = len(result.get("empty_dates", []))
-        return f"{days}일 일정, 빈 날짜 {empty}곳", True
-    if tool_name == "evaluate_day_balance":
-        verdict = result.get("verdict", "")
-        total = result.get("total", 0)
-        return f"{verdict} ({total}곳)", True
-    if tool_name == "estimate_budget":
-        total = result.get("per_person_total_krw")
-        if total is None:
-            return result.get("advice") or result.get("error", "추정 불가"), False
-        return f"1인 약 {total:,}원", True
-    if tool_name == "propose_add_places":
-        return f"{result.get('count', 0)}곳 추가 제안", True
-    if tool_name == "propose_replace_places":
-        return (
-            f"{result.get('remove_count', 0)}곳 → {result.get('add_count', 0)}곳 교체 제안",
-            True,
-        )
-    if tool_name == "generate_full_itinerary":
-        cities = result.get("day_cities") or {}
-        must = result.get("must_visit") or []
-        regen = result.get("regenerate_dates") or []
-        if regen:
-            base = f"{len(regen)}개 날짜 재생성 제안"
-        else:
-            base = f"{len(cities)}개 날짜 도시 매핑 + 전체 일정 제안" if cities else "전체 일정 자동생성 제안"
-        return (f"{base} (필수 {len(must)}곳)" if must else base), True
-    return "완료", True
+    spec = TOOLS_BY_NAME.get(tool_name)
+    return spec.summarize(result) if spec else ("완료", True)
 
 
 def _sse(event_type: str, **fields) -> str:

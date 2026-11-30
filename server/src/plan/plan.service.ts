@@ -15,6 +15,13 @@ import { SavePlanDto } from './dto/save-plan.dto';
 import { PexelsService } from '../city/pexels.service';
 import { PlaceSearchService } from '../place-search/place-search.service';
 
+// 새 도시 등록용 외부 조회 결과 — 트랜잭션 전에 준비한다
+interface NewCityDraft {
+  imageUrl: string | null;
+  lat: number;
+  lng: number;
+}
+
 @Injectable()
 export class PlanService {
   private readonly logger = new Logger(PlanService.name);
@@ -27,41 +34,57 @@ export class PlanService {
     private readonly placeSearch: PlaceSearchService,
   ) {}
 
-  // cityNum이 있으면 그대로 사용, 없으면 cityName+country로 도시를 조회하고 없으면 새로 생성
-  private async resolveCity(
-    em: EntityManager,
-    dto: SavePlanDto,
-  ): Promise<{ cityNum: number } | null> {
-    if (dto.cityNum) return { cityNum: dto.cityNum };
-
-    if (!dto.cityName || !dto.country) return null;
-
-    const existing = await em.findOne(City, {
+  // 새 도시 등록에 필요한 외부 조회(대표 이미지·좌표)를 트랜잭션 '전'에 끝낸다.
+  // 트랜잭션 안에서 외부 API를 부르면 응답을 기다리는 동안 DB 트랜잭션·락이 열려 있다.
+  // 이미 있는 도시면 조회하지 않는다(null) — 등록 여부 최종 판단은 트랜잭션 안 resolveCity가 한다
+  private async prepareNewCity(dto: SavePlanDto): Promise<NewCityDraft | null> {
+    if (dto.cityNum || !dto.cityName || !dto.country) return null;
+    const existing = await this.planRepo.manager.findOne(City, {
       where: { cityName: dto.cityName, country: dto.country },
     });
-    if (existing) return { cityNum: existing.cityNum };
-
-    const imageUrl = await this.pexels.fetchCityImageUrl(
-      dto.cityName,
-      dto.country,
-    );
+    if (existing) return null;
 
     // 도시 좌표는 도시명으로 geocode한 값을 우선한다. 클라이언트가 보내는 cityLat/Lng는
     // 저장 시점의 '지도 중심'이라, 검색이 엉뚱한 곳(예: 시즈오카 검색 → 도쿄 디즈니랜드)으로
     // 지도를 옮겨 놓은 상태면 그 좌표가 도시 좌표로 굳어 이후 모든 도시 진입 검색이 틀어졌다.
     // geocode 실패 시에만 클라이언트 좌표로 폴백한다
-    const geo = await this.placeSearch.geocodeCity(
-      `${dto.cityName}, ${dto.country}`,
-    );
+    const [imageUrl, geo] = await Promise.all([
+      this.pexels.fetchCityImageUrl(dto.cityName, dto.country),
+      this.placeSearch.geocodeCity(`${dto.cityName}, ${dto.country}`),
+    ]);
+    return {
+      imageUrl,
+      lat: geo?.lat ?? dto.cityLat ?? 0,
+      lng: geo?.lng ?? dto.cityLng ?? 0,
+    };
+  }
+
+  // cityNum이 있으면 그대로 사용, 없으면 cityName+country로 도시를 조회하고 없으면 새로 생성.
+  // 외부 조회 결과(draft)는 트랜잭션 밖에서 미리 받아 온다 — 이 함수는 DB 작업만 한다
+  private async resolveCity(
+    em: EntityManager,
+    dto: SavePlanDto,
+    draft: NewCityDraft | null,
+  ): Promise<{ cityNum: number } | null> {
+    if (dto.cityNum) return { cityNum: dto.cityNum };
+
+    if (!dto.cityName || !dto.country) return null;
+
+    // 트랜잭션 안에서 한 번 더 확인 — 사전 조회 이후 다른 요청이 먼저 만들었을 수 있다
+    const existing = await em.findOne(City, {
+      where: { cityName: dto.cityName, country: dto.country },
+    });
+    if (existing) return { cityNum: existing.cityNum };
 
     const created = await em.save(
       City,
       em.create(City, {
         cityName: dto.cityName,
         country: dto.country,
-        lat: geo?.lat ?? dto.cityLat ?? 0,
-        lng: geo?.lng ?? dto.cityLng ?? 0,
-        imageUrl,
+        // draft가 없는 드문 경우(사전 조회 땐 있던 도시가 사이에 삭제됨)는 클라이언트 좌표로
+        lat: draft?.lat ?? dto.cityLat ?? 0,
+        lng: draft?.lng ?? dto.cityLng ?? 0,
+        imageUrl: draft?.imageUrl ?? null,
       }),
     );
     return { cityNum: created.cityNum };
@@ -187,6 +210,7 @@ export class PlanService {
     userNum: number,
     dto: SavePlanDto,
   ): Promise<Plan> {
+    const cityDraft = await this.prepareNewCity(dto);
     return this.planRepo.manager.transaction(async (em) => {
       const plan = await em.findOne(Plan, {
         where: { planNum },
@@ -198,7 +222,7 @@ export class PlanService {
 
       // 플랜 헤더 업데이트
       plan.planName = dto.planName;
-      const cityRef = await this.resolveCity(em, dto);
+      const cityRef = await this.resolveCity(em, dto, cityDraft);
       plan.city = cityRef ? ({ cityNum: cityRef.cityNum } as City) : null;
       if (dto.startDate !== undefined) plan.startDate = dto.startDate ?? null;
       if (dto.endDate !== undefined) plan.endDate = dto.endDate ?? null;
@@ -279,8 +303,9 @@ export class PlanService {
 
   // 플랜 헤더 + 전체 dayPlans를 트랜잭션으로 한 번에 저장
   async saveFull(userNum: number, dto: SavePlanDto): Promise<Plan> {
+    const cityDraft = await this.prepareNewCity(dto);
     return this.planRepo.manager.transaction(async (em) => {
-      const cityRef = await this.resolveCity(em, dto);
+      const cityRef = await this.resolveCity(em, dto, cityDraft);
       const plan = em.create(Plan, {
         user: { userNum },
         city: cityRef,

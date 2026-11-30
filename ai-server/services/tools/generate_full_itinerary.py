@@ -8,6 +8,7 @@ agent_service가 결과를 GenerateAction으로 변환 →
 기존 클라이언트의 정규식 의도 분류(detectFullGenerate)를 대체 —
 LLM이 대화 문맥으로 자동생성 의도와 날짜별 도시를 직접 판단한다.
 """
+from services.tools.base import ToolSpec
 import logging
 import re
 
@@ -138,3 +139,18 @@ async def execute_generate_full_itinerary(
         # 채울 수 있는 빈 날 수 — 요약/디버깅용
         "day_count": len(_day_plans) if _day_plans else 0,
     }
+
+
+# ThinkingBox 요약 — 결과의 "error"는 agent_service가 공통 처리
+def summarize(result: dict) -> tuple[str, bool]:
+    cities = result.get("day_cities") or {}
+    must = result.get("must_visit") or []
+    regen = result.get("regenerate_dates") or []
+    if regen:
+        base = f"{len(regen)}개 날짜 재생성 제안"
+    else:
+        base = f"{len(cities)}개 날짜 도시 매핑 + 전체 일정 제안" if cities else "전체 일정 자동생성 제안"
+    return (f"{base} (필수 {len(must)}곳)" if must else base), True
+
+
+TOOL = ToolSpec(schema=GENERATE_FULL_ITINERARY_SCHEMA, execute=execute_generate_full_itinerary, label="전체 일정 구상 중", summarize=summarize)

@@ -4,6 +4,7 @@
 agent_service가 결과를 모아 최종 응답의 ChatAction으로 변환 →
 클라이언트가 [적용]/[취소] 버튼이 있는 ActionCard로 렌더.
 """
+from services.tools.base import ToolSpec
 import logging
 
 logger = logging.getLogger(__name__)
@@ -104,3 +105,11 @@ async def execute_propose_add_places(
         # conversation_city(교토)에 오사카 장소 추가 시 place_city="오사카"로 지정됨
         "city": place_city or city or city_name or None,
     }
+
+
+# ThinkingBox 요약 — 결과의 "error"는 agent_service가 공통 처리
+def summarize(result: dict) -> tuple[str, bool]:
+    return f"{result.get('count', 0)}곳 추가 제안", True
+
+
+TOOL = ToolSpec(schema=PROPOSE_ADD_PLACES_SCHEMA, execute=execute_propose_add_places, label="추가할 장소 정리 중", summarize=summarize)

@@ -32,6 +32,10 @@ const mockPlanRepo = (em: ReturnType<typeof mockEntityManager>) => ({
   // 실제 트랜잭션 없이 콜백 내부 로직(소유권 검사·삭제 후 삽입)만 검증하기 위함
   manager: {
     transaction: jest.fn((cb: (em: unknown) => unknown) => cb(em)),
+    // 트랜잭션 밖 사전 조회(prepareNewCity)도 같은 가짜 em으로 응답한다
+    findOne: jest.fn(
+      (...args: unknown[]): unknown => em.findOne(...args) as unknown,
+    ),
   },
 });
 
@@ -57,6 +61,7 @@ describe('PlanService', () => {
   let planRepo: ReturnType<typeof mockPlanRepo>;
   let em: ReturnType<typeof mockEntityManager>;
   let pexels: ReturnType<typeof mockPexels>;
+  let placeSearch: { geocodeCity: jest.Mock };
 
   beforeEach(async () => {
     em = mockEntityManager();
@@ -79,6 +84,7 @@ describe('PlanService', () => {
     service = module.get<PlanService>(PlanService);
     planRepo = module.get(getRepositoryToken(Plan));
     pexels = module.get(PexelsService);
+    placeSearch = module.get(PlaceSearchService);
   });
 
   // ── 소유권 검사 ────────────────────────────────────────────────────────────
@@ -238,6 +244,22 @@ describe('PlanService', () => {
         lat: 35.6,
         imageUrl: 'https://img/tokyo.jpg',
       });
+    });
+
+    it('신규 도시의 외부 조회(Pexels·geocode)는 트랜잭션 시작 전에 끝난다', async () => {
+      em.findOne.mockResolvedValue(null);
+      pexels.fetchCityImageUrl.mockResolvedValue('https://img/x.jpg');
+
+      await service.saveFull(
+        1,
+        baseSaveDto({ cityName: '시즈오카', country: '일본' }),
+      );
+
+      const pexelsAt = pexels.fetchCityImageUrl.mock.invocationCallOrder[0];
+      const geocodeAt = placeSearch.geocodeCity.mock.invocationCallOrder[0];
+      const txAt = planRepo.manager.transaction.mock.invocationCallOrder[0];
+      expect(pexelsAt).toBeLessThan(txAt);
+      expect(geocodeAt).toBeLessThan(txAt);
     });
 
     it('좌표가 없으면 0으로 채운다', async () => {

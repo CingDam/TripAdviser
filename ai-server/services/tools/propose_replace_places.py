@@ -3,6 +3,7 @@
 propose_add_places와 동일하게 외부 호출 없이 입력 정리만 한다.
 agent_service가 ChatAction(action_type="replace", remove_names=..., places=...)로 직렬화.
 """
+from services.tools.base import ToolSpec
 import logging
 
 logger = logging.getLogger(__name__)
@@ -93,3 +94,14 @@ async def execute_propose_replace_places(
         # place_city: 교체할 장소의 실제 위치 도시 (일정 여행지와 다를 수 있음)
         "city": place_city or city or city_name or None,
     }
+
+
+# ThinkingBox 요약 — 결과의 "error"는 agent_service가 공통 처리
+def summarize(result: dict) -> tuple[str, bool]:
+    return (
+        f"{result.get('remove_count', 0)}곳 → {result.get('add_count', 0)}곳 교체 제안",
+        True,
+    )
+
+
+TOOL = ToolSpec(schema=PROPOSE_REPLACE_PLACES_SCHEMA, execute=execute_propose_replace_places, label="교체 제안 정리 중", summarize=summarize)

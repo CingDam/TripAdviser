@@ -95,3 +95,4 @@ const report = await em.findOne(Report, {
 - 트랜잭션 콜백 안에서는 반드시 `em.findOne`, `em.save`, `em.delete`, `em.create` 사용
 - 트랜잭션 중 예외를 던지면 자동 롤백된다 — 별도 rollback 호출 불필요
 - NestJS 내장 예외(`NotFoundException`, `ForbiddenException` 등)도 트랜잭션 롤백을 트리거한다
+- **트랜잭션 콜백 안에서 외부 API(HTTP)를 부르지 않는다** — 응답을 기다리는 동안 DB 트랜잭션·락이 열린다. 외부 조회는 트랜잭션 전에 끝내고 결과만 넘긴다 (예: `PlanService.prepareNewCity` → `resolveCity(em, dto, draft)`)
