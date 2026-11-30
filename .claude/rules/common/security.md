@@ -91,6 +91,12 @@ sendVerification(...) {}
 login(...) {}
 ```
 
+### 프록시 뒤 실제 IP — 빠뜨리면 전 사용자가 한 버킷
+
+- Nest는 Railway 프록시 뒤에서 돈다 → `main.ts`의 `app.set('trust proxy', 1)` 필수. 없으면 `req.ip`가 프록시 IP로 고정돼 전역 60회/분을 모든 사용자가 나눠 쓴다
+- ai-server는 Nest를 거쳐서만 호출된다 → Nest가 `X-Client-IP: req.ip`를 넘기고 ai-server는 `core/rate_limit.client_key`로 이를 키로 쓴다(`X-Internal-Secret` 검증을 통과한 요청에만 도달)
+- 반대로 ai-server → Nest 내부 호출(장소 검색 tool, 턴 기록)은 `nest_headers()`로 `X-Internal-Secret`을 붙이고, Nest `AppThrottlerGuard`가 이를 전역 제한에서 제외한다. 사용자 단위 제한은 `/ai/*` 진입점에서 건다
+
 ## 파일 업로드
 
 Multer 설정에서 파일 타입과 크기를 반드시 검증한다.

@@ -1,9 +1,21 @@
 # Work Log
 
 > 세션 시작: 2026-04-16
-> 마지막 업데이트: 2026-09-08 12:09
+> 마지막 업데이트: 2026-11-30 15:40
 
 ## 기능 목록
+
+- [ ] 챗봇 제안 수락 여부 기록 — agent_traces에 '버튼을 눌렀는지' 추가 (MMMem식 경험 메모리·수락률 지표의 전제)
+- [ ] (기록 1~2주 후) agent_traces 분석 — ToolSmith 2단계(실패 원인 분류) + 챗봇 Pro 입력 축소(도구 결과 텍스트화·tool 스키마 제거) 전후 토큰 비교
+- [ ] 회원 탈퇴 기능 — 현재는 처리방침·FAQ에 '문의하기로 요청'으로 안내 중
+- [ ] 운영 문의 이메일·개인정보 책임자 표기 — 현재 문의 창구는 GitHub Issues
+- [x] 자동정렬 재설계 (2026-11-28) — 이동수단을 AI 추정 → 실제 데이터(거리 ≤0.8km 도보 / 0.8~2.5km 실제 도보시간 15분 / 그 이상 도착지 근처 역 종류, 못 정한 구간만 AI 폴백, transit_service.infer_transit_modes), AI 시간대는 유지하고 같은 시간대 안 순서만 거리 보정(route_refine, 0.3km 이상 단축 시만), walk-distance Redis 7일 캐시, 하차역 넣기를 utils/transitStops.ts로 분리해 챗봇 생성·AI로 채우기 공유, AI로 채우기 resolve 병렬·날짜 3개씩 동시. pytest +7
+- [x] 챗봇 턴 기록 (2026-11-28) — agent_trace.py: 질문·tool 궤적·실패 신호·모델별 토큰(캐시 적중 포함)을 Nest POST /api/internal/agent-traces(InternalGuard) → MongoDB agenttraces(30일 TTL). ToolSmith 1단계 + 토큰 계측 재료. AppThrottlerGuard로 검증된 내부 호출은 전역 rate limit 제외
+- [x] rate limit 실제 사용자 IP 기준 (2026-11-28) — Nest trust proxy 1(Railway 프록시 뒤 전 사용자 한 버킷), ai-server는 Nest가 넘기는 X-Client-IP로 제한(아래 2026-05-18 리뷰 #3 해결)
+- [x] 도시 추가 API 관리자 전용 + 직접 입력 도시 좌표 geocode (2026-11-28) — POST /city RolesGuard(Admin). 일정 저장 시 새 도시 좌표를 지도 중심 대신 '도시명, 국가' geocode로(시즈오카가 도쿄 좌표로 저장되던 원인), DB 시즈오카 좌표는 수동 수정 완료
+- [x] 푸터 안내 페이지 (2026-11-28) — /privacy /terms /faq /notice /contact(InfoPage 공용 레이아웃), 회원가입 동의 문구, 푸터 '#' 링크·앵커(/#popular) 수정
+- [x] 장소 검색 개선 (2026-11-28) — 입력어 그대로 1회 검색(지도 근처 locationBias)을 관련도순 맨 앞, 주변 카테고리는 찾은 장소 20km 내, 카테고리 칩은 직전 검색어 유지(categoryTrigger), 같은 검색어 재검색(searchRequestId), 검색 버튼 form submit + 키보드 닫기
+- [x] 모바일·폴더블 대응 (2026-11-28) — 일정 3패널 전환 md→lg(1024), 헤더도 lg, 패널 min-w-280, (plan) 레이아웃 h-screen→h-dvh, 드래그 MouseSensor+TouchSensor(카드 길게 눌러 드래그), 일정 페이지 모달 5종 ModalOverlay(body 포탈+fixed), 한글 IME Enter 중복 실행 isComposing 가드
 
 - [x] Redis 도입 단계 2~4 — Places 캐시 3종(cityCoordCache는 TTL·상한 없이 무제한 증가하던 상태) · Throttler 저장소 · Socket.IO pub/sub 어댑터를 Redis로 이전. CacheStore는 장애를 삼켜 원본 API 호출(인증과 반대), 테스트 147개
 
@@ -348,23 +360,23 @@
    - `setSortFailed(true)` 직후 `if (added > 0)` 분기에서 이전 렌더의 `sortFailed=false`를 보고 성공 토스트 + `onDone()` 호출 → 카드 언마운트 → 재정렬 UI 사라짐
    - 수정: `setSortFailed` 대신 로컬 변수로 실패 여부를 추적하고 `onDone` 호출 조건에 반영
 
-2. **INTERNAL_SECRET fail-fast 없음** (`config.py` line 6, `main.py` line 35, `ai-proxy.service.ts` line 20)
+2. ✅ (해결 확인 2026-11-28) **INTERNAL_SECRET fail-fast 없음** (`config.py` line 6, `main.py` line 35, `ai-proxy.service.ts` line 20)
    - `INTERNAL_SECRET`이 비어 있으면 Nest도 헤더 안 보내고, ai-server도 검증 건너뜀 → 운영 env 하나 빠지면 ai-server 다시 공개 상태
    - 수정: production에서 `INTERNAL_SECRET` 미설정 시 서버 시작 실패 처리
 
 ### 중간 — 개선 권장
 
-3. **rate limit IP 오동작** (`main.py` line 22, `chat.py` line 12)
+3. ✅ (2026-11-28 해결 — X-Client-IP) **rate limit IP 오동작** (`main.py` line 22, `chat.py` line 12)
    - Nest 프록시를 거치면 ai-server가 Nest 서버 IP 하나만 봄 → 사용자별 제한이 아닌 서비스 전체 공용 20/min, 5/min 동작
    - 수정: Nest `/ai/*`에 `@Throttle` 사용자 기준 제한 추가, ai-server rate limit은 내부 보호용으로만 유지
 
-4. **자동생성 후 정렬 시 슬롯 위치 깨짐** (`PlanContainer.tsx` line 400)
+4. ✅ (해결 확인 2026-11-28) **자동생성 후 정렬 시 슬롯 위치 깨짐** (`PlanContainer.tsx` line 400)
    - `existing?.places.filter((p) => p.slotType)`로 모든 호텔/공항을 앞에 몰아넣어 체크아웃/도착 슬롯도 생성 장소 앞에 붙음
    - 수정: `handleSort`처럼 first/last normal 기준으로 before/after 슬롯 분리
 
 ### 낮음 — 환경 정비
 
-5. **pytest 실행 환경 미정비** (`test_chat_service.py` line 3, `requirements.txt` line 1)
+5. ✅ (해결 확인 2026-11-28) **pytest 실행 환경 미정비** (`test_chat_service.py` line 3, `requirements.txt` line 1)
    - ai-server `.venv`에 pytest 없음 → 테스트 실행 안 됨
    - 수정: `requirements.txt`에 `pytest` dev dependency 추가 또는 별도 `requirements-dev.txt`
 

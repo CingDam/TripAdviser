@@ -36,6 +36,25 @@ show('저장되었습니다', 'success');
 
 타입: `'success' | 'error' | 'warning' | 'info'`
 
+## 한글 입력 중 Enter — `isComposing` 가드 필수
+
+한글(IME) 조합 중 Enter는 조합 확정 keydown까지 두 번 발생해 전송·저장·검색이 중복 실행된다.
+
+```tsx
+// X — '안녕' 전송 후 '녕'만 담긴 메시지가 한 번 더 간다
+onKeyDown={(e) => e.key === 'Enter' && send()}
+
+// O
+onKeyDown={(e) => e.key === 'Enter' && !e.nativeEvent.isComposing && send()}
+```
+
+## 모바일 레이아웃 — 일정 페이지
+
+- **전체 높이는 `h-dvh`** — `h-screen`(100vh)은 모바일 주소창·툴바까지 포함해 하단 탭바가 화면 밖으로 밀린다
+- **3패널 전환은 `lg`(1024px)** — `md`(768px)면 폴더블 펼침·태블릿에서 20% 패널이 180px로 좁아져 깨진다. 그 미만은 하단 탭 레이아웃
+- **모달은 `ModalOverlay`로** — 패널(`absolute`, `overflow-hidden`) 안에 `absolute inset-0`으로 그리면 모바일에선 헤더~탭바 높이로, 데스크톱에선 패널 폭(280px)으로 잘린다. 카드는 `w-full max-w-[..] max-h-full`
+- **드래그는 `MouseSensor` + `TouchSensor`(delay)** — `PointerSensor`만 쓰면 모바일 브라우저가 터치를 스크롤로 가져가 `pointercancel`로 드래그가 끊긴다
+
 ## `'use client'` 최소화
 
 서버 컴포넌트로 유지할 수 있으면 유지한다.

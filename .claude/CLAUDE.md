@@ -22,7 +22,7 @@ server/     NestJS (MySQL·MongoDB·Redis)
 ai-server/  FastAPI + Gemini 2.5 (챗봇 Agent: tool=Flash·답변=Pro 하이브리드)
 ```
 
-**Plan 페이지**: `LeftPanel(좌: Calendar+AI/검색 탭)|PlanContainer(중)|MapContainer(우)` 3패널 · 상태는 Zustand `usePlanStore` 단일 스토어
+**Plan 페이지**: `LeftPanel(좌: Calendar+AI/검색 탭)|PlanContainer(중)|MapContainer(우)` 3패널(lg 1024+, 미만은 하단 탭) · 상태는 Zustand `usePlanStore` 단일 스토어
 **API/색상**: `nestApi`→`:3001`(`config/api.config.ts`) · `getDayColor(date, dayPlans)`로 PlanContainer·MapContainer 색 공유
 
 ## Key Files
@@ -30,7 +30,7 @@ ai-server/  FastAPI + Gemini 2.5 (챗봇 Agent: tool=Flash·답변=Pro 하이브
 | 경로 | 역할 |
 |---|---|
 | `client/src/store/usePlanStore.ts` | 전역 상태 |
-| `client/src/components/common/` | Button(primary·secondary·ghost·danger) · Theme/Snackbar/QueryProvider · Header · Footer · FadeIn |
+| `client/src/components/common/` | Button(primary·secondary·ghost·danger) · Theme/Snackbar/QueryProvider · Header · Footer · FadeIn · ModalOverlay |
 | `client/src/constants/dayColors.ts` | 일자별 색상 팔레트 |
 | `client/src/app/globals.css` | Tailwind v4 · 다크모드 variant · 애니메이션 |
 

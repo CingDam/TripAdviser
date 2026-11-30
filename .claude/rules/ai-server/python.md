@@ -56,6 +56,12 @@ ChatGoogleGenerativeAI(
 원인: thinking_budget을 지정하지 않으면 Gemini가 추론 토큰을 동적으로 생성하는데,
 순열 탐색이 필요한 작업(동선 최적화 등)에서 이 양이 급증해 request_timeout을 초과한다.
 
+## Nest 호출·관측
+
+- ai-server → Nest 호출은 항상 `config.nest_headers()` 헤더를 쓴다 (내부 인증 + 전역 rate limit 제외)
+- 챗봇 턴 기록은 `services/agent_trace.AgentTrace` — 새 LLM 인스턴스에는 `callbacks=[trace.usage]`, 새 실패 분기에는 `trace.flag(...)`를 추가한다. 기록 실패가 응답을 막으면 안 되므로 전송은 fire-and-forget
+- 이동수단은 `transit_service.infer_transit_modes`(실제 데이터 우선, 못 정한 구간만 AI). 정렬 후 순서 보정은 `route_refine` — AI가 정한 시간대·교통 거점 위치는 바꾸지 않는다
+
 ## 주석
 
 - 한국어로 작성 (클라이언트 코드베이스 통일)
