@@ -4,6 +4,7 @@ import {
   Get,
   Param,
   ParseIntPipe,
+  Patch,
   Post,
   UseGuards,
 } from '@nestjs/common';
@@ -37,5 +38,21 @@ export class CityController {
   @Roles(Role.Admin)
   create(@Body() dto: CreateCityDto) {
     return this.cityService.create(dto);
+  }
+
+  // PATCH /api/city/images — 전체 도시 대표 사진 다시 받기 (관리자 전용)
+  @Patch('images')
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @Roles(Role.Admin)
+  refreshAllImages() {
+    return this.cityService.refreshAllImages();
+  }
+
+  // PATCH /api/city/:id/image — 한 도시 대표 사진 다시 받기 (관리자 전용)
+  @Patch(':id/image')
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @Roles(Role.Admin)
+  refreshImage(@Param('id', ParseIntPipe) id: number) {
+    return this.cityService.refreshImage(id);
   }
 }

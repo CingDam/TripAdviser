@@ -124,3 +124,10 @@ locationBias: { circle: { center, radius: 50_000 } }
 
 원인: bias 반경(검색 선호)과 결과 검증 반경(폐기 기준)을 같은 상수로 쓰면, 검증을 넓게
 잡으려고 키운 값이 API 상한을 넘는다. 둘을 분리한다 (`BIAS_RADIUS_M` vs `CITY_RADIUS_KM`).
+
+## Pexels 도시 사진 — 영문 이름으로 검색
+
+`PexelsService.fetchCityImageUrl`은 먼저 Geocoding(`language=en`)으로 도시·국가 영문 이름을 얻고,
+그 이름으로 Pexels를 검색해 설명(alt)에 도시 이름이 든 사진을 고른다. 한글 검색어만 쓰면
+엉뚱한 사진이 붙는다(시즈오카 → 음료, 광주 → 부산타워). 도시가 새로 생길 때만 호출하므로 Geocoding 비용은 미미하다.
+이미 붙은 사진은 관리자 화면 `/admin/cities`(또는 `PATCH /api/city/:id/image`·`/api/city/images`)로 다시 받는다.

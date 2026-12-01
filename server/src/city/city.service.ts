@@ -91,4 +91,37 @@ export class CityService {
     );
     return saved;
   }
+
+  // 대표 사진 다시 받기(관리자) — 예전 한글 검색으로 엉뚱한 사진이 붙은 도시를 고친다.
+  // 새 사진을 못 받으면 기존 사진을 지우지 않고 그대로 둔다
+  async refreshImage(cityNum: number): Promise<City> {
+    const city = await this.cityRepo.findOne({ where: { cityNum } });
+    if (!city) throw new NotFoundException('도시를 찾을 수 없습니다');
+
+    const imageUrl = await this.pexels.fetchCityImageUrl(
+      city.cityName,
+      city.country,
+    );
+    if (!imageUrl) return city;
+
+    city.imageUrl = imageUrl;
+    return this.cityRepo.save(city);
+  }
+
+  // 전체 도시 사진 다시 받기 — Pexels 시간당 한도(200회)를 넘지 않게 순서대로 한 곳씩
+  async refreshAllImages(): Promise<{ updated: number; total: number }> {
+    const cities = await this.cityRepo.find();
+    let updated = 0;
+    for (const city of cities) {
+      const imageUrl = await this.pexels.fetchCityImageUrl(
+        city.cityName,
+        city.country,
+      );
+      if (!imageUrl || imageUrl === city.imageUrl) continue;
+      city.imageUrl = imageUrl;
+      await this.cityRepo.save(city);
+      updated += 1;
+    }
+    return { updated, total: cities.length };
+  }
 }
