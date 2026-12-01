@@ -42,6 +42,18 @@ body {
     overflow-wrap: break-word;
     text-wrap: balance;
   }
+
+  /* 글자 선택 방지 — 메뉴·버튼·카드를 누르거나 끌 때 글자가 파랗게 선택되지 않게 한다.
+     복사할 일이 있는 글(게시글·댓글·채팅·챗봇 답변·주소·전화번호 등)은 select-text로 다시 허용한다 */
+  body {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  /* iOS Safari는 상위 요소의 선택이 막히면 입력창에 글자를 넣지 못하므로 반드시 풀어 준다 */
+  input, textarea, select, [contenteditable="true"] {
+    -webkit-user-select: text;
+    user-select: text;
+  }
 }
 
 /* 스크롤바 — 라이트 */

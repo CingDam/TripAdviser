@@ -11,7 +11,7 @@ export const InfoPage = ({
   children: React.ReactNode;
 }) => (
   <div className="min-h-screen bg-white dark:bg-[#1c1c1e]">
-    <div className="max-w-3xl mx-auto px-4 py-16">
+    <div className="select-text max-w-3xl mx-auto px-4 py-16">
       <div className="mb-10">
         <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 dark:text-white">{title}</h1>
         {description && <p className="text-gray-500 dark:text-white/55 mt-2">{description}</p>}

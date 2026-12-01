@@ -117,7 +117,7 @@ export default function AttachedPlanCard({ plan, isOwnPost, isCloning, onClone }
                       <span className="w-5 h-5 rounded-full bg-[#2563EB]/10 dark:bg-[#60A5FA]/15 text-[#2563EB] dark:text-[#60A5FA] flex items-center justify-center text-[10px] font-bold flex-shrink-0">
                         {idx + 1}
                       </span>
-                      <div className="flex flex-col gap-0.5 min-w-0">
+                      <div className="select-text flex flex-col gap-0.5 min-w-0">
                         <span className="font-semibold text-gray-900 dark:text-white/85 truncate">
                           {item.locationName ?? '이름 없음'}
                         </span>

@@ -7,7 +7,7 @@ import remarkGfm from 'remark-gfm';
 // remark-gfm: 테이블·취소선·자동 링크 처리 (AI가 비교표를 낼 때 깨짐 방지)
 export default function AiBubble({ text }: { text: string }) {
   return (
-    <div className="w-full text-[#0f172a]/80 dark:text-zinc-200 text-[14px] leading-[1.65] tracking-tight space-y-3">
+    <div className="select-text break-keep wrap-anywhere w-full text-[#0f172a]/80 dark:text-zinc-200 text-[14px] leading-[1.65] tracking-tight space-y-3">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{

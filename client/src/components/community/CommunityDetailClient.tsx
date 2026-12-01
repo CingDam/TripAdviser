@@ -303,7 +303,7 @@ export default function CommunityDetailClient({ id }: Props) {
           )}
 
           {/* 제목 */}
-          <h1 className="text-xl font-bold text-gray-900 dark:text-white/90 leading-snug">
+          <h1 className="select-text text-xl font-bold text-gray-900 dark:text-white/90 leading-snug">
             {post.title}
           </h1>
 
@@ -321,7 +321,7 @@ export default function CommunityDetailClient({ id }: Props) {
           </div>
 
           {/* 본문 */}
-          <p className="text-sm text-gray-700 dark:text-white/70 leading-relaxed whitespace-pre-wrap">
+          <p className="select-text text-sm text-gray-700 dark:text-white/70 leading-relaxed whitespace-pre-wrap">
             {post.content}
           </p>
 

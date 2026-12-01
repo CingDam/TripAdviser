@@ -311,7 +311,7 @@ const MyPageClient = () => {
                 {userName ?? '사용자'}
               </h1>
             )}
-            <p className="text-sm text-gray-500 dark:text-white/55 mt-0.5 truncate">{userEmail}</p>
+            <p className="select-text text-sm text-gray-500 dark:text-white/55 mt-0.5 truncate">{userEmail}</p>
           </div>
 
           {/* 편집 / 저장 버튼 */}

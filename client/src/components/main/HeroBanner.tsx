@@ -23,7 +23,7 @@ const HeroBanner = () => {
           </h1>
 
           <p
-            className="hero-animate text-base md:text-lg text-[#0f172a]/60 dark:text-white/55 max-w-md leading-relaxed"
+            className="hero-animate break-keep text-base md:text-lg text-[#0f172a]/60 dark:text-white/55 max-w-md leading-relaxed"
             style={{ animationDelay: '100ms' }}
           >
             가고 싶은 곳을 날짜에 담으면 AI가 오전·점심·저녁 시간대에 맞춰 순서를 정하고,

@@ -386,7 +386,7 @@ export default function PlanViewReadonlyClient({ planNum }: { planNum: number })
                           {place.locationName ?? '장소'}
                         </p>
                         {place.address && (
-                          <p className="text-xs text-gray-500 dark:text-white/55 line-clamp-1 mt-0.5">
+                          <p className="select-text text-xs text-gray-500 dark:text-white/55 line-clamp-1 mt-0.5">
                             {place.address}
                           </p>
                         )}

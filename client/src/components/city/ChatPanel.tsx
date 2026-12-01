@@ -410,7 +410,7 @@ function ChatRoom({
                 {!isMine && (
                   <span className="text-xs text-[#0f172a]/65 dark:text-white/55 px-1">{msg.senderName}</span>
                 )}
-                <div className={`px-3.5 py-2 rounded-2xl text-sm leading-relaxed ${
+                <div className={`select-text px-3.5 py-2 rounded-2xl text-sm leading-relaxed ${
                   isMine
                     ? 'bg-[#2563EB] text-white rounded-br-sm'
                     : 'bg-[#EFF6FF] dark:bg-white/8 text-[#0f172a] dark:text-white/80 rounded-bl-sm'

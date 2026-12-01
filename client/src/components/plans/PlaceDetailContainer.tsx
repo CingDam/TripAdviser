@@ -209,7 +209,7 @@ const PlaceDetailContainer = () => {
 
         {/* 히어로 하단 장소명 */}
         <div className="absolute bottom-0 left-0 right-0 px-4 pb-3 pt-6">
-          <h2 className="text-xl font-bold text-white drop-shadow-sm">{detailPlace.name}</h2>
+          <h2 className="select-text text-xl font-bold text-white drop-shadow-sm">{detailPlace.name}</h2>
           <div className="flex items-center gap-2 flex-wrap mt-1">
             {/* 우리 리뷰가 있으면 우리 평점, 없으면 구글 평점으로 폴백 */}
             {(stats && stats.count > 0) ? (
@@ -290,7 +290,7 @@ const PlaceDetailContainer = () => {
       <div className="h-2 bg-gray-50 dark:bg-white/4 my-1" />
 
       {/* ── 상세 정보 ── */}
-      <div className="px-4">
+      <div className="select-text px-4">
         <InfoRow icon={<MapPin size={18} />}>
           <span className="text-sm text-gray-700 dark:text-white/70">{detailPlace.formatted_address}</span>
         </InfoRow>
@@ -412,7 +412,7 @@ const PlaceDetailContainer = () => {
                 ))}
               </div>
               {review.content && (
-                <p className="text-sm text-gray-600 dark:text-white/60 leading-relaxed">{review.content}</p>
+                <p className="select-text text-sm text-gray-600 dark:text-white/60 leading-relaxed">{review.content}</p>
               )}
             </div>
           ))

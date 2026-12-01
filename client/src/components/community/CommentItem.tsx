@@ -115,7 +115,7 @@ export default function CommentItem({ comment, userNum, onDelete, onEdit, onRepl
           </div>
         </div>
       ) : (
-        <p className="text-sm text-gray-700 dark:text-white/70 leading-relaxed whitespace-pre-wrap">
+        <p className="select-text text-sm text-gray-700 dark:text-white/70 leading-relaxed whitespace-pre-wrap">
           {comment.content}
         </p>
       )}
