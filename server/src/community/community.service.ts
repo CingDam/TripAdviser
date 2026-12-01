@@ -20,6 +20,9 @@ import { CreateCommentDto } from './dto/create-comment.dto';
 import { S3Service } from '../common/s3.service';
 import { NotificationGateway } from '../notification/notification.gateway';
 
+// 링크 미리보기 설명 길이 — 카카오·슬랙 미리보기가 두 줄 남짓에서 자른다
+const META_EXCERPT_LEN = 110;
+
 @Injectable()
 export class CommunityService {
   private readonly logger = new Logger(CommunityService.name);
@@ -76,39 +79,89 @@ export class CommunityService {
     page: number;
     limit: number;
   }> {
-    const qb = this.communityRepo
+    // 두 단계: ① 필터·정렬·페이지만 걸린 id 조회 ② 그 id의 글을 작성자·도시·좋아요 수와 함께 조회.
+    // 조인 + skip/take + 서브쿼리 orderBy를 한 쿼리에 넣으면 TypeORM이 서브쿼리를 별칭으로 해석해
+    // "alias was not found"로 실패했다('인기순' 클릭 시 불러오기 실패)
+    const idQb = this.communityRepo
       .createQueryBuilder('c')
-      .leftJoinAndSelect('c.user', 'user')
-      .leftJoinAndSelect('c.city', 'city')
-      // 좋아요 수를 COUNT JOIN으로 한 번에 가져옴 — N+1 방지
-      .loadRelationCountAndMap('c.likeCount', 'c.likes')
-      .skip((page - 1) * limit)
-      .take(limit);
+      .leftJoin('c.user', 'user')
+      .select('c.community_num', 'id');
 
     if (cityNum) {
-      qb.andWhere('city.cityNum = :cityNum', { cityNum });
+      idQb.andWhere('c.city_num = :cityNum', { cityNum });
     }
 
     // 제목·본문·작성자명 모두 검색 — LIKE는 인덱스 미사용이지만 커뮤니티 규모에선 충분
     if (keyword?.trim()) {
-      qb.andWhere(
+      idQb.andWhere(
         '(c.title LIKE :kw OR c.content LIKE :kw OR user.name LIKE :kw)',
         { kw: `%${keyword.trim()}%` },
       );
     }
 
-    // 인기순: 좋아요 수 DESC 후 최신순 보조 정렬 — alias orderBy는 TypeORM 런타임 오류 발생, 서브쿼리 인라인 사용
+    const total = await idQb.getCount();
+
+    // 인기순: 좋아요 수 DESC 후 최신순
     if (sort === 'popular') {
-      qb.orderBy(
-        '(SELECT COUNT(l.like_num) FROM tb_community_like l WHERE l.community_num = c.community_num)',
-        'DESC',
-      ).addOrderBy('c.createdAt', 'DESC');
+      idQb
+        .addSelect(
+          '(SELECT COUNT(l.like_num) FROM tb_community_like l WHERE l.community_num = c.community_num)',
+          'like_count',
+        )
+        .orderBy('like_count', 'DESC')
+        .addOrderBy('c.created_at', 'DESC');
     } else {
-      qb.orderBy('c.createdAt', 'DESC');
+      idQb.orderBy('c.created_at', 'DESC');
     }
 
-    const [raw, total] = await qb.getManyAndCount();
+    const ids = (
+      await idQb
+        .offset((page - 1) * limit)
+        .limit(limit)
+        .getRawMany<{ id: number }>()
+    ).map((r) => Number(r.id));
+
+    if (ids.length === 0) return { data: [], total, page, limit };
+
+    const rows = await this.communityRepo
+      .createQueryBuilder('c')
+      .leftJoinAndSelect('c.user', 'user')
+      .leftJoinAndSelect('c.city', 'city')
+      // 좋아요 수를 COUNT로 한 번에 — N+1 방지
+      .loadRelationCountAndMap('c.likeCount', 'c.likes')
+      .whereInIds(ids)
+      .getMany();
+    // IN 조회는 순서를 보장하지 않는다 — ①의 정렬 순서로 되돌린다
+    const order = new Map(ids.map((id, i) => [id, i]));
+    const raw = rows.sort(
+      (a, b) =>
+        (order.get(a.communityNum) ?? 0) - (order.get(b.communityNum) ?? 0),
+    );
+
     return { data: this.truncateContent(raw), total, page, limit };
+  }
+
+  // 링크 미리보기(OG)용 요약 — 조회수를 올리지 않는다. 공유된 링크를 메신저가 긁어갈 때마다
+  // 조회수가 오르면 안 되고, 상세 페이지 서버 렌더에서도 한 번 더 세게 된다
+  async findMeta(communityNum: number): Promise<{
+    title: string;
+    excerpt: string;
+    cityName: string | null;
+    imageUrl: string | null;
+    authorName: string;
+  }> {
+    const post = await this.communityRepo.findOne({
+      where: { communityNum },
+      relations: ['user', 'city', 'images'],
+    });
+    if (!post) throw new NotFoundException('게시글을 찾을 수 없습니다');
+    return {
+      title: post.title,
+      excerpt: post.content.replace(/\s+/g, ' ').slice(0, META_EXCERPT_LEN),
+      cityName: post.city?.cityName ?? null,
+      imageUrl: post.images?.[0]?.imageUrl ?? post.city?.imageUrl ?? null,
+      authorName: post.user.name,
+    };
   }
 
   async findOne(communityNum: number): Promise<Community> {

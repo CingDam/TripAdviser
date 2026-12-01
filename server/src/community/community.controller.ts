@@ -61,6 +61,12 @@ export class CommunityController {
   }
 
   // GET /api/community/:id — 게시글 상세 (조회수 +1)
+  // GET /api/community/:id/meta — 링크 미리보기용 요약(조회수 증가 없음)
+  @Get(':id/meta')
+  findMeta(@Param('id', ParseIntPipe) id: number) {
+    return this.communityService.findMeta(id);
+  }
+
   @Get(':id')
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.communityService.findOne(id);

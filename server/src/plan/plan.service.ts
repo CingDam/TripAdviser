@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { EntityManager, Repository } from 'typeorm';
+import { EntityManager, In, Repository } from 'typeorm';
 import { Plan } from './entities/plan.entity';
 import { DayPlan } from './entities/day-plan.entity';
 import { City } from '../city/entities/city.entity';
@@ -111,34 +111,44 @@ export class PlanService {
   }
 
   // 공개 일정 목록 — is_public=1인 플랜을 저장순(최신) 또는 장소수순으로 반환
+  // 두 단계로 나눈다: ① 정렬·개수 제한만 걸린 id 조회 ② 그 id의 일정을 관계와 함께 조회.
+  // 관계 조인(dayPlans) + take + 서브쿼리 orderBy를 한 쿼리에 넣으면 TypeORM이 페이지용 쿼리를 만들며
+  // 서브쿼리를 별칭으로 해석해 "alias was not found"로 실패했다('장소 많은순' 클릭 시 목록이 사라짐)
   async findPublic(
     sort: 'latest' | 'places' = 'latest',
     limit = 20,
     cityNum?: number,
   ): Promise<Plan[]> {
-    const qb = this.planRepo
+    const idQb = this.planRepo
       .createQueryBuilder('p')
-      .leftJoinAndSelect('p.city', 'city')
-      .leftJoinAndSelect('p.user', 'user')
-      .leftJoinAndSelect('p.dayPlans', 'dayPlans')
-      .where('p.is_public = 1')
-      .take(limit);
-
-    if (cityNum) {
-      qb.andWhere('city.cityNum = :cityNum', { cityNum });
-    }
-
+      .select('p.plan_num', 'id')
+      .where('p.is_public = 1');
+    if (cityNum) idQb.andWhere('p.city_num = :cityNum', { cityNum });
     if (sort === 'places') {
-      // alias 기반 orderBy는 TypeORM이 컬럼 메타를 찾지 못해 런타임 오류 발생 — 서브쿼리 인라인 사용
-      qb.orderBy(
-        '(SELECT COUNT(dp.day_plan_num) FROM tb_day_plan dp WHERE dp.plan_num = p.plan_num)',
-        'DESC',
-      ).addOrderBy('p.updatedAt', 'DESC');
+      idQb
+        .addSelect(
+          '(SELECT COUNT(*) FROM tb_day_plan dp WHERE dp.plan_num = p.plan_num)',
+          'place_count',
+        )
+        .orderBy('place_count', 'DESC')
+        .addOrderBy('p.updated_at', 'DESC');
     } else {
-      qb.orderBy('p.updatedAt', 'DESC');
+      idQb.orderBy('p.updated_at', 'DESC');
     }
+    const ids = (await idQb.limit(limit).getRawMany<{ id: number }>()).map(
+      (r) => Number(r.id),
+    );
+    if (ids.length === 0) return [];
 
-    return qb.getMany();
+    const plans = await this.planRepo.find({
+      where: { planNum: In(ids) },
+      relations: ['city', 'user', 'dayPlans'],
+    });
+    // IN 조회는 순서를 보장하지 않는다 — ①의 정렬 순서로 되돌린다
+    const order = new Map(ids.map((id, i) => [id, i]));
+    return plans.sort(
+      (a, b) => (order.get(a.planNum) ?? 0) - (order.get(b.planNum) ?? 0),
+    );
   }
 
   // 읽기전용 단건 조회 — 공개 일정이면 누구나 접근 가능

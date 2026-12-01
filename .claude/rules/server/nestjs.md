@@ -145,6 +145,26 @@ qb.orderBy(
 );
 ```
 
+## 조인 + 페이지(take/skip) + 계산값 정렬 — 두 단계로 조회한다
+
+`leftJoinAndSelect`(특히 1:N) + `take`/`skip` + 서브쿼리 `orderBy`를 한 쿼리에 넣으면, TypeORM이 페이지용
+DISTINCT 쿼리를 만들며 서브쿼리를 별칭으로 해석해 `"(SELECT COUNT(dp" alias was not found`로 500이 난다.
+빌드·단위 테스트는 통과하고 그 정렬을 고르는 순간에만 터진다(공개 일정 '장소 많은순', 커뮤니티 '인기순').
+
+```typescript
+// X — 조인 + take + 서브쿼리 정렬
+qb.leftJoinAndSelect('p.dayPlans', 'dp').take(20)
+  .orderBy('(SELECT COUNT(*) FROM tb_day_plan dp WHERE dp.plan_num = p.plan_num)', 'DESC');
+
+// O — ① 조인 없이 id만 정렬·제한(getRawMany, 별칭 정렬 가능) ② 그 id로 관계 조회 ③ ①의 순서로 되돌림
+const ids = (await repo.createQueryBuilder('p').select('p.plan_num', 'id')
+  .addSelect('(SELECT COUNT(*) ...)', 'place_count').orderBy('place_count', 'DESC')
+  .limit(20).getRawMany<{ id: number }>()).map((r) => Number(r.id));
+const rows = await repo.find({ where: { planNum: In(ids) }, relations: [...] });
+```
+
+예: `PlanService.findPublic`, `CommunityService.findAll`. 실제 MySQL(MariaDB)로 두 정렬을 모두 호출해 확인했다.
+
 ## ai-server 프록시 HttpModule 타임아웃 — 다운스트림 상한과 맞춘다
 
 `HttpModule.register({ timeout })`는 모든 요청에 적용되는 **전역 기본값**이다.

@@ -28,6 +28,7 @@ const mockRepo = () => ({
   remove: jest.fn(),
   softRemove: jest.fn(),
   createQueryBuilder: jest.fn(),
+  increment: jest.fn(),
   manager: { transaction: jest.fn() },
 });
 
@@ -375,6 +376,41 @@ describe('CommunityService', () => {
         community: unknown;
       };
       expect(created.community).toBeNull();
+    });
+  });
+
+  describe('findMeta', () => {
+    it('링크 미리보기 요약을 주고 조회수는 올리지 않는다', async () => {
+      communityRepo.findOne.mockResolvedValue({
+        communityNum: 1,
+        title: '시즈오카 2박 3일 후기',
+        content: '첫날은\n슨푸성 공원부터   걸었어요.',
+        user: { name: ACTOR_NAME },
+        city: { cityName: '시즈오카', imageUrl: 'city.jpg' },
+        images: [{ imageUrl: 'post.jpg' }],
+      });
+
+      await expect(service.findMeta(1)).resolves.toEqual({
+        title: '시즈오카 2박 3일 후기',
+        excerpt: '첫날은 슨푸성 공원부터 걸었어요.',
+        cityName: '시즈오카',
+        imageUrl: 'post.jpg',
+        authorName: ACTOR_NAME,
+      });
+      expect(communityRepo.increment).not.toHaveBeenCalled();
+    });
+
+    it('첨부 사진이 없으면 도시 사진', async () => {
+      communityRepo.findOne.mockResolvedValue({
+        title: 't',
+        content: 'c',
+        user: { name: ACTOR_NAME },
+        city: { cityName: '도쿄', imageUrl: 'city.jpg' },
+        images: [],
+      });
+      await expect(service.findMeta(1)).resolves.toMatchObject({
+        imageUrl: 'city.jpg',
+      });
     });
   });
 });
