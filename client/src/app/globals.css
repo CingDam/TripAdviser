@@ -98,6 +98,16 @@ body {
   to   { transform: translateX(-100%); opacity: 0; }
 }
 
+.animate-panel-in  { animation: slideInFromLeft 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+.animate-panel-out { animation: slideOutToLeft 0.25s cubic-bezier(0.4, 0, 1, 1) forwards; }
+
+/* 챗봇 답변 대기 점 — 튀는 움직임 대신 투명도만 바꾼다 */
+@keyframes typingDot {
+  0%, 100% { opacity: 0.35; }
+  50%      { opacity: 1; }
+}
+.animate-typing-dot { animation: typingDot 1.2s ease-in-out infinite; }
+
 /* 우측 사이드시트 슬라이드인 — AI 챗봇 패널 */
 @keyframes slideInRight {
   from { transform: translateX(8%); opacity: 0; }
@@ -118,6 +128,7 @@ body {
   0%   { transform: translateX(-100%); }
   100% { transform: translateX(400%); }
 }
+.animate-search-progress { animation: shimmerProgress 1.2s ease-in-out infinite; }
 
 /* 모바일 하단 탭바 — iOS 홈 인디케이터 safe area 대응 */
 .safe-bottom {
@@ -157,10 +168,13 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .hero-animate,
   .animate-place-card-in,
-  .animate-toast-in { animation-name: fadeOnly; }
-  .animate-toast-out { animation: fadeOnly 0.2s ease-in reverse forwards; }
+  .animate-toast-in,
+  .animate-panel-in { animation-name: fadeOnly; }
+  .animate-toast-out,
+  .animate-panel-out { animation: fadeOnly 0.2s ease-in reverse forwards; }
+  /* 진행 막대는 좌우로 움직이는 대신 전체 폭에서 깜빡여 '진행 중'만 알린다 */
+  .animate-search-progress { width: 100%; animation: fadeOnly 1.2s ease-in-out infinite alternate; }
   .skeleton { animation: none; }
-  /* Tailwind active:scale-95(눌림)·사진 호버 확대 제거 */
-  .active\:scale-95:active { scale: none; }
-  .group:hover .group-hover\:scale-\[1\.03\] { scale: none; }
+  /* 눌림·호버 확대 제거 — 배율마다 클래스를 나열하면 새 배율이 빠지므로 상태로 한 번에 끈다 */
+  :hover, :active, .group:hover * { scale: none; }
 }

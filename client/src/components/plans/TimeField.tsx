@@ -114,7 +114,18 @@ const TimeField = ({ value, onChange, label }: TimeFieldProps) => {
   };
 
   return (
-    <div ref={rootRef} className="flex flex-col gap-1">
+    <div
+      ref={rootRef}
+      className="flex flex-col gap-1"
+      onKeyDown={(e) => {
+        // 시간 선택창만 닫는다 — preventDefault로 표시해 ModalOverlay가 모달까지 닫지 않게 한다
+        if (e.key === 'Escape' && open) {
+          e.preventDefault();
+          setText(formatDisplay(value));
+          setOpen(false);
+        }
+      }}
+    >
       {/* 라벨 + 입력칸 한 줄 — 라벨을 왼쪽에 둬 입력칸이 과하게 넓어 보이지 않게 한다 */}
       <div className="flex items-center gap-2">
         <span className="w-24 flex-shrink-0 text-[11px] font-semibold text-gray-500 dark:text-white/55">{label}</span>
@@ -132,10 +143,9 @@ const TimeField = ({ value, onChange, label }: TimeFieldProps) => {
             onBlur={commitTyped}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.nativeEvent.isComposing) { commitTyped(); setOpen(false); (e.target as HTMLInputElement).blur(); }
-              if (e.key === 'Escape') { setText(formatDisplay(value)); setOpen(false); (e.target as HTMLInputElement).blur(); }
             }}
             placeholder="14:30"
-            className="flex-1 min-w-0 bg-transparent text-xs text-gray-800 dark:text-white/80 outline-none placeholder:text-gray-300 dark:placeholder:text-white/20"
+            className="flex-1 min-w-0 bg-transparent text-xs text-gray-800 dark:text-white/80 outline-none placeholder:text-gray-500 dark:placeholder:text-white/55"
           />
           <button
             type="button"

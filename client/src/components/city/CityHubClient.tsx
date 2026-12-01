@@ -20,7 +20,9 @@ import { nestApi } from '@/config/api.config';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useSnackbar } from '@/components/common/SnackbarProvider';
 import Button from '@/components/common/Button';
+import ModalOverlay from '@/components/common/ModalOverlay';
 import ChatPanel from './ChatPanel';
+import { prefersReducedMotion } from '@/utils/motion';
 import PublicPlanSlider from '@/components/plans/PublicPlanSlider';
 
 // ── 인터페이스 ─────────────────────────────────────────────────────────────
@@ -164,7 +166,9 @@ function WeatherAnimation({ src }: { src: string }) {
   }, [src]);
 
   if (!animData) return <div className="w-28 h-28" />;
-  return <Lottie animationData={animData} loop autoplay />;
+  // 움직임 줄이기 설정이면 첫 장면만 보여준다
+  const animate = !prefersReducedMotion();
+  return <Lottie animationData={animData} loop={animate} autoplay={animate} />;
 }
 
 // ── 날씨 카드 ───────────────────────────────────────────────────────────────
@@ -603,7 +607,7 @@ function CityHubContent({ cityNum }: { cityNum: number }) {
               )}
 
               {!isPostsLoading && posts.length === 0 && (
-                <div className="bg-white dark:bg-[#2c2c2e] rounded-3xl p-16 flex flex-col items-center gap-3 text-gray-300 dark:text-white/55 border border-gray-100 dark:border-white/8">
+                <div className="bg-white dark:bg-[#2c2c2e] rounded-3xl p-16 flex flex-col items-center gap-3 text-gray-500 dark:text-white/55 border border-gray-100 dark:border-white/8">
                   <MessageSquare size={40} strokeWidth={1.5} />
                   <p className="text-sm text-center">
                     {city.cityName}에 대한 첫 번째 이야기를 남겨보세요
@@ -688,13 +692,9 @@ function CityHubContent({ cityNum }: { cityNum: number }) {
 
       {/* 글쓰기 모달 */}
       {isModalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
-          onClick={closeModal}
-        >
-          <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
+        <ModalOverlay label="새 글 작성" onClose={closeModal}>
           <div
-            className="relative w-full max-w-lg bg-white dark:bg-[#2c2c2e] rounded-3xl shadow-2xl p-6 flex flex-col gap-5"
+            className="relative w-full max-w-lg max-h-full overflow-y-auto bg-white dark:bg-[#2c2c2e] rounded-3xl shadow-2xl p-6 flex flex-col gap-5"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
@@ -708,6 +708,7 @@ function CityHubContent({ cityNum }: { cityNum: number }) {
               </div>
               <button
                 onClick={closeModal}
+                aria-label="닫기"
                 className="w-8 h-8 rounded-xl flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-gray-100 dark:text-white/55 dark:hover:text-white/70 dark:hover:bg-white/8 transition-all cursor-pointer"
               >
                 <X size={16} />
@@ -722,7 +723,7 @@ function CityHubContent({ cityNum }: { cityNum: number }) {
                 onChange={(e) => setModalTitle(e.target.value)}
                 placeholder="제목을 입력하세요"
                 maxLength={100}
-                className="w-full px-4 py-2.5 text-sm rounded-xl bg-gray-50 dark:bg-[#1c1c1e] border border-gray-200 dark:border-white/8 text-gray-900 dark:text-white/90 placeholder:text-gray-400 dark:placeholder:text-white/30 outline-none focus:ring-2 focus:ring-[#2563EB]/30 dark:focus:ring-[#60A5FA]/40 transition-all"
+                className="w-full px-4 py-2.5 text-sm rounded-xl bg-gray-50 dark:bg-[#1c1c1e] border border-gray-200 dark:border-white/8 text-gray-900 dark:text-white/90 placeholder:text-gray-500 dark:placeholder:text-white/55 outline-none focus:ring-2 focus:ring-[#2563EB]/30 dark:focus:ring-[#60A5FA]/40 transition-all"
               />
             </div>
 
@@ -733,7 +734,7 @@ function CityHubContent({ cityNum }: { cityNum: number }) {
                 onChange={(e) => setModalContent(e.target.value)}
                 placeholder="여행 이야기를 자유롭게 작성해보세요"
                 rows={6}
-                className="w-full px-4 py-2.5 text-sm rounded-xl bg-gray-50 dark:bg-[#1c1c1e] border border-gray-200 dark:border-white/8 text-gray-900 dark:text-white/90 placeholder:text-gray-400 dark:placeholder:text-white/30 outline-none focus:ring-2 focus:ring-[#2563EB]/30 dark:focus:ring-[#60A5FA]/40 transition-all resize-none leading-relaxed"
+                className="w-full px-4 py-2.5 text-sm rounded-xl bg-gray-50 dark:bg-[#1c1c1e] border border-gray-200 dark:border-white/8 text-gray-900 dark:text-white/90 placeholder:text-gray-500 dark:placeholder:text-white/55 outline-none focus:ring-2 focus:ring-[#2563EB]/30 dark:focus:ring-[#60A5FA]/40 transition-all resize-none leading-relaxed"
               />
             </div>
 
@@ -779,7 +780,7 @@ function CityHubContent({ cityNum }: { cityNum: number }) {
               </Button>
             </div>
           </div>
-        </div>
+        </ModalOverlay>
       )}
     </div>
   );

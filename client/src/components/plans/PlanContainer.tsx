@@ -458,7 +458,7 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
 
       {/* 날짜별 도시 입력 모달 */}
       {showCityInput && (
-        <ModalOverlay>
+        <ModalOverlay label="날짜별 여행 도시" onEscape={() => setShowCityInput(false)}>
           <div className="bg-white dark:bg-[#2c2c2e] rounded-3xl shadow-2xl w-full max-w-[300px] max-h-[min(480px,100%)] flex flex-col overflow-hidden border border-[#DBEAFE]/60 dark:border-white/8">
             {/* 헤더 */}
             <div className="px-5 pt-5 pb-3">
@@ -476,7 +476,7 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
                     value={dayCities[dp.date] ?? ''}
                     onChange={(e) => setDayCities({ ...dayCities, [dp.date]: e.target.value })}
                     placeholder={searchParams || '도시명'}
-                    className="flex-1 text-xs px-3 py-2 rounded-xl border border-[#DBEAFE] dark:border-white/10 bg-[#F8FAFF] dark:bg-[#252527] text-[#0f172a] dark:text-white/80 placeholder:text-gray-300 dark:placeholder:text-white/20 outline-none focus:border-[#2563EB]/50 dark:focus:border-[#3B82F6]/50 transition-colors"
+                    className="flex-1 text-xs px-3 py-2 rounded-xl border border-[#DBEAFE] dark:border-white/10 bg-[#F8FAFF] dark:bg-[#252527] text-[#0f172a] dark:text-white/80 placeholder:text-gray-500 dark:placeholder:text-white/55 outline-none focus:border-[#2563EB]/50 dark:focus:border-[#3B82F6]/50 transition-colors"
                   />
                 </div>
               ))}
@@ -562,7 +562,10 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
 
       {/* 초기화 확인 모달 */}
       {showClearConfirm && (
-        <ModalOverlay>
+        <ModalOverlay
+          label={isAllView ? '전체 일정 초기화 확인' : '이 날의 장소 삭제 확인'}
+          onEscape={() => setShowClearConfirm(false)}
+        >
           <div className="bg-white dark:bg-[#2c2c2e] rounded-2xl shadow-2xl w-full max-w-[300px] p-5 flex flex-col gap-4">
             <div>
               <p className="text-sm font-bold text-gray-900 dark:text-white/90">

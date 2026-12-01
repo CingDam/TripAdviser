@@ -1,11 +1,11 @@
 'use client';
 import { useState, useRef, useEffect } from 'react';
-import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { MapPin, Search, X, Loader2 } from 'lucide-react';
 import usePlanStore from '@/store/usePlanStore';
 import { clearAllChatSessions } from '@/components/plans/ai-chat/types';
 import { buttonClass } from '@/components/common/buttonStyles';
+import ModalOverlay from '@/components/common/ModalOverlay';
 
 interface PlacePrediction {
   placeId: string;
@@ -99,18 +99,10 @@ export const CitySearchModalContent = ({ isOpen, onClose }: Props) => {
     }
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Escape') onClose();
-  };
-
   if (!isOpen) return null;
 
-  return createPortal(
-    <div
-      className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-white/30 dark:bg-black/40 backdrop-blur-xl"
-      onClick={onClose}
-      onKeyDown={handleKeyDown}
-    >
+  return (
+    <ModalOverlay label="여행할 도시 검색" onClose={onClose}>
       <div
         className="w-full max-w-md bg-white dark:bg-[#2c2c2e] rounded-2xl shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
@@ -120,6 +112,7 @@ export const CitySearchModalContent = ({ isOpen, onClose }: Props) => {
           <h2 className="text-base font-bold text-gray-900 dark:text-white">어디로 떠나시나요?</h2>
           <button
             onClick={onClose}
+            aria-label="닫기"
             className="text-gray-500 dark:text-white/55 hover:text-gray-700 dark:hover:text-white/70 transition-colors cursor-pointer"
           >
             <X size={18} />
@@ -135,7 +128,7 @@ export const CitySearchModalContent = ({ isOpen, onClose }: Props) => {
               value={input}
               onChange={(e) => handleInput(e.target.value)}
               placeholder="도시 이름을 입력하세요 (예: 도쿄, 파리)"
-              className="flex-1 bg-transparent text-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-white/25 outline-none"
+              className="flex-1 bg-transparent text-sm text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-white/55 outline-none"
             />
             {isLoading && (
               <Loader2 size={14} className="animate-spin text-gray-500 dark:text-white/55 flex-shrink-0" />
@@ -179,8 +172,7 @@ export const CitySearchModalContent = ({ isOpen, onClose }: Props) => {
           </p>
         )}
       </div>
-    </div>,
-    document.body,
+    </ModalOverlay>
   );
 };
 

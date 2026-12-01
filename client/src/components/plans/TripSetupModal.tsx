@@ -99,7 +99,7 @@ const TripSetupModal = ({ onClose }: TripSetupModalProps) => {
 
   // ModalOverlay(body 포탈 + fixed) — 패널 안 absolute면 모바일에서 잘렸다. 바깥 클릭으로는 닫지 않는다
   return (
-    <ModalOverlay>
+    <ModalOverlay label="교통편과 숙소 정하기" onEscape={onClose}>
       <div className="bg-white dark:bg-[#2c2c2e] rounded-2xl shadow-2xl w-full max-w-[340px] max-h-full flex flex-col overflow-hidden">
         {/* 헤더 — 바깥 클릭으로 닫히지 않으므로 X 버튼 없음, 하단 취소 버튼으로만 닫기 */}
         {/* 날짜 직후 자동 진입을 고려해 '왜 떴는지 + 선택사항'임을 함께 안내 */}
@@ -247,7 +247,7 @@ const TripSetupModal = ({ onClose }: TripSetupModalProps) => {
                       setDraft((prev) => ({ ...prev, budget: e.target.value === '' || man <= 0 ? null : man * MAN_WON }));
                     }}
                     placeholder="직접 입력"
-                    className="w-full px-3 py-2 pr-12 rounded-xl text-xs bg-white dark:bg-[#252527] border border-[#DBEAFE] dark:border-white/10 text-gray-800 dark:text-white/80 placeholder:text-gray-300 dark:placeholder:text-white/20 focus-visible:ring-2 focus-visible:ring-[#2563EB] focus:outline-none"
+                    className="w-full px-3 py-2 pr-12 rounded-xl text-xs bg-white dark:bg-[#252527] border border-[#DBEAFE] dark:border-white/10 text-gray-800 dark:text-white/80 placeholder:text-gray-500 dark:placeholder:text-white/55 focus-visible:ring-2 focus-visible:ring-[#2563EB] focus:outline-none"
                   />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-500 dark:text-white/55 pointer-events-none">만원</span>
                 </div>

@@ -382,7 +382,7 @@ const MyPageClient = () => {
 
           {/* 빈 상태 */}
           {!isLoading && plans.length === 0 && (
-            <div className="bg-white dark:bg-[#2c2c2e] rounded-2xl border border-gray-100 dark:border-white/8 p-12 flex flex-col items-center gap-3 text-gray-300 dark:text-white/55">
+            <div className="bg-white dark:bg-[#2c2c2e] rounded-2xl border border-gray-100 dark:border-white/8 p-12 flex flex-col items-center gap-3 text-gray-500 dark:text-white/55">
               <PlaneTakeoff size={40} strokeWidth={1.5} />
               <span className="text-sm">아직 저장된 일정이 없습니다</span>
             </div>

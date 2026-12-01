@@ -6,6 +6,8 @@ import { nestApi } from '@/config/api.config';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useSnackbar } from '@/components/common/SnackbarProvider';
 import Button from '@/components/common/Button';
+import { prefersReducedMotion } from '@/utils/motion';
+import ModalOverlay from '@/components/common/ModalOverlay';
 
 const NEST_URL = process.env.NEXT_PUBLIC_NEST_URL ?? 'http://localhost:3001';
 // 재연결 최대 시도 횟수 — 초과 시 "새로고침" 안내
@@ -132,7 +134,7 @@ function RoomList({
         )}
 
         {!isLoading && rooms.length === 0 && (
-          <div className="flex-1 flex flex-col items-center justify-center text-[#0f172a]/20 dark:text-white/55 gap-2 py-16">
+          <div className="flex-1 flex flex-col items-center justify-center text-[#0f172a]/65 dark:text-white/55 gap-2 py-16">
             <Users size={36} strokeWidth={1.5} />
             <p className="text-sm">아직 채팅방이 없습니다</p>
             {token && (
@@ -161,7 +163,7 @@ function RoomList({
                   {room.lastMessage}
                 </span>
               ) : (
-                <span className="text-xs text-[#0f172a]/25 dark:text-white/55">
+                <span className="text-xs text-[#0f172a]/65 dark:text-white/55">
                   {new Date(room.createdAt).toLocaleDateString('ko-KR')} 생성
                 </span>
               )}
@@ -183,11 +185,11 @@ function RoomList({
 
       {/* 방 만들기 모달 */}
       {isModalOpen && (
-        <div className="absolute inset-0 z-10 flex items-center justify-center p-6 bg-black/30 backdrop-blur-sm rounded-3xl">
+        <ModalOverlay label="새 채팅방 만들기" onEscape={() => setIsModalOpen(false)}>
           <div className="w-full max-w-sm bg-white dark:bg-[#2c2c2e] rounded-2xl p-5 flex flex-col gap-4 shadow-2xl border border-[#DBEAFE]/40 dark:border-white/8">
             <div className="flex items-center justify-between">
               <h4 className="text-sm font-bold text-[#0f172a] dark:text-white/90">새 채팅방 만들기</h4>
-              <button onClick={() => setIsModalOpen(false)} className="text-[#0f172a]/65 hover:text-[#0f172a] dark:text-white/55 dark:hover:text-white/70 cursor-pointer">
+              <button onClick={() => setIsModalOpen(false)} aria-label="닫기" className="text-[#0f172a]/65 hover:text-[#0f172a] dark:text-white/55 dark:hover:text-white/70 cursor-pointer">
                 <X size={16} />
               </button>
             </div>
@@ -199,7 +201,7 @@ function RoomList({
               placeholder="채팅방 이름을 입력하세요"
               maxLength={100}
               autoFocus
-              className="w-full px-4 py-2.5 text-sm rounded-xl bg-[#F8FAFF] dark:bg-[#1c1c1e] border border-[#DBEAFE] dark:border-white/8 text-[#0f172a] dark:text-white/90 placeholder:text-[#0f172a]/30 dark:placeholder:text-white/30 outline-none focus:ring-2 focus:ring-[#2563EB]/20 transition-all"
+              className="w-full px-4 py-2.5 text-sm rounded-xl bg-[#F8FAFF] dark:bg-[#1c1c1e] border border-[#DBEAFE] dark:border-white/8 text-[#0f172a] dark:text-white/90 placeholder:text-[#0f172a]/65 dark:placeholder:text-white/55 outline-none focus:ring-2 focus:ring-[#2563EB]/20 transition-all"
             />
             <div className="flex justify-end gap-2">
               <Button variant="ghost" onClick={() => setIsModalOpen(false)}>취소</Button>
@@ -208,7 +210,7 @@ function RoomList({
               </Button>
             </div>
           </div>
-        </div>
+        </ModalOverlay>
       )}
     </div>
   );
@@ -294,7 +296,7 @@ function ChatRoom({
   }, [room.roomNum, token, initSocket]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    bottomRef.current?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   }, [messages]);
 
   // 이전 메시지 더보기 — 첫 메시지 _id 기준 before 쿼리
@@ -353,7 +355,7 @@ function ChatRoom({
             ? 'text-emerald-500'
             : reconnecting
             ? 'text-amber-500 dark:text-amber-400'
-            : 'text-[#0f172a]/20 dark:text-white/55'
+            : 'text-[#0f172a]/65 dark:text-white/55'
         }`}>
           <span className={`w-1.5 h-1.5 rounded-full ${
             connected
@@ -382,7 +384,7 @@ function ChatRoom({
         )}
 
         {messages.length === 0 && (
-          <div className="flex-1 flex flex-col items-center justify-center text-[#0f172a]/20 dark:text-white/55 gap-2 py-16">
+          <div className="flex-1 flex flex-col items-center justify-center text-[#0f172a]/65 dark:text-white/55 gap-2 py-16">
             <p className="text-sm">아직 대화가 없습니다</p>
             <p className="text-xs">첫 번째 메시지를 보내보세요</p>
           </div>
@@ -417,7 +419,7 @@ function ChatRoom({
                 }`}>
                   {msg.content}
                 </div>
-                <span className="text-[10px] text-[#0f172a]/25 dark:text-white/55 px-1">
+                <span className="text-[10px] text-[#0f172a]/65 dark:text-white/55 px-1">
                   {new Date(msg.createdAt).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}
                 </span>
               </div>
@@ -438,7 +440,7 @@ function ChatRoom({
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing && !e.shiftKey) { e.preventDefault(); sendMessage(); } }}
               placeholder="메시지를 입력하세요..."
               maxLength={500}
-              className="flex-1 bg-transparent text-sm text-[#0f172a] dark:text-white/90 placeholder:text-[#0f172a]/30 dark:placeholder:text-white/30 outline-none"
+              className="flex-1 bg-transparent text-sm text-[#0f172a] dark:text-white/90 placeholder:text-[#0f172a]/65 dark:placeholder:text-white/55 outline-none"
             />
             <button
               onClick={sendMessage}

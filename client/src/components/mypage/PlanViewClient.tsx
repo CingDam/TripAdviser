@@ -325,7 +325,7 @@ const PlanViewClient = ({ planNum }: { planNum: number }) => {
               {/* 장소 목록 */}
               <div className="flex flex-col gap-2 max-h-[420px] lg:max-h-none lg:flex-1 lg:min-h-0 overflow-y-auto pr-1">
                 {placesForDate.length === 0 && (
-                  <div className="py-12 flex flex-col items-center gap-2 text-gray-300 dark:text-white/55">
+                  <div className="py-12 flex flex-col items-center gap-2 text-gray-500 dark:text-white/55">
                     <MapPin size={28} strokeWidth={1.5} />
                     <span className="text-xs">등록된 장소가 없습니다</span>
                   </div>

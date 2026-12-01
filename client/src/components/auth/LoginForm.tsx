@@ -13,7 +13,7 @@ import SocialLoginButtons from './SocialLoginButtons';
 const INPUT_CLASS =
   'w-full px-4 py-3 rounded-xl border border-[#DBEAFE] dark:border-white/10 ' +
   'bg-[#EFF6FF]/50 dark:bg-white/5 text-[#0f172a] dark:text-white/90 ' +
-  'placeholder-[#0f172a]/30 dark:placeholder-white/25 text-sm outline-none ' +
+  'placeholder-[#0f172a]/65 dark:placeholder-white/55 text-sm outline-none ' +
   'focus:border-[#2563EB] dark:focus:border-[#60A5FA] focus:bg-white ' +
   'dark:focus:bg-white/8 transition-all';
 

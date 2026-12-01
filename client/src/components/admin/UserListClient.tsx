@@ -212,7 +212,7 @@ export default function UserListClient() {
             if (e.key === 'Enter' && !e.nativeEvent.isComposing) search();
           }}
           placeholder="이름 또는 이메일 검색"
-          className="flex-1 rounded-xl border border-[#DBEAFE] bg-white px-3 py-2 text-sm text-[#0f172a] outline-none placeholder:text-[#0f172a]/30 focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-white/10 dark:bg-[#2c2c2e] dark:text-white/90 dark:placeholder:text-white/20"
+          className="flex-1 rounded-xl border border-[#DBEAFE] bg-white px-3 py-2 text-sm text-[#0f172a] outline-none placeholder:text-[#0f172a]/65 focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-white/10 dark:bg-[#2c2c2e] dark:text-white/90 dark:placeholder:text-white/55"
         />
         <Button variant="primary" size="sm" onClick={search}>
           <Search size={14} />

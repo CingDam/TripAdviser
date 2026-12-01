@@ -25,8 +25,8 @@ function TypingDots() {
       {[0, 1, 2].map((i) => (
         <span
           key={i}
-          className="w-1.5 h-1.5 rounded-full bg-[#2563EB]/40 dark:bg-[#60A5FA]/40 animate-bounce"
-          style={{ animationDelay: `${i * 0.15}s`, animationDuration: '0.8s' }}
+          className="w-1.5 h-1.5 rounded-full bg-[#2563EB]/40 dark:bg-[#60A5FA]/40 animate-typing-dot"
+          style={{ animationDelay: `${i * 0.15}s` }}
         />
       ))}
     </div>
@@ -428,7 +428,7 @@ export default function AiChatPanel({ city }: Props) {
             maxLength={500}
             disabled={loading}
             rows={1}
-            className="flex-1 text-[14px] bg-transparent outline-none text-[#0f172a] dark:text-zinc-100 placeholder:text-[#0f172a]/30 dark:placeholder:text-zinc-600 disabled:cursor-not-allowed resize-none leading-[1.5] overflow-hidden tracking-tight"
+            className="flex-1 text-[14px] bg-transparent outline-none text-[#0f172a] dark:text-zinc-100 placeholder:text-[#0f172a]/65 dark:placeholder:text-zinc-400 disabled:cursor-not-allowed resize-none leading-[1.5] overflow-hidden tracking-tight"
             style={{ minHeight: '22px', maxHeight: '120px' }}
           />
           <button

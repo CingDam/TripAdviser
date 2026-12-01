@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { CalendarDays, ChevronLeft, ChevronRight, MapPin, Globe } from 'lucide-react';
 import { nestApi } from '@/config/api.config';
+import { prefersReducedMotion } from '@/utils/motion';
 
 interface PublicPlanCard {
   planNum: number;
@@ -75,7 +76,10 @@ export default function PublicPlanSlider({ cityNum, title = '공유된 일정' }
   }, [plans, updateScrollButtons]);
 
   const scroll = (dir: 'left' | 'right') => {
-    scrollRef.current?.scrollBy({ left: dir === 'left' ? -320 : 320, behavior: 'smooth' });
+    scrollRef.current?.scrollBy({
+      left: dir === 'left' ? -320 : 320,
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    });
   };
 
   if (!isLoading && plans.length === 0) return null;

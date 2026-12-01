@@ -5,6 +5,7 @@ import { X, ChevronDown, MapPin, ImagePlus, CalendarDays } from 'lucide-react';
 import { nestApi } from '@/config/api.config';
 import { useSnackbar } from '@/components/common/SnackbarProvider';
 import Button from '@/components/common/Button';
+import ModalOverlay from '@/components/common/ModalOverlay';
 
 export interface CityOption {
   cityNum: number;
@@ -95,14 +96,9 @@ export default function CommunityWriteModal({ isOpen, onClose, cities, onPosted 
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      onClick={resetAndClose}
-    >
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
-
+    <ModalOverlay label="새 글 작성" onClose={resetAndClose}>
       <div
-        className="relative w-full max-w-lg bg-white dark:bg-[#2c2c2e] rounded-3xl shadow-2xl p-6 flex flex-col gap-5"
+        className="relative w-full max-w-lg max-h-full overflow-y-auto bg-white dark:bg-[#2c2c2e] rounded-3xl shadow-2xl p-6 flex flex-col gap-5"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
@@ -110,7 +106,8 @@ export default function CommunityWriteModal({ isOpen, onClose, cities, onPosted 
           <button
             type="button"
             onClick={resetAndClose}
-            className="w-8 h-8 rounded-xl flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-gray-100 dark:text-white/55 dark:hover:text-white/70 dark:hover:bg-white/8 transition-all cursor-pointer"
+            aria-label="닫기"
+                className="w-8 h-8 rounded-xl flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-gray-100 dark:text-white/55 dark:hover:text-white/70 dark:hover:bg-white/8 transition-all cursor-pointer"
           >
             <X size={16} />
           </button>
@@ -124,7 +121,7 @@ export default function CommunityWriteModal({ isOpen, onClose, cities, onPosted 
             onChange={(e) => setModalTitle(e.target.value)}
             placeholder="제목을 입력하세요"
             maxLength={100}
-            className="w-full px-4 py-2.5 text-sm rounded-xl bg-gray-50 dark:bg-[#1c1c1e] border border-[#DBEAFE] dark:border-white/8 text-gray-900 dark:text-white/90 placeholder:text-gray-400 dark:placeholder:text-white/30 outline-none focus:ring-2 focus:ring-[#2563EB]/30 dark:focus:ring-[#60A5FA]/20 focus:border-[#2563EB] transition-all"
+            className="w-full px-4 py-2.5 text-sm rounded-xl bg-gray-50 dark:bg-[#1c1c1e] border border-[#DBEAFE] dark:border-white/8 text-gray-900 dark:text-white/90 placeholder:text-gray-500 dark:placeholder:text-white/55 outline-none focus:ring-2 focus:ring-[#2563EB]/30 dark:focus:ring-[#60A5FA]/20 focus:border-[#2563EB] transition-all"
           />
         </div>
 
@@ -186,7 +183,7 @@ export default function CommunityWriteModal({ isOpen, onClose, cities, onPosted 
             onChange={(e) => setModalContent(e.target.value)}
             placeholder="여행 이야기를 자유롭게 작성해보세요"
             rows={6}
-            className="w-full px-4 py-2.5 text-sm rounded-xl bg-gray-50 dark:bg-[#1c1c1e] border border-[#DBEAFE] dark:border-white/8 text-gray-900 dark:text-white/90 placeholder:text-gray-400 dark:placeholder:text-white/30 outline-none focus:ring-2 focus:ring-[#2563EB]/30 dark:focus:ring-[#60A5FA]/20 focus:border-[#2563EB] transition-all resize-none leading-relaxed"
+            className="w-full px-4 py-2.5 text-sm rounded-xl bg-gray-50 dark:bg-[#1c1c1e] border border-[#DBEAFE] dark:border-white/8 text-gray-900 dark:text-white/90 placeholder:text-gray-500 dark:placeholder:text-white/55 outline-none focus:ring-2 focus:ring-[#2563EB]/30 dark:focus:ring-[#60A5FA]/20 focus:border-[#2563EB] transition-all resize-none leading-relaxed"
           />
         </div>
 
@@ -239,6 +236,6 @@ export default function CommunityWriteModal({ isOpen, onClose, cities, onPosted 
           </Button>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   );
 }

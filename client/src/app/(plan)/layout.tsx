@@ -2,6 +2,7 @@
 import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Header } from '@/components/common/Header';
+import ModalOverlay from '@/components/common/ModalOverlay';
 import usePlanStore from '@/store/usePlanStore';
 import { clearAllChatSessions } from '@/components/plans/ai-chat/types';
 
@@ -13,12 +14,8 @@ const ExitConfirmModal = ({
   onConfirm: () => void;
   onCancel: () => void;
 }) => (
-  <div className="fixed inset-0 z-[100] flex items-center justify-center">
-    <div
-      className="absolute inset-0 bg-black/40 backdrop-blur-sm"
-      onClick={onCancel}
-    />
-    <div className="relative z-10 bg-white dark:bg-[#2c2c2e] rounded-3xl p-8 shadow-2xl border border-gray-100 dark:border-white/8 max-w-sm w-full mx-4">
+  <ModalOverlay label="저장하지 않고 나가기 확인" onClose={onCancel}>
+    <div className="relative z-10 bg-white dark:bg-[#2c2c2e] rounded-3xl p-8 shadow-2xl border border-gray-100 dark:border-white/8 max-w-sm w-full">
       <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
         저장하지 않고 나가시겠습니까?
       </h2>
@@ -40,7 +37,7 @@ const ExitConfirmModal = ({
         </button>
       </div>
     </div>
-  </div>
+  </ModalOverlay>
 );
 
 export default function PlanLayout({ children }: { children: React.ReactNode }) {

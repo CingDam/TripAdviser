@@ -161,7 +161,7 @@ export const Header = () => {
                       </div>
                       <div className="max-h-80 overflow-y-auto">
                         {notifications.length === 0 ? (
-                          <div className="py-10 flex flex-col items-center gap-2 text-gray-300 dark:text-white/55">
+                          <div className="py-10 flex flex-col items-center gap-2 text-gray-500 dark:text-white/55">
                             <Bell size={28} strokeWidth={1.5} />
                             <span className="text-xs">새 알림이 없습니다</span>
                           </div>
@@ -287,7 +287,7 @@ export const Header = () => {
             border border-[#DBEAFE]/60 dark:border-white/10
             shadow-2xl shadow-black/8 dark:shadow-black/60
             transition-all duration-300
-            ${menuOpen ? 'translate-y-0 opacity-100' : '-translate-y-3 opacity-0'}
+            ${menuOpen ? 'translate-y-0 opacity-100' : '-translate-y-3 motion-reduce:translate-y-0 opacity-0'}
           `}
         >
           <div className="p-2.5 flex flex-col gap-0.5">

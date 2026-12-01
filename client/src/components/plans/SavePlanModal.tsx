@@ -159,7 +159,10 @@ const SavePlanModal = ({ onClose, onSaved }: SavePlanModalProps) => {
   const totalPlaces = dayPlans.reduce((acc, d) => acc + d.places.filter((p) => !p.slotType).length, 0);
 
   return (
-    <ModalOverlay onClose={onClose}>
+    <ModalOverlay
+      label={showLoginPrompt ? '로그인 필요' : isEditMode ? '일정 수정' : '일정 저장'}
+      onClose={onClose}
+    >
       <div
         className="bg-white dark:bg-[#2c2c2e] rounded-2xl shadow-2xl p-6 w-full max-w-80 max-h-full overflow-y-auto flex flex-col gap-4"
         onClick={(e) => e.stopPropagation()}
@@ -171,7 +174,8 @@ const SavePlanModal = ({ onClose, onSaved }: SavePlanModalProps) => {
               <h2 className="text-base font-bold text-gray-900 dark:text-white/90">로그인 필요</h2>
               <button
                 onClick={onClose}
-                className="p-1 rounded-lg text-gray-500 dark:text-white/55 hover:text-gray-700 dark:hover:text-white/70 hover:bg-gray-100 dark:hover:bg-white/8 transition-colors cursor-pointer"
+                aria-label="닫기"
+            className="p-1 rounded-lg text-gray-500 dark:text-white/55 hover:text-gray-700 dark:hover:text-white/70 hover:bg-gray-100 dark:hover:bg-white/8 transition-colors cursor-pointer"
               >
                 <X size={16} />
               </button>
@@ -208,6 +212,7 @@ const SavePlanModal = ({ onClose, onSaved }: SavePlanModalProps) => {
           </h2>
           <button
             onClick={onClose}
+            aria-label="닫기"
             className="p-1 rounded-lg text-gray-500 dark:text-white/55 hover:text-gray-700 dark:hover:text-white/70 hover:bg-gray-100 dark:hover:bg-white/8 transition-colors cursor-pointer"
           >
             <X size={16} />
@@ -234,7 +239,7 @@ const SavePlanModal = ({ onClose, onSaved }: SavePlanModalProps) => {
             placeholder="예: 도쿄 3박 4일 여행"
             maxLength={45}
             autoFocus
-            className="px-3 py-2 text-sm border border-gray-200 dark:border-white/10 rounded-xl outline-none focus:border-[#2563EB] dark:focus:border-[#60A5FA] focus:ring-2 focus:ring-[#DBEAFE] dark:focus:ring-[#2563EB]/20 transition-all bg-white dark:bg-white/5 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-white/25"
+            className="px-3 py-2 text-sm border border-gray-200 dark:border-white/10 rounded-xl outline-none focus:border-[#2563EB] dark:focus:border-[#60A5FA] focus:ring-2 focus:ring-[#DBEAFE] dark:focus:ring-[#2563EB]/20 transition-all bg-white dark:bg-white/5 text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-white/55"
           />
         </div>
 
@@ -267,19 +272,31 @@ const SavePlanModal = ({ onClose, onSaved }: SavePlanModalProps) => {
                 onChange={(e) => setCustomCityName(e.target.value)}
                 placeholder="도시명 (예: 나고야)"
                 maxLength={50}
-                className="px-3 py-2 text-sm border border-gray-200 dark:border-white/10 rounded-xl outline-none focus:border-[#2563EB] dark:focus:border-[#60A5FA] focus:ring-2 focus:ring-[#DBEAFE] dark:focus:ring-[#2563EB]/20 transition-all bg-white dark:bg-white/5 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-white/25"
+                className="px-3 py-2 text-sm border border-gray-200 dark:border-white/10 rounded-xl outline-none focus:border-[#2563EB] dark:focus:border-[#60A5FA] focus:ring-2 focus:ring-[#DBEAFE] dark:focus:ring-[#2563EB]/20 transition-all bg-white dark:bg-white/5 text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-white/55"
               />
               <input
                 value={customCountry}
                 onChange={(e) => setCustomCountry(e.target.value)}
                 placeholder="국가명 (예: 일본)"
                 maxLength={50}
-                className="px-3 py-2 text-sm border border-gray-200 dark:border-white/10 rounded-xl outline-none focus:border-[#2563EB] dark:focus:border-[#60A5FA] focus:ring-2 focus:ring-[#DBEAFE] dark:focus:ring-[#2563EB]/20 transition-all bg-white dark:bg-white/5 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-white/25"
+                className="px-3 py-2 text-sm border border-gray-200 dark:border-white/10 rounded-xl outline-none focus:border-[#2563EB] dark:focus:border-[#60A5FA] focus:ring-2 focus:ring-[#DBEAFE] dark:focus:ring-[#2563EB]/20 transition-all bg-white dark:bg-white/5 text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-white/55"
               />
             </div>
           ) : (
             /* 기존 도시 선택 — 검색 가능한 커스텀 드롭다운 */
-            <div ref={cityDropdownRef} className="relative">
+            <div
+              ref={cityDropdownRef}
+              className="relative"
+              onKeyDown={(e) => {
+                // 목록만 닫는다 — preventDefault로 표시해 ModalOverlay가 모달까지 닫지 않게 한다
+                if (e.key === 'Escape' && cityDropdownOpen && !e.nativeEvent.isComposing) {
+                  e.preventDefault();
+                  setCityDropdownOpen(false);
+                  // 검색창이 사라지며 포커스를 잃지 않게 목록을 연 버튼으로 돌려준다
+                  cityDropdownRef.current?.querySelector('button')?.focus();
+                }
+              }}
+            >
               <button
                 type="button"
                 onClick={() => setCityDropdownOpen((v) => !v)}
@@ -304,7 +321,7 @@ const SavePlanModal = ({ onClose, onSaved }: SavePlanModalProps) => {
                       value={citySearch}
                       onChange={(e) => setCitySearch(e.target.value)}
                       placeholder="도시·국가 검색"
-                      className="flex-1 bg-transparent text-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-white/25 outline-none"
+                      className="flex-1 bg-transparent text-sm text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-white/55 outline-none"
                     />
                   </div>
 

@@ -58,7 +58,7 @@ const SlotEditModal = ({ date, slotType, isBeforeSlot, onClose }: SlotEditModalP
   const Icon = slotType === 'hotel' ? Hotel : Plane;
 
   return (
-    <ModalOverlay onClose={onClose}>
+    <ModalOverlay label={`${label} 변경`} onClose={onClose}>
       <div
         className="bg-white dark:bg-[#2c2c2e] rounded-2xl shadow-2xl w-full max-w-[320px] max-h-full overflow-y-auto flex flex-col"
         onClick={(e) => e.stopPropagation()}
@@ -71,6 +71,7 @@ const SlotEditModal = ({ date, slotType, isBeforeSlot, onClose }: SlotEditModalP
           </div>
           <button
             onClick={onClose}
+            aria-label="닫기"
             className="p-1 rounded-lg text-gray-500 dark:text-white/55 hover:text-gray-700 dark:hover:text-white/70 hover:bg-gray-100 dark:hover:bg-white/8 transition-colors cursor-pointer"
           >
             <X size={16} />

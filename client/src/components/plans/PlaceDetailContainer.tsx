@@ -158,12 +158,9 @@ const PlaceDetailContainer = () => {
   return (
     // 슬라이드 진입/퇴장 애니메이션 — isClosing 여부에 따라 keyframe 전환
     <div
-      className="absolute inset-0 bg-white/95 dark:bg-[#2c2c2e]/96 backdrop-blur-sm z-20 flex flex-col overflow-y-auto"
-      style={{
-        animation: isClosing
-          ? 'slideOutToLeft 0.25s cubic-bezier(0.4, 0, 1, 1) forwards'
-          : 'slideInFromLeft 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
-      }}
+      className={`absolute inset-0 bg-white dark:bg-[#2c2c2e] z-20 flex flex-col overflow-y-auto ${
+        isClosing ? 'animate-panel-out' : 'animate-panel-in'
+      }`}
     >
 
       {/* ── 히어로 영역 */}
@@ -352,7 +349,7 @@ const PlaceDetailContainer = () => {
             onChange={(e) => setReviewText(e.target.value)}
             placeholder="방문 후기를 남겨주세요."
             rows={3}
-            className="w-full px-3 py-2 text-sm border border-gray-200 dark:border-white/10 rounded-xl resize-none outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6]/60 focus:ring-2 focus:ring-[#DBEAFE]/60 dark:focus:ring-[#3B82F6]/20 transition-all bg-white dark:bg-white/5 text-gray-900 dark:text-white/80 placeholder:text-gray-400 dark:placeholder:text-white/20"
+            className="w-full px-3 py-2 text-sm border border-gray-200 dark:border-white/10 rounded-xl resize-none outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6]/60 focus:ring-2 focus:ring-[#DBEAFE]/60 dark:focus:ring-[#3B82F6]/20 transition-all bg-white dark:bg-white/5 text-gray-900 dark:text-white/80 placeholder:text-gray-500 dark:placeholder:text-white/55"
           />
           <Button variant="primary" size="sm" onClick={() => void handleSubmitReview()} disabled={isSubmitting} className="self-end">
             {isSubmitting ? '등록 중...' : '등록'}
@@ -361,7 +358,7 @@ const PlaceDetailContainer = () => {
 
         {/* 리뷰 목록 */}
         {reviews.length === 0 ? (
-          <div className="text-center py-8 text-gray-300 dark:text-white/55 flex flex-col items-center gap-2">
+          <div className="text-center py-8 text-gray-500 dark:text-white/55 flex flex-col items-center gap-2">
             <MessageCircle size={36} strokeWidth={1.5} />
             <p className="text-sm">아직 등록된 리뷰가 없습니다.</p>
             <p className="text-xs">첫 번째 리뷰를 남겨보세요!</p>
@@ -387,7 +384,7 @@ const PlaceDetailContainer = () => {
                       className={review.isLiked ? 'text-rose-500 fill-rose-500' : 'text-gray-300 dark:text-white/55 group-hover:text-rose-400'}
                     />
                     {review.likeCount > 0 && (
-                      <span className={`text-xs ${review.isLiked ? 'text-rose-500' : 'text-gray-300 dark:text-white/55'}`}>
+                      <span className={`text-xs ${review.isLiked ? 'text-rose-500' : 'text-gray-500 dark:text-white/55'}`}>
                         {review.likeCount}
                       </span>
                     )}

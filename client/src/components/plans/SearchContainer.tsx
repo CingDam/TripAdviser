@@ -205,7 +205,7 @@ const SearchContainer = ({ initialQuery }: { initialQuery?: string | null }) => 
             value={inputVal}
             onChange={(e) => setInputVal(e.target.value)}
             placeholder="장소, 도시 검색..."
-            className="flex-1 px-3 py-2 text-sm border border-gray-200 dark:border-white/10 rounded-xl outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6]/60 focus:ring-2 focus:ring-[#DBEAFE]/60 dark:focus:ring-[#3B82F6]/20 transition-all bg-white dark:bg-white/5 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-white/25"
+            className="flex-1 px-3 py-2 text-sm border border-gray-200 dark:border-white/10 rounded-xl outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6]/60 focus:ring-2 focus:ring-[#DBEAFE]/60 dark:focus:ring-[#3B82F6]/20 transition-all bg-white dark:bg-white/5 text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-white/55"
           />
           {/* onMouseDown preventDefault — 탭 순간 입력창 포커스가 빠져 키보드가 먼저 닫히면
               레이아웃이 밀려 click이 버튼을 빗나가던 문제 방지. 키보드는 handleSearch에서 blur로 닫는다 */}
@@ -248,8 +248,7 @@ const SearchContainer = ({ initialQuery }: { initialQuery?: string | null }) => 
         {showProgressBar && (
           <div className="absolute top-0 left-0 right-0 h-0.5 bg-[#DBEAFE] dark:bg-[#2563EB]/20 z-10 overflow-hidden">
             <div
-              className="h-full w-1/4 bg-gradient-to-r from-transparent via-[#2563EB] to-transparent"
-              style={{ animation: 'shimmerProgress 1.2s ease-in-out infinite' }}
+              className="animate-search-progress h-full w-1/4 bg-gradient-to-r from-transparent via-[#2563EB] to-transparent"
             />
           </div>
         )}
@@ -287,7 +286,7 @@ const SearchContainer = ({ initialQuery }: { initialQuery?: string | null }) => 
                 장소 검색
               </Button>
             )}
-            <span className="text-xs text-[#0f172a]/25 dark:text-white/55">지도를 움직인 뒤 ‘이 지역 검색’도 가능해요</span>
+            <span className="text-xs text-[#0f172a]/65 dark:text-white/55">지도를 움직인 뒤 ‘이 지역 검색’도 가능해요</span>
           </div>
         )}
 
@@ -420,7 +419,7 @@ const SearchContainer = ({ initialQuery }: { initialQuery?: string | null }) => 
 
         {/* 결과 끝 안내 — 더 불러올 게 없고 결과가 있을 때 */}
         {!hasMore && filteredResults.length > 0 && !isSearching && !showSkeleton && (
-          <p className="text-center text-xs text-gray-300 dark:text-white/55 py-4">
+          <p className="text-center text-xs text-gray-500 dark:text-white/55 py-4">
             검색 결과를 모두 불러왔습니다
           </p>
         )}
