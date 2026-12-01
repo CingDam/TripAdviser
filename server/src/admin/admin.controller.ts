@@ -1,3 +1,4 @@
+import { ApiTags } from '@nestjs/swagger';
 import {
   Body,
   Controller,
@@ -30,6 +31,7 @@ const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 50;
 
 // 관리자 전용 — AuthGuard(인증) → RolesGuard(권한) 순서로 통과해야 한다
+@ApiTags('관리자')
 @Controller('admin')
 @UseGuards(AuthGuard('jwt'), RolesGuard)
 @Roles(Role.Admin)

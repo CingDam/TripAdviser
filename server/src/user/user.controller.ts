@@ -1,3 +1,4 @@
+import { ApiTags } from '@nestjs/swagger';
 import {
   Controller,
   Get,
@@ -18,6 +19,7 @@ interface AuthRequest {
   user: { userNum: number };
 }
 
+@ApiTags('사용자')
 @Controller('user')
 export class UserController {
   constructor(

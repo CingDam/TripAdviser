@@ -1,3 +1,4 @@
+import { ApiTags } from '@nestjs/swagger';
 import {
   Body,
   Controller,
@@ -15,6 +16,7 @@ import { RolesGuard } from '../admin/guards/roles.guard';
 import { Roles } from '../admin/decorators/roles.decorator';
 import { Role } from '../admin/roles.enum';
 
+@ApiTags('도시')
 @Controller('city')
 export class CityController {
   constructor(private readonly cityService: CityService) {}

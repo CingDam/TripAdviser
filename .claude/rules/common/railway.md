@@ -65,6 +65,11 @@ GEMINI_API_KEY=<Gemini API Key>
 GOOGLE_MAPS_API_KEY=<Google Maps API Key>
 ```
 
+## 헬스체크 · API 문서 (Nest)
+
+- `GET /api/health` — MySQL `SELECT 1`·Redis `PING`(각 2초 상한). 둘 다 되면 200, 아니면 503. `railway.json`의 `healthcheckPath`라 **새 배포가 DB·Redis에 못 붙으면 트래픽을 넘기지 않는다**. MongoDB(채팅)는 일부러 뺐다
+- `GET /api/docs` — Swagger. 운영(`NODE_ENV=production`)에서는 `SWAGGER_ENABLED=true`일 때만 열린다(관리자 API까지 보이므로). DTO 스키마는 `nest-cli.json`의 swagger 플러그인이 class-validator 데코레이터로 만든다
+
 ## Redis (Nest)
 
 인증코드·소셜 연동 코드 저장소로 Redis를 쓴다. Railway **Redis 플러그인**을 추가하고

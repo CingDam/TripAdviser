@@ -248,3 +248,8 @@ DDD는 규칙이 많은 일정에만 적용한다(나머지 CRUD 모듈은 계�
 - `any` 금지 → `unknown` + 타입 가드
 - 매직 넘버 상수 분리
 - `console.log` 커밋 금지
+
+## 새 컨트롤러
+
+- 클래스에 `@ApiTags('한국어 이름')`을 단다 — Swagger(`/api/docs`) 묶음 이름. DTO에는 `@ApiProperty`를 달지 않아도 된다(플러그인이 class-validator로 만든다)
+- 모니터링·헬스체크처럼 자주 불리는 엔드포인트는 `@SkipThrottle()` — 429를 장애로 오판한다

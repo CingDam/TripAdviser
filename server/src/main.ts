@@ -11,6 +11,7 @@ if (!globalThis.crypto) {
 setDefaultResultOrder('ipv4first');
 
 import { NestFactory } from '@nestjs/core';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { ValidationPipe } from '@nestjs/common';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { join } from 'path';
@@ -43,6 +44,22 @@ async function bootstrap() {
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
 
   app.setGlobalPrefix('api');
+
+  // API 문서 — /api/docs. 운영에서는 SWAGGER_ENABLED=true일 때만 연다(관리자 API 목록까지 공개되므로)
+  const isProd = process.env.NODE_ENV === 'production';
+  if (!isProd || process.env.SWAGGER_ENABLED === 'true') {
+    const config = new DocumentBuilder()
+      .setTitle('Planit API')
+      .setDescription('여행 일정 플래너 Planit의 NestJS API')
+      .setVersion('1.0')
+      .addBearerAuth()
+      .build();
+    SwaggerModule.setup(
+      'api/docs',
+      app,
+      SwaggerModule.createDocument(app, config),
+    );
+  }
 
   // Socket.IO를 Redis pub/sub으로 묶는다 — listen 전에 연결해야 게이트웨이가 어댑터를 쓴다
   const redisIoAdapter = new RedisIoAdapter(app);

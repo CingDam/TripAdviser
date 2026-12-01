@@ -1,3 +1,4 @@
+import { ApiTags } from '@nestjs/swagger';
 import { Body, Controller, HttpCode, Post, Req, Res } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { Request, Response } from 'express';
@@ -11,6 +12,7 @@ import {
 
 // 클라이언트는 이 컨트롤러를 통해서만 ai-server에 접근 — 직접 호출 차단
 // JWT 가드 없음: plan 페이지는 비로그인자도 사용 가능, Throttler로 IP 기준 남용 방지
+@ApiTags('AI')
 @Controller('ai')
 export class AiProxyController {
   constructor(private readonly aiProxyService: AiProxyService) {}

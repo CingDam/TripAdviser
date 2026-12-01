@@ -1,3 +1,4 @@
+import { ApiTags } from '@nestjs/swagger';
 import { Body, Controller, Get, Post, Query } from '@nestjs/common';
 import {
   IsNumber,
@@ -86,6 +87,7 @@ class WalkDistanceDto {
   toLng: number;
 }
 
+@ApiTags('장소 검색')
 @Controller('place-search')
 export class PlaceSearchController {
   constructor(private readonly placeSearchService: PlaceSearchService) {}

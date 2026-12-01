@@ -1,3 +1,4 @@
+import { ApiTags } from '@nestjs/swagger';
 import {
   Body,
   Controller,
@@ -19,6 +20,7 @@ interface AuthRequest {
   user: { userNum: number };
 }
 
+@ApiTags('리뷰')
 @Controller('review')
 export class ReviewController {
   constructor(private readonly reviewService: ReviewService) {}
