@@ -9,6 +9,9 @@
 |---|---|---|---|
 | "OO CRUD 만들어줘", 새 도메인 추가 | `crud-builder` | agent | `.claude/agents/` |
 | 코드 수정 완료 직후, "리뷰해줘", 커밋·push 직전 | `code-reviewer` | agent | `.claude/agents/` |
+| 화면 디자인 새로 만들기·바꾸기 (방향·기준, 가장 먼저) | `planit-modern-design` | skill | `.claude/skills/` |
+| 버튼·모달·드래그 등 움직임과 마감 | `emil-design-eng` | skill | `.claude/skills/` (외부) |
+| 디자인 점검, 남은 AI 티 찾기 | `impeccable` (`audit`) | skill | `.claude/skills/` (외부, 자동 훅 미사용) |
 | 작업 완료 (커밋 직전 로그 기록) | `session-log` | skill | `.claude/skills/` |
 
 ## 원칙

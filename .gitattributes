@@ -1,0 +1,4 @@
+# core.autocrlf=true(Windows)로 체크아웃하면 sh 런처에 CR이 붙어 실행이 깨진다 — 줄바꿈을 고정한다
+.claude/skills/impeccable/scripts/impeccable text eol=lf
+# cmd.exe는 LF만 있는 배치 파일에서 goto·call을 제대로 처리하지 못한다
+.claude/skills/impeccable/scripts/impeccable.cmd text eol=crlf
