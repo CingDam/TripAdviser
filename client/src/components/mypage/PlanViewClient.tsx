@@ -17,6 +17,7 @@ import { useSnackbar } from '@/components/common/SnackbarProvider';
 import { nestApi } from '@/config/api.config';
 import { DAY_COLORS } from '@/constants/dayColors';
 import Button from '@/components/common/Button';
+import PlanExportMenu from '@/components/plans/PlanExportMenu';
 
 interface DayPlanItem {
   dayPlanNum: number;
@@ -272,6 +273,8 @@ const PlanViewClient = ({ planNum }: { planNum: number }) => {
               </div>
             </div>
 
+            <div className="flex items-center gap-2 flex-shrink-0">
+            <PlanExportMenu plan={plan} offline={false} />
             <Button
               variant="primary"
               size="sm"
@@ -285,6 +288,7 @@ const PlanViewClient = ({ planNum }: { planNum: number }) => {
               <Pencil size={13} />
               편집
             </Button>
+            </div>
           </div>
 
           {/* 지도 + 일정 리스트 */}

@@ -15,6 +15,7 @@ import { DAY_COLORS } from '@/constants/dayColors';
 import { useSnackbar } from '@/components/common/SnackbarProvider';
 import { useAuthStore } from '@/store/useAuthStore';
 import Button from '@/components/common/Button';
+import PlanExportMenu from '@/components/plans/PlanExportMenu';
 
 interface DayPlanItem {
   dayPlanNum: number;
@@ -303,6 +304,8 @@ export default function PlanViewReadonlyClient({ planNum }: { planNum: number })
               >
                 <Share2 size={15} />
               </button>
+
+              <PlanExportMenu plan={plan} offline={true} />
 
               {/* 본인 일정이면 편집, 타인 일정이면 가져가기 */}
               {isOwner ? (
