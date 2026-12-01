@@ -69,7 +69,7 @@ const CityCard = memo(function CityCard({
     <button
       type="button"
       onClick={() => onSelect(city.cityNum)}
-      className="relative overflow-hidden rounded-2xl cursor-pointer group h-28 w-full"
+      className="relative overflow-hidden rounded-2xl cursor-pointer group h-28 w-full text-left"
     >
       {city.imageUrl ? (
         <Image
@@ -374,7 +374,7 @@ export default function CommunityListClient({ initialPosts, initialCities }: Pro
                 onClick={() => setSelectedCity(null)}
                 className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer border
                   ${selectedCity === null
-                    ? 'bg-[#2563EB] text-[#0f172a] border-[#2563EB] dark:bg-[#60A5FA] dark:border-[#60A5FA] dark:text-[#0f172a]'
+                    ? 'bg-[#2563EB] text-white border-[#2563EB] dark:bg-[#60A5FA] dark:border-[#60A5FA] dark:text-[#0f172a]'
                     : 'bg-white text-[#0f172a]/65 border-[#DBEAFE] hover:border-[#2563EB] dark:bg-[#2c2c2e] dark:text-white/55 dark:border-white/8 dark:hover:border-white/20'
                   }`}
               >
@@ -387,7 +387,7 @@ export default function CommunityListClient({ initialPosts, initialCities }: Pro
                   onClick={() => setSelectedCity(selectedCity === city.cityName ? null : city.cityName)}
                   className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer border
                     ${selectedCity === city.cityName
-                      ? 'bg-[#2563EB] text-[#0f172a] border-[#2563EB] dark:bg-[#60A5FA] dark:border-[#60A5FA] dark:text-[#0f172a]'
+                      ? 'bg-[#2563EB] text-white border-[#2563EB] dark:bg-[#60A5FA] dark:border-[#60A5FA] dark:text-[#0f172a]'
                       : 'bg-white text-[#0f172a]/65 border-[#DBEAFE] hover:border-[#2563EB] hover:text-[#2563EB] dark:bg-[#2c2c2e] dark:text-white/55 dark:border-white/8 dark:hover:border-[#60A5FA]/40 dark:hover:text-[#60A5FA]'
                     }`}
                 >

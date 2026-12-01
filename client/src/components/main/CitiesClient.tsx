@@ -82,7 +82,7 @@ const CitiesClient = ({ cities }: { cities: CityDto[] }) => {
                       {tag}
                     </span>
                   )}
-                  <h3 className="text-base font-bold leading-tight">{city.cityName}</h3>
+                  <h2 className="text-base font-bold leading-tight">{city.cityName}</h2>
                   <div className="flex items-center gap-1 text-white/50 text-xs mt-0.5">
                     <MapPin size={10} />
                     {city.country}

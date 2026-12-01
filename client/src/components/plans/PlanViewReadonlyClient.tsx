@@ -262,6 +262,7 @@ export default function PlanViewReadonlyClient({ planNum }: { planNum: number })
               <button
                 type="button"
                 onClick={() => router.back()}
+                aria-label="뒤로 가기"
                 className="w-9 h-9 rounded-xl flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-white dark:hover:bg-white/8 border border-gray-200 dark:border-white/8 transition-colors cursor-pointer"
               >
                 <ArrowLeft size={16} />
