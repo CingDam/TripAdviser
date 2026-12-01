@@ -141,7 +141,7 @@ const TripSetupModal = ({ onClose }: TripSetupModalProps) => {
                   <button
                     key={field}
                     onClick={() => setActiveField(field)}
-                    className={`flex-1 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer border
+                    className={`flex-1 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer border
                       ${activeField === field
                         ? 'bg-[#EFF6FF] dark:bg-[#2563EB]/20 border-[#2563EB] dark:border-[#3B82F6] text-[#2563EB] dark:text-[#60A5FA]'
                         : 'border-gray-200 dark:border-white/10 text-gray-500 dark:text-white/55 hover:border-gray-400'
@@ -206,8 +206,8 @@ const TripSetupModal = ({ onClose }: TripSetupModalProps) => {
                     ${draft.useCar ? 'bg-[#2563EB] dark:bg-[#2563EB]' : 'bg-gray-200 dark:bg-white/10'}`}
                 >
                   <span
-                    className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow-sm transition-all
-                      ${draft.useCar ? 'left-[18px]' : 'left-0.5'}`}
+                    className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow-sm transition-transform motion-reduce:transition-none
+                      ${draft.useCar ? 'translate-x-4' : ''}`}
                   />
                 </button>
               </div>
@@ -224,7 +224,7 @@ const TripSetupModal = ({ onClose }: TripSetupModalProps) => {
                       <button
                         key={man}
                         onClick={() => setDraft((prev) => ({ ...prev, budget: isActive ? null : man * MAN_WON }))}
-                        className={`flex-1 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer border
+                        className={`flex-1 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer border
                           ${isActive
                             ? 'bg-[#EFF6FF] dark:bg-[#2563EB]/20 border-[#2563EB] dark:border-[#3B82F6] text-[#2563EB] dark:text-[#60A5FA]'
                             : 'border-gray-200 dark:border-white/10 text-gray-500 dark:text-white/55 hover:border-gray-400'

@@ -81,7 +81,12 @@ export default function ModalOverlay({
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
       openModals.splice(openModals.indexOf(overlay), 1);
-      if (opener?.isConnected) opener.focus();
+      // 실제로 닫혔고(개발 모드 StrictMode의 이펙트 재실행이 아니고), 이어서 열린 모달 등이
+      // 이미 포커스를 가져가지 않았을 때만 돌려준다 — 아니면 autoFocus된 입력창의 포커스를 빼앗는다
+      const focusIsFree = !document.activeElement || document.activeElement === document.body;
+      if (!overlay.isConnected && focusIsFree && opener?.isConnected) {
+        opener.focus({ preventScroll: true });
+      }
     };
   }, [opener]);
 

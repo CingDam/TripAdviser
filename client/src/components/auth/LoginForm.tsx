@@ -15,7 +15,7 @@ const INPUT_CLASS =
   'bg-[#EFF6FF]/50 dark:bg-white/5 text-[#0f172a] dark:text-white/90 ' +
   'placeholder-[#0f172a]/65 dark:placeholder-white/55 text-sm outline-none ' +
   'focus:border-[#2563EB] dark:focus:border-[#60A5FA] focus:bg-white ' +
-  'dark:focus:bg-white/8 transition-all';
+  'dark:focus:bg-white/8 transition-colors';
 
 export default function LoginForm() {
   const router = useRouter();

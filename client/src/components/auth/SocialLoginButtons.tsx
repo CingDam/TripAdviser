@@ -74,7 +74,7 @@ export default function SocialLoginButtons() {
           <a
             key={key}
             href={`${NEST_URL}/api/auth/${key}`}
-            className={`flex items-center justify-center gap-2.5 w-full px-4 py-2.5 rounded-xl border text-sm font-semibold transition-all cursor-pointer ${className}`}
+            className={`flex items-center justify-center gap-2.5 w-full px-4 py-2.5 rounded-xl border text-sm font-semibold transition-colors cursor-pointer ${className}`}
           >
             {icon}
             {label}

@@ -14,6 +14,9 @@ import { getTag, getPriceLabel } from '@/utils/placeUtils'
 import { nestApi } from '@/config/api.config'
 import Button from '@/components/common/Button'
 
+// 닫힘 애니메이션 길이(ms) — globals.css의 .animate-panel-out과 맞춰야 함
+const PANEL_OUT_DURATION_MS = 200;
+
 // 구글맵 스타일 정보 행 — 아이콘 + 내용 가로 배치, 하단 구분선 포함
 const InfoRow = ({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) => (
   <div className="flex gap-4 items-start py-3 border-b border-gray-50 dark:border-white/6">
@@ -83,14 +86,14 @@ const PlaceDetailContainer = () => {
 
   const tag = getTag(detailPlace.types ?? []);
 
-  // 닫기 애니메이션(250ms) 완료 후 상태를 제거하는 핸들러
+  // 닫기 애니메이션 완료 후 상태를 제거하는 핸들러
   // onAnimationEnd 대신 setTimeout 사용 — CSS keyframe 종료 이벤트가 없는 Tailwind 유틸리티 클래스이므로 불가피
   const handleClose = () => {
     setIsClosing(true);
     setTimeout(() => {
       setIsClosing(false);
       setDetailPlace(null);
-    }, 250);
+    }, PANEL_OUT_DURATION_MS);
   };
 
   const updateReviewCache = (updated: Review[]) => {
@@ -199,7 +202,7 @@ const PlaceDetailContainer = () => {
         {/* 뒤로가기 버튼 */}
         <button
           onClick={handleClose}
-          className="absolute top-3 left-3 w-9 h-9 bg-white/80 dark:bg-black/50 backdrop-blur-sm rounded-full shadow-md flex items-center justify-center text-gray-700 dark:text-white/80 hover:bg-white dark:hover:bg-black/70 transition-all cursor-pointer"
+          className="absolute top-3 left-3 w-9 h-9 bg-white/80 dark:bg-black/50 backdrop-blur-sm rounded-full shadow-md flex items-center justify-center text-gray-700 dark:text-white/80 hover:bg-white dark:hover:bg-black/70 transition-colors cursor-pointer"
         >
           <ArrowLeft size={18} />
         </button>
@@ -349,7 +352,7 @@ const PlaceDetailContainer = () => {
             onChange={(e) => setReviewText(e.target.value)}
             placeholder="방문 후기를 남겨주세요."
             rows={3}
-            className="w-full px-3 py-2 text-sm border border-gray-200 dark:border-white/10 rounded-xl resize-none outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6]/60 focus:ring-2 focus:ring-[#DBEAFE]/60 dark:focus:ring-[#3B82F6]/20 transition-all bg-white dark:bg-white/5 text-gray-900 dark:text-white/80 placeholder:text-gray-500 dark:placeholder:text-white/55"
+            className="w-full px-3 py-2 text-sm border border-gray-200 dark:border-white/10 rounded-xl resize-none outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6]/60 focus:ring-2 focus:ring-[#DBEAFE]/60 dark:focus:ring-[#3B82F6]/20 transition-surface bg-white dark:bg-white/5 text-gray-900 dark:text-white/80 placeholder:text-gray-500 dark:placeholder:text-white/55"
           />
           <Button variant="primary" size="sm" onClick={() => void handleSubmitReview()} disabled={isSubmitting} className="self-end">
             {isSubmitting ? '등록 중...' : '등록'}

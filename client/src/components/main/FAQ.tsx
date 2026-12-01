@@ -57,7 +57,7 @@ const FAQ = () => {
             return (
               <div key={i}>
               <div
-                className={`rounded-2xl border transition-all overflow-hidden
+                className={`rounded-2xl border transition-colors overflow-hidden
                   ${isOpen
                     ? 'border-[#DBEAFE] bg-[#EFF6FF] dark:border-[#3B82F6]/25 dark:bg-[#1e3a5f]/20'
                     : 'border-gray-100 bg-white dark:border-white/8 dark:bg-[#2c2c2e] hover:border-[#DBEAFE] dark:hover:border-white/14'
@@ -78,7 +78,7 @@ const FAQ = () => {
 
                 {/* 답변 — 높이 애니메이션 */}
                 <div
-                  className={`px-5 text-sm text-gray-600 dark:text-white/55 leading-relaxed transition-all duration-200 ease-in-out overflow-hidden
+                  className={`px-5 text-sm text-gray-600 dark:text-white/55 leading-relaxed transition-[max-height,padding,opacity] motion-reduce:transition-opacity duration-200 ease-in-out overflow-hidden
                     ${isOpen ? 'max-h-60 pb-4 opacity-100' : 'max-h-0 opacity-0'}`}
                 >
                   {faq.a}

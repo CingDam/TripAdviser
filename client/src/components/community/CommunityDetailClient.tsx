@@ -357,7 +357,7 @@ export default function CommunityDetailClient({ id }: Props) {
             {/* 좋아요 버튼 */}
             <button
               onClick={() => void handleLike()}
-              className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-sm font-semibold transition-all cursor-pointer border
+              className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-sm font-semibold transition-colors cursor-pointer border
                 ${liked
                   ? 'border-[#2563EB] text-[#2563EB] bg-[#2563EB]/10 dark:border-[#60A5FA]/50 dark:text-[#60A5FA] dark:bg-[#60A5FA]/10'
                   : 'border-[#DBEAFE] text-[#0f172a]/65 hover:border-[#2563EB] hover:text-[#2563EB] dark:border-white/8 dark:text-white/55 dark:hover:border-[#60A5FA]/40 dark:hover:text-[#60A5FA]'
@@ -379,7 +379,7 @@ export default function CommunityDetailClient({ id }: Props) {
                     variant="danger"
                     size="sm"
                     onClick={handleDeleteClick}
-                    className={`flex items-center gap-1 transition-all ${
+                    className={`flex items-center gap-1 ${
                       confirmDelete
                         ? 'border-red-400 dark:border-red-500/60 text-red-500 dark:text-red-400 bg-red-50 dark:bg-red-500/10'
                         : ''
@@ -488,7 +488,7 @@ export default function CommunityDetailClient({ id }: Props) {
                         }}
                         placeholder="대댓글을 입력하세요"
                         rows={2}
-                        className="flex-1 px-3 py-2 text-sm rounded-xl bg-white dark:bg-[#2c2c2e] border border-[#DBEAFE] dark:border-white/8 text-gray-900 dark:text-white/90 placeholder:text-gray-500 dark:placeholder:text-white/55 outline-none focus:ring-2 focus:ring-[#2563EB]/30 dark:focus:ring-[#60A5FA]/20 focus:border-[#2563EB] transition-all resize-none"
+                        className="flex-1 px-3 py-2 text-sm rounded-xl bg-white dark:bg-[#2c2c2e] border border-[#DBEAFE] dark:border-white/8 text-gray-900 dark:text-white/90 placeholder:text-gray-500 dark:placeholder:text-white/55 outline-none focus:ring-2 focus:ring-[#2563EB]/30 dark:focus:ring-[#60A5FA]/20 focus:border-[#2563EB] transition-surface resize-none"
                       />
                       <div className="flex flex-col gap-1.5">
                         <Button
@@ -531,7 +531,7 @@ export default function CommunityDetailClient({ id }: Props) {
                 }}
                 placeholder="댓글을 입력하세요"
                 rows={3}
-                className="flex-1 px-4 py-3 text-sm rounded-2xl bg-white dark:bg-[#2c2c2e] border border-[#DBEAFE] dark:border-white/8 text-gray-900 dark:text-white/90 placeholder:text-gray-500 dark:placeholder:text-white/55 outline-none focus:ring-2 focus:ring-[#2563EB]/30 dark:focus:ring-[#60A5FA]/20 focus:border-[#2563EB] transition-all resize-none"
+                className="flex-1 px-4 py-3 text-sm rounded-2xl bg-white dark:bg-[#2c2c2e] border border-[#DBEAFE] dark:border-white/8 text-gray-900 dark:text-white/90 placeholder:text-gray-500 dark:placeholder:text-white/55 outline-none focus:ring-2 focus:ring-[#2563EB]/30 dark:focus:ring-[#60A5FA]/20 focus:border-[#2563EB] transition-surface resize-none"
               />
               <Button
                 variant="primary"
@@ -578,7 +578,7 @@ export default function CommunityDetailClient({ id }: Props) {
               <button
                 onClick={() => { setReportTarget(null); setReportReason(''); }}
                 aria-label="닫기"
-                className="w-8 h-8 rounded-xl flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-gray-100 dark:text-white/55 dark:hover:text-white/70 dark:hover:bg-white/8 transition-all cursor-pointer"
+                className="w-8 h-8 rounded-xl flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-gray-100 dark:text-white/55 dark:hover:text-white/70 dark:hover:bg-white/8 transition-colors cursor-pointer"
               >
                 <X size={16} />
               </button>
@@ -594,7 +594,7 @@ export default function CommunityDetailClient({ id }: Props) {
                 placeholder="신고 이유를 간략히 적어주세요"
                 rows={3}
                 maxLength={200}
-                className="w-full px-4 py-2.5 text-sm rounded-xl bg-gray-50 dark:bg-[#1c1c1e] border border-[#DBEAFE] dark:border-white/8 text-gray-900 dark:text-white/90 placeholder:text-gray-500 dark:placeholder:text-white/55 outline-none focus:ring-2 focus:ring-red-300/30 focus:border-red-300 dark:focus:border-red-500/40 transition-all resize-none"
+                className="w-full px-4 py-2.5 text-sm rounded-xl bg-gray-50 dark:bg-[#1c1c1e] border border-[#DBEAFE] dark:border-white/8 text-gray-900 dark:text-white/90 placeholder:text-gray-500 dark:placeholder:text-white/55 outline-none focus:ring-2 focus:ring-red-300/30 focus:border-red-300 dark:focus:border-red-500/40 transition-surface resize-none"
               />
             </div>
             <div className="flex justify-end gap-2">
@@ -624,7 +624,7 @@ export default function CommunityDetailClient({ id }: Props) {
               <button
                 onClick={() => setIsEditOpen(false)}
                 aria-label="닫기"
-                className="w-8 h-8 rounded-xl flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-gray-100 dark:text-white/55 dark:hover:text-white/70 dark:hover:bg-white/8 transition-all cursor-pointer"
+                className="w-8 h-8 rounded-xl flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-gray-100 dark:text-white/55 dark:hover:text-white/70 dark:hover:bg-white/8 transition-colors cursor-pointer"
               >
                 <X size={16} />
               </button>
@@ -637,7 +637,7 @@ export default function CommunityDetailClient({ id }: Props) {
                 value={editTitle}
                 onChange={(e) => setEditTitle(e.target.value)}
                 maxLength={100}
-                className="w-full px-4 py-2.5 text-sm rounded-xl bg-gray-50 dark:bg-[#1c1c1e] border border-[#DBEAFE] dark:border-white/8 text-gray-900 dark:text-white/90 placeholder:text-gray-500 dark:placeholder:text-white/55 outline-none focus:ring-2 focus:ring-[#2563EB]/30 dark:focus:ring-[#60A5FA]/20 focus:border-[#2563EB] transition-all"
+                className="w-full px-4 py-2.5 text-sm rounded-xl bg-gray-50 dark:bg-[#1c1c1e] border border-[#DBEAFE] dark:border-white/8 text-gray-900 dark:text-white/90 placeholder:text-gray-500 dark:placeholder:text-white/55 outline-none focus:ring-2 focus:ring-[#2563EB]/30 dark:focus:ring-[#60A5FA]/20 focus:border-[#2563EB] transition-surface"
               />
             </div>
 
@@ -647,7 +647,7 @@ export default function CommunityDetailClient({ id }: Props) {
                 value={editContent}
                 onChange={(e) => setEditContent(e.target.value)}
                 rows={6}
-                className="w-full px-4 py-2.5 text-sm rounded-xl bg-gray-50 dark:bg-[#1c1c1e] border border-[#DBEAFE] dark:border-white/8 text-gray-900 dark:text-white/90 placeholder:text-gray-500 dark:placeholder:text-white/55 outline-none focus:ring-2 focus:ring-[#2563EB]/30 dark:focus:ring-[#60A5FA]/20 focus:border-[#2563EB] transition-all resize-none leading-relaxed"
+                className="w-full px-4 py-2.5 text-sm rounded-xl bg-gray-50 dark:bg-[#1c1c1e] border border-[#DBEAFE] dark:border-white/8 text-gray-900 dark:text-white/90 placeholder:text-gray-500 dark:placeholder:text-white/55 outline-none focus:ring-2 focus:ring-[#2563EB]/30 dark:focus:ring-[#60A5FA]/20 focus:border-[#2563EB] transition-surface resize-none leading-relaxed"
               />
             </div>
 

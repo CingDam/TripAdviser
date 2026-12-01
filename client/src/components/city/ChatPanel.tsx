@@ -152,7 +152,7 @@ function RoomList({
           <button
             key={room.roomNum}
             onClick={() => onEnter(room)}
-            className="w-full flex items-center justify-between px-4 py-3.5 rounded-2xl bg-[#F8FAFF] dark:bg-white/5 hover:bg-[#EFF6FF] dark:hover:bg-[#2563EB]/10 border border-transparent hover:border-[#DBEAFE] dark:hover:border-[#2563EB]/20 transition-all group cursor-pointer text-left"
+            className="w-full flex items-center justify-between px-4 py-3.5 rounded-2xl bg-[#F8FAFF] dark:bg-white/5 hover:bg-[#EFF6FF] dark:hover:bg-[#2563EB]/10 border border-transparent hover:border-[#DBEAFE] dark:hover:border-[#2563EB]/20 transition-colors group cursor-pointer text-left"
           >
             <div className="flex flex-col gap-0.5 min-w-0 flex-1">
               <span className="text-sm font-semibold text-[#0f172a] dark:text-white/80 group-hover:text-[#2563EB] dark:group-hover:text-[#60A5FA] transition-colors truncate">
@@ -201,7 +201,7 @@ function RoomList({
               placeholder="채팅방 이름을 입력하세요"
               maxLength={100}
               autoFocus
-              className="w-full px-4 py-2.5 text-sm rounded-xl bg-[#F8FAFF] dark:bg-[#1c1c1e] border border-[#DBEAFE] dark:border-white/8 text-[#0f172a] dark:text-white/90 placeholder:text-[#0f172a]/65 dark:placeholder:text-white/55 outline-none focus:ring-2 focus:ring-[#2563EB]/20 transition-all"
+              className="w-full px-4 py-2.5 text-sm rounded-xl bg-[#F8FAFF] dark:bg-[#1c1c1e] border border-[#DBEAFE] dark:border-white/8 text-[#0f172a] dark:text-white/90 placeholder:text-[#0f172a]/65 dark:placeholder:text-white/55 outline-none focus:ring-2 focus:ring-[#2563EB]/20 transition-surface"
             />
             <div className="flex justify-end gap-2">
               <Button variant="ghost" onClick={() => setIsModalOpen(false)}>취소</Button>
@@ -342,7 +342,7 @@ function ChatRoom({
       <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[#DBEAFE]/40 dark:border-white/8 flex-shrink-0">
         <button
           onClick={onBack}
-          className="w-8 h-8 rounded-xl flex items-center justify-center text-[#0f172a]/65 hover:text-[#0f172a] hover:bg-[#EFF6FF] dark:text-white/55 dark:hover:text-white/70 dark:hover:bg-white/8 transition-all flex-shrink-0 cursor-pointer"
+          className="w-8 h-8 rounded-xl flex items-center justify-center text-[#0f172a]/65 hover:text-[#0f172a] hover:bg-[#EFF6FF] dark:text-white/55 dark:hover:text-white/70 dark:hover:bg-white/8 transition-colors flex-shrink-0 cursor-pointer"
         >
           <ArrowLeft size={15} />
         </button>
@@ -376,7 +376,7 @@ function ChatRoom({
           <button
             onClick={() => void loadMore()}
             disabled={loadingMore}
-            className="self-center flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs text-[#2563EB] dark:text-[#60A5FA] bg-[#EFF6FF] dark:bg-[#2563EB]/10 hover:bg-[#DBEAFE] dark:hover:bg-[#2563EB]/20 disabled:opacity-50 transition-all cursor-pointer disabled:cursor-not-allowed"
+            className="self-center flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs text-[#2563EB] dark:text-[#60A5FA] bg-[#EFF6FF] dark:bg-[#2563EB]/10 hover:bg-[#DBEAFE] dark:hover:bg-[#2563EB]/20 disabled:opacity-50 transition-surface cursor-pointer disabled:cursor-not-allowed"
           >
             <ChevronUp size={12} />
             {loadingMore ? '불러오는 중...' : '이전 메시지 보기'}
@@ -432,7 +432,7 @@ function ChatRoom({
       {/* 입력창 */}
       <div className="px-4 py-3 border-t border-[#DBEAFE]/40 dark:border-white/8 flex-shrink-0">
         {token ? (
-          <div className="flex items-center gap-2 bg-[#F8FAFF] dark:bg-[#1c1c1e] rounded-2xl px-4 py-2.5 border border-[#DBEAFE] dark:border-white/8 focus-within:ring-2 focus-within:ring-[#2563EB]/20 transition-all">
+          <div className="flex items-center gap-2 bg-[#F8FAFF] dark:bg-[#1c1c1e] rounded-2xl px-4 py-2.5 border border-[#DBEAFE] dark:border-white/8 focus-within:ring-2 focus-within:ring-[#2563EB]/20 transition-surface">
             <input
               type="text"
               value={input}

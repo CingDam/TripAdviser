@@ -205,7 +205,7 @@ const SearchContainer = ({ initialQuery }: { initialQuery?: string | null }) => 
             value={inputVal}
             onChange={(e) => setInputVal(e.target.value)}
             placeholder="장소, 도시 검색..."
-            className="flex-1 px-3 py-2 text-sm border border-gray-200 dark:border-white/10 rounded-xl outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6]/60 focus:ring-2 focus:ring-[#DBEAFE]/60 dark:focus:ring-[#3B82F6]/20 transition-all bg-white dark:bg-white/5 text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-white/55"
+            className="flex-1 px-3 py-2 text-sm border border-gray-200 dark:border-white/10 rounded-xl outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6]/60 focus:ring-2 focus:ring-[#DBEAFE]/60 dark:focus:ring-[#3B82F6]/20 transition-surface bg-white dark:bg-white/5 text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-white/55"
           />
           {/* onMouseDown preventDefault — 탭 순간 입력창 포커스가 빠져 키보드가 먼저 닫히면
               레이아웃이 밀려 click이 버튼을 빗나가던 문제 방지. 키보드는 handleSearch에서 blur로 닫는다 */}
@@ -229,7 +229,7 @@ const SearchContainer = ({ initialQuery }: { initialQuery?: string | null }) => 
             <button
               key={type}
               onClick={() => handleCategoryClick(type)}
-              className={`px-3 py-1 rounded-full text-xs font-medium border transition-all cursor-pointer flex-shrink-0
+              className={`px-3 py-1 rounded-full text-xs font-medium border transition-surface cursor-pointer flex-shrink-0
                 ${isActive
                   ? 'bg-gray-900 border-gray-900 text-white dark:bg-[#2563EB] dark:border-[#2563EB] shadow-sm'
                   : 'bg-white dark:bg-white/5 border-gray-200 dark:border-white/10 text-gray-500 dark:text-white/55 hover:border-gray-400 hover:text-gray-800 dark:hover:border-white/30 dark:hover:text-white/70'

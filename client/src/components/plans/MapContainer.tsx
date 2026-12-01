@@ -241,7 +241,7 @@ const MarkerInfoCard = ({
       }}>
         {index + 1}
       </div>
-      <div style={{ fontWeight: 700, fontSize: 13, color: '#1a1a1a', marginBottom: 2 }}>
+      <div className="select-text" style={{ fontWeight: 700, fontSize: 13, color: '#1a1a1a', marginBottom: 2 }}>
         {place.name}
       </div>
       {place.rating && (
@@ -256,7 +256,7 @@ const MarkerInfoCard = ({
         onClick={onDetail}
         style={{
           width: '100%', padding: '6px 0',
-          background: '#4F46E5', color: 'white',
+          background: '#2563EB', color: 'white',
           border: 'none', borderRadius: 8,
           fontSize: 12, fontWeight: 600, cursor: 'pointer',
         }}
@@ -301,7 +301,7 @@ const MapContainer = ({ initialCenter, initialQuery }: { initialCenter?: { lat: 
         <div className="absolute top-3 left-1/2 -translate-x-1/2 z-10">
           <button
             onClick={handleAreaSearch}
-            className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-[#363638] hover:bg-gray-50 dark:hover:bg-[#3a3a3a] text-gray-700 dark:text-white/80 text-sm font-semibold rounded-full shadow-lg border border-gray-200 dark:border-white/10 transition-all active:scale-95 cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-[#363638] hover:bg-gray-50 dark:hover:bg-[#3a3a3a] text-gray-700 dark:text-white/80 text-sm font-semibold rounded-full shadow-lg border border-gray-200 dark:border-white/10 transition-press active:scale-[0.97] cursor-pointer"
           >
             <Search size={14} className="text-[#2563EB] dark:text-[#60A5FA]" />
             이 지역 검색

@@ -25,13 +25,13 @@ const ExitConfirmModal = ({
       <div className="flex gap-2">
         <button
           onClick={onCancel}
-          className="flex-1 py-2.5 rounded-xl text-sm font-medium border border-gray-200 dark:border-white/10 text-gray-600 dark:text-white/60 hover:bg-gray-50 dark:hover:bg-white/5 transition-all cursor-pointer"
+          className="flex-1 py-2.5 rounded-xl text-sm font-medium border border-gray-200 dark:border-white/10 text-gray-600 dark:text-white/60 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors cursor-pointer"
         >
           계속 편집
         </button>
         <button
           onClick={onConfirm}
-          className="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-red-500 hover:bg-red-600 text-white transition-all cursor-pointer"
+          className="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-red-500 hover:bg-red-600 text-white transition-colors cursor-pointer"
         >
           나가기
         </button>

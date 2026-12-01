@@ -16,13 +16,15 @@ UI/UX 작업 시 아래 원칙을 따른다. 시대에 뒤처진 디자인 패�
 
 ## 타이포그래피
 
+- **글꼴은 Pretendard** — `globals.css`의 `--font-sans` 하나로 적용한다. `body`나 컴포넌트에 `font-family`를 따로 쓰지 않는다(Arial이 덮어써 적용되지 않던 적이 있다). 구글 지도 InfoWindow 안에서만 `font-sans`를 직접 붙인다
+- **한글 줄바꿈** — 제목(h1~h3)은 `keep-all`이 기본. 짧은 소개 문구는 `break-keep`, 길이를 모르는 글은 `wrap-anywhere`를 함께 쓴다
 - **폰트 크기 계층 명확화** — 제목 `text-2xl font-bold`, 부제목 `text-base font-semibold`, 본문 `text-sm`으로 3단계 유지
 - **자간·행간** — 제목은 `tracking-tight`, 본문은 `leading-relaxed`
 - **긴 텍스트** — `max-w-prose` 또는 `max-w-[65ch]`로 가독성 확보
 
 ## 인터랙션 & 애니메이션
 
-- **바뀌는 속성만 전환** — `transition-all` 대신 `transition-colors`·`transition-transform`·`transition-[color,transform]`처럼 실제로 바뀌는 속성만 지정한다. 색·호버는 150~200ms, 버튼 눌림은 `active:scale-[0.97]`·160ms. 자주 쓰는 조작일수록 움직임을 줄인다
+- **바뀌는 속성만 전환** — `transition-all` 금지. 색만 바뀌면 `transition-colors`, 그림자·포커스 링·투명도도 바뀌면 `transition-surface`, 눌리는 버튼은 `transition-press active:scale-[0.97]`(160ms, `globals.css`에 정의). Tailwind v4의 `scale-*`·`translate-*`는 `transform`이 아닌 별도 속성이라 `transition-[transform]`으로는 움직이지 않는다. 공용 `Button`에는 전환 클래스를 덧붙이지 않는다(눌림 효과가 사라진다)
 - **호버 상태 명확히** — 카드는 테두리·그림자 변화, 카드 안 사진은 `group-hover:scale-[1.03]`까지 (1.05·1.1은 과하다)
 - **로딩 스켈레톤** — 스피너보다 스켈레톤 UI(`animate-pulse bg-gray-200 rounded-xl`) 선호
 - **등장 효과는 로드 시 한 번만** — 첫 화면은 `hero-animate`로 들어오고, 스크롤할 때 나타나는 효과(IntersectionObserver 페이드인)는 쓰지 않는다. 전체 캡처·빠른 스크롤에서 내용이 비어 보이고 읽기를 늦춘다
@@ -57,4 +59,6 @@ UI/UX 작업 시 아래 원칙을 따른다. 시대에 뒤처진 디자인 패�
 - `focus-visible:ring-2` 키보드 포커스 스타일 반드시 유지
 - 아이콘만 있는 버튼은 `aria-label` 필수 (메뉴·닫기·비밀번호 보기 등)
 - 본문 랜드마크 `<main>`은 `(main)/layout.tsx`가 한 번만 둔다 — 페이지·컴포넌트에서 `<main>`을 다시 쓰지 않는다. 페이지마다 h1 하나(보이는 제목이 없으면 `sr-only`)
+- 글자 선택은 기본으로 막혀 있다(`body`의 `user-select: none`). 사용자가 쓴 글, AI 답변, 주소·전화번호·이메일처럼 복사할 글에는 `select-text`를 붙인다. 입력창 예외 규칙은 지우지 않는다(iOS에서 입력이 안 된다)
+- 인라인 `style`로 애니메이션을 넣지 않는다 — 움직임 줄이기에서 끌 수 없다. JS 움직임(부드러운 스크롤·Lottie)은 `utils/motion.ts`의 `prefersReducedMotion()`으로 끈다
 - `prefers-reduced-motion` — `globals.css` 하단에서 이동·확대만 빼고 투명도 변화는 남긴다. 새 등장 애니메이션을 만들면 여기에 추가한다

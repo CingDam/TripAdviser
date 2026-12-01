@@ -45,7 +45,7 @@
 | `Header.tsx` | 전역 헤더 | 레이아웃에서 자동 포함 |
 | `Footer.tsx` | 전역 푸터 | `(main)` 레이아웃에서만 포함 |
 | `buttonStyles.ts` | 버튼 스타일 단일 출처 | `buttonClass(variant, size)` — 버튼 모양 링크용 |
-| `ModalOverlay.tsx` | 화면 전체 모달 오버레이(body 포탈 + fixed) | 일정 페이지 모달은 반드시 이걸로 감싼다. `onClose` 주면 바깥 클릭 닫기 |
+| `ModalOverlay.tsx` | 화면 전체 모달(body 포탈, Esc, 포커스 이동·가두기·복귀) | **모든 모달**은 이걸로 감싼다(헤더의 모바일 메뉴는 모달이 아니라 예외). `label` 필수. `onClose`는 바깥 클릭과 Esc, `onEscape`만 주면 Esc로만 닫힌다. 모달 안의 목록·팝업은 Esc에서 `preventDefault()`를 불러야 그것만 닫힌다 |
 
 그 밖의 공용 모듈:
 

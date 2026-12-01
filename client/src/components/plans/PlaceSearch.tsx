@@ -58,7 +58,7 @@ const PlaceSearch = ({ mode, onSelect, resultMaxHeight = 'max-h-40' }: PlaceSear
             <button
               key={t}
               onClick={() => { setTransitType(t); setResults([]); setQuery(''); }}
-              className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer
+              className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-semibold transition-surface cursor-pointer
                 ${transitType === t
                   ? 'bg-white dark:bg-[#3a3a3c] text-gray-900 dark:text-white shadow-sm'
                   : 'text-gray-500 dark:text-white/55 hover:text-gray-600 dark:hover:text-white/50'
@@ -78,7 +78,7 @@ const PlaceSearch = ({ mode, onSelect, resultMaxHeight = 'max-h-40' }: PlaceSear
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && !e.nativeEvent.isComposing && searchPlaces()}
           placeholder={placeholder}
-          className="flex-1 px-3 py-2 text-sm border border-gray-200 dark:border-white/10 rounded-xl outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6] focus:ring-2 focus:ring-[#DBEAFE] dark:focus:ring-[#2563EB]/20 transition-all bg-white dark:bg-white/5 text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-white/55"
+          className="flex-1 px-3 py-2 text-sm border border-gray-200 dark:border-white/10 rounded-xl outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6] focus:ring-2 focus:ring-[#DBEAFE] dark:focus:ring-[#2563EB]/20 transition-surface bg-white dark:bg-white/5 text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-white/55"
         />
         <button
           onClick={searchPlaces}

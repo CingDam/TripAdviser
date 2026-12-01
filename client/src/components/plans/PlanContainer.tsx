@@ -171,7 +171,7 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
       <div className="flex items-center gap-2 px-3 py-2.5 overflow-x-auto border-b border-gray-100 dark:border-white/8 flex-shrink-0">
         <button
           onClick={() => setSelectedDate('all')}
-          className={`px-3 py-1.5 rounded-xl text-sm font-medium whitespace-nowrap transition-all cursor-pointer
+          className={`px-3 py-1.5 rounded-xl text-sm font-medium whitespace-nowrap transition-surface cursor-pointer
             ${isAllView
               ? 'bg-gray-900 text-white dark:bg-[#2563EB] shadow-sm'
               : 'bg-gray-100 dark:bg-white/8 text-gray-600 dark:text-white/50 hover:bg-gray-200 dark:hover:bg-white/12'
@@ -186,7 +186,7 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
             <button
               key={day.date}
               onClick={() => setSelectedDate(day.date)}
-              className={`px-3 py-1.5 rounded-xl text-sm font-medium whitespace-nowrap transition-all cursor-pointer
+              className={`px-3 py-1.5 rounded-xl text-sm font-medium whitespace-nowrap transition-surface cursor-pointer
                 ${isActive
                   ? 'text-white shadow-sm'
                   : 'bg-gray-100 dark:bg-white/8 text-gray-600 dark:text-white/50 hover:bg-gray-200 dark:hover:bg-white/12'
@@ -433,7 +433,7 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
         <button
           onClick={handleSort}
           title="AI 자동 정렬"
-          className="absolute bottom-16 right-4 w-12 h-12 rounded-full bg-gray-900 hover:bg-gray-700 dark:bg-[#2563EB] dark:hover:bg-[#1D4ED8] active:scale-95 text-white text-lg shadow-xl flex items-center justify-center transition-all cursor-pointer z-10"
+          className="absolute bottom-16 right-4 w-12 h-12 rounded-full bg-gray-900 hover:bg-gray-700 dark:bg-[#2563EB] dark:hover:bg-[#1D4ED8] active:scale-[0.97] text-white text-lg shadow-xl flex items-center justify-center transition-press cursor-pointer z-10"
           style={{ boxShadow: '0 4px 20px rgba(0,0,0,0.25)' }}
         >
           <Sparkles size={20} />
@@ -448,7 +448,7 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
             setShowCityInput(true);
           }}
           title="AI로 일정 채우기"
-          className="absolute bottom-16 right-4 w-auto px-4 h-12 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] dark:bg-[#2563EB] dark:hover:bg-[#2563EB] active:scale-95 text-white text-sm font-bold shadow-xl flex items-center gap-2 transition-all cursor-pointer z-10"
+          className="absolute bottom-16 right-4 w-auto px-4 h-12 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] dark:bg-[#2563EB] dark:hover:bg-[#2563EB] active:scale-[0.97] text-white text-sm font-bold shadow-xl flex items-center gap-2 transition-press cursor-pointer z-10"
           style={{ boxShadow: '0 4px 20px rgba(37,99,235,0.35)' }}
         >
           <Sparkles size={16} />

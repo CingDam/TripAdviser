@@ -23,7 +23,7 @@ const formatDateRange = (start: string | null, end: string | null) => {
 
 export default function PlanCard({ plan, isConfirming, isDeleting, onView, onEdit, onDelete }: PlanCardProps) {
   return (
-    <div className="bg-white dark:bg-[#2c2c2e] rounded-2xl p-5 border border-gray-100 dark:border-white/8 shadow-sm flex flex-col gap-3 transition-all hover:shadow-md dark:hover:border-white/12">
+    <div className="bg-white dark:bg-[#2c2c2e] rounded-2xl p-5 border border-gray-100 dark:border-white/8 shadow-sm flex flex-col gap-3 transition-surface hover:shadow-md dark:hover:border-white/12">
       <div className="flex items-start gap-3">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
@@ -78,7 +78,7 @@ export default function PlanCard({ plan, isConfirming, isDeleting, onView, onEdi
             size="sm"
             onClick={onDelete}
             disabled={isDeleting}
-            className={`flex items-center gap-1 transition-all ${
+            className={`flex items-center gap-1 ${
               isConfirming
                 ? 'border-red-400 dark:border-red-500/60 text-red-500 dark:text-red-400 bg-red-50 dark:bg-red-500/10'
                 : ''

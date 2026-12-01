@@ -49,7 +49,7 @@ const STYLES: Record<SnackbarType, {
 
 const DISMISS_DELAY = 3500; // ms
 // slide-out 애니메이션 duration — globals.css animate-toast-out과 맞춰야 함
-const SLIDE_OUT_DURATION_MS = 280;
+const SLIDE_OUT_DURATION_MS = 200;
 
 let _id = 0;
 
@@ -102,7 +102,7 @@ export const SnackbarProvider = ({ children }: { children: React.ReactNode }) =>
   const [items, setItems] = useState<ToastItem[]>([]);
 
   const dismiss = useCallback((id: number) => {
-    // leaving 플래그 → 0.28s 후 실제 제거
+    // leaving 플래그 → SLIDE_OUT_DURATION_MS 후 실제 제거
     setItems((prev) => prev.map((t) => t.id === id ? { ...t, leaving: true } : t));
     setTimeout(() => {
       setItems((prev) => prev.filter((t) => t.id !== id));

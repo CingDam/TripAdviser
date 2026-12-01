@@ -414,7 +414,7 @@ export default function AiChatPanel({ city }: Props) {
 
       {/* 입력창 */}
       <div className="px-4 py-3 bg-white dark:bg-[#1c1c1e] border-t border-[#DBEAFE] dark:border-white/[0.08] flex-shrink-0">
-        <div className="flex items-end gap-2 px-3 py-2 rounded-xl bg-[#F8FAFF] dark:bg-white/[0.04] border border-[#DBEAFE] dark:border-white/[0.08] transition-all focus-within:border-[#2563EB]/40 dark:focus-within:border-white/[0.20] focus-within:bg-white dark:focus-within:bg-white/[0.06]">
+        <div className="flex items-end gap-2 px-3 py-2 rounded-xl bg-[#F8FAFF] dark:bg-white/[0.04] border border-[#DBEAFE] dark:border-white/[0.08] transition-colors focus-within:border-[#2563EB]/40 dark:focus-within:border-white/[0.20] focus-within:bg-white dark:focus-within:bg-white/[0.06]">
           <textarea
             ref={inputRef}
             value={input}
@@ -434,7 +434,7 @@ export default function AiChatPanel({ city }: Props) {
           <button
             onClick={loading ? cancel : handleSend}
             disabled={!loading && !input.trim()}
-            className={`w-7 h-7 rounded-lg flex items-center justify-center transition-all active:scale-90 cursor-pointer flex-shrink-0 mb-0.5 ${
+            className={`w-7 h-7 rounded-lg flex items-center justify-center transition-press active:scale-[0.97] cursor-pointer flex-shrink-0 mb-0.5 ${
               loading
                 ? 'bg-[#2563EB] dark:bg-[#2563EB] text-white hover:bg-[#1D4ED8] dark:hover:bg-[#1D4ED8]'
                 : 'bg-[#2563EB] dark:bg-[#2563EB] text-white hover:bg-[#1D4ED8] dark:hover:bg-[#1D4ED8] disabled:bg-[#DBEAFE] disabled:text-[#2563EB]/40 dark:disabled:bg-white/[0.06] dark:disabled:text-zinc-600 disabled:cursor-not-allowed'

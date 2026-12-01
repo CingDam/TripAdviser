@@ -1,7 +1,7 @@
 # Work Log
 
 > 세션 시작: 2026-04-16
-> 마지막 업데이트: 2026-12-01 18:07
+> 마지막 업데이트: 2026-12-01 18:34
 
 ## 기능 목록
 
@@ -9,7 +9,10 @@
 - [ ] (기록 1~2주 후) agent_traces 분석 — ToolSmith 2단계(실패 원인 분류) + 챗봇 Pro 입력 축소(도구 결과 텍스트화·tool 스키마 제거) 전후 토큰 비교
 - [ ] 회원 탈퇴 기능 — 현재는 처리방침·FAQ에 '문의하기로 요청'으로 안내 중
 - [ ] 운영 문의 이메일·개인정보 책임자 표기 — 현재 문의 창구는 GitHub Issues
-- [ ] 디자인 개선 (2026-12-01 재점검 결과) — ①Pretendard 실제 적용·분홍색 정리·로고 단색·막연한 문구 ②모달 dialog/Esc·움직임 줄이기 누락분·placeholder 대비 ③버튼 눌림·transition-all·퇴장 이징
+- [x] 디자인 개선 (2026-12-01) — ①본문에 Arial이 적용되던 문제를 고쳐 Pretendard(글자 범위별 파일, 직접 제공) 적용, 분홍색(리뷰 하트 제외)·로고 그라데이션·막연한 문구 정리 ②모든 모달을 ModalOverlay로 통합(dialog 이름·Esc·포커스 이동/가두기/복귀, 안쪽 팝업부터 닫힘), 움직임 줄이기 누락분, placeholder 대비 ③transition-all 제거(transition-colors·surface·press), 눌림 0.97, 퇴장 200ms. Impeccable 6건→0건, 56개 화면 조합에서 글꼴·가로 넘침 확인
+- [x] 글자 선택 방지 (2026-12-01) — body user-select:none이 기본, 입력창과 복사할 글(게시글·댓글·채팅·AI 답변·장소 정보·이메일·안내 문서·관리자)은 select-text로 허용
+- [ ] client npm audit 21건(치명 2·높음 12·보통 7, 2026-12-01 설치 때 표시) — 원인 패키지와 실제 영향 확인 후 업데이트
+- [ ] PreToolUse 훅 오탐 — git pull --ff-only를 force push로, rm 임시 파일과 client 경로가 함께 있는 명령을 소스 삭제로 판단
 - [x] 디자인 스킬 3종 추가 (2026-12-01) — planit-modern-design(최신 모더니즘 조사 기반 자체 기준, 근거·한계는 references/research-2026-12.md)·impeccable 4.12.1(점검, 자동 훅 미사용, 텔레메트리 끔)·emil-design-eng(움직임). 클라우드 세션에서도 쓰도록 프로젝트에 포함, .gitattributes로 런처 줄바꿈 고정, harness 라우팅 추가
 - [x] 접근성 점검·수정 (2026-12-01) — Impeccable audit 기준 + axe-core로 11개 페이지 점검(13/20). 보조 글자 대비 토큰(/50→/65, 다크 /30→/55, gray-400→500, 다크 주요 버튼 #2563EB, 푸터), 아이콘 버튼 aria-label, 모바일 메뉴 inert·navigation, main 랜드마크를 (main) 레이아웃 한 곳으로, 일정 페이지 sr-only h1, 푸터 h4→h2, 동작 줄이기(prefers-reduced-motion), 비밀번호 보기 터치영역 40px, img lazy — axe 위반 540+→19(남은 건 네이버 브랜드 버튼·목업 데이터 영향)
 - [x] 메인 안내 섹션·첫 화면 모형을 실제 동작에 맞춤 (2026-12-01) — 출발 시각·노선명 등 없는 기능 제거, '일정추가'·Day 탭·시간대 배지·'다음까지' 이동 줄·챗봇 'N개 추가' 카드로 교체

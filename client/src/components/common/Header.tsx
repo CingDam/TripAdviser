@@ -80,7 +80,7 @@ export const Header = () => {
         <div
           className={`
             max-w-6xl mx-auto flex items-center
-            px-4 h-14 rounded-2xl transition-all duration-300
+            px-4 h-14 rounded-2xl transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300
             ${scrolled
               ? 'bg-white/90 dark:bg-black/75 backdrop-blur-2xl shadow-lg shadow-black/[0.06] dark:shadow-black/40 border border-[#DBEAFE]/70 dark:border-white/10'
               : 'bg-white/70 dark:bg-black/50 backdrop-blur-xl border border-[#DBEAFE]/40 dark:border-white/8'
@@ -103,7 +103,7 @@ export const Header = () => {
           <nav className="hidden lg:flex items-center gap-0.5 bg-[#EFF6FF]/80 dark:bg-white/6 rounded-xl p-1">
             <button
               onClick={() => setCityModalOpen(true)}
-              className="px-4 py-1.5 rounded-lg text-sm font-medium text-[#0f172a]/60 dark:text-white/55 hover:text-[#0f172a] dark:hover:text-white hover:bg-white dark:hover:bg-white/10 hover:shadow-sm transition-all duration-200 cursor-pointer"
+              className="px-4 py-1.5 rounded-lg text-sm font-medium text-[#0f172a]/60 dark:text-white/55 hover:text-[#0f172a] dark:hover:text-white hover:bg-white dark:hover:bg-white/10 hover:shadow-sm transition-surface duration-200 cursor-pointer"
             >
               여행 계획
             </button>
@@ -111,7 +111,7 @@ export const Header = () => {
               <Link
                 key={href}
                 href={href}
-                className="px-4 py-1.5 rounded-lg text-sm font-medium text-[#0f172a]/60 dark:text-white/55 hover:text-[#0f172a] dark:hover:text-white hover:bg-white dark:hover:bg-white/10 hover:shadow-sm transition-all duration-200"
+                className="px-4 py-1.5 rounded-lg text-sm font-medium text-[#0f172a]/60 dark:text-white/55 hover:text-[#0f172a] dark:hover:text-white hover:bg-white dark:hover:bg-white/10 hover:shadow-sm transition-surface duration-200"
               >
                 {label}
               </Link>
@@ -123,7 +123,7 @@ export const Header = () => {
             {/* 다크모드 토글 */}
             <button
               onClick={toggle}
-              className="w-9 h-9 flex items-center justify-center rounded-xl text-[#0f172a]/65 dark:text-white/55 hover:text-[#0f172a] dark:hover:text-white hover:bg-[#EFF6FF] dark:hover:bg-white/8 transition-all duration-200 cursor-pointer"
+              className="w-9 h-9 flex items-center justify-center rounded-xl text-[#0f172a]/65 dark:text-white/55 hover:text-[#0f172a] dark:hover:text-white hover:bg-[#EFF6FF] dark:hover:bg-white/8 transition-colors duration-200 cursor-pointer"
               aria-label="테마 전환"
             >
               {theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}
@@ -136,7 +136,7 @@ export const Header = () => {
                 <div className="relative" ref={notiRef}>
                   <button
                     onClick={() => { setNotiOpen((v) => !v); if (!notiOpen) markAllRead(); }}
-                    className="relative w-9 h-9 flex items-center justify-center rounded-xl text-[#0f172a]/65 dark:text-white/55 hover:text-[#0f172a] dark:hover:text-white hover:bg-[#EFF6FF] dark:hover:bg-white/8 transition-all duration-200 cursor-pointer"
+                    className="relative w-9 h-9 flex items-center justify-center rounded-xl text-[#0f172a]/65 dark:text-white/55 hover:text-[#0f172a] dark:hover:text-white hover:bg-[#EFF6FF] dark:hover:bg-white/8 transition-colors duration-200 cursor-pointer"
                     aria-label="알림"
                   >
                     <Bell size={16} />
@@ -185,7 +185,7 @@ export const Header = () => {
                               <button
                                 type="button"
                                 onClick={(e) => { e.stopPropagation(); dismiss(n.id); }}
-                                className="opacity-0 group-hover:opacity-100 text-gray-300 dark:text-white/55 hover:text-gray-500 dark:hover:text-white/50 transition-all cursor-pointer"
+                                className="opacity-0 group-hover:opacity-100 text-gray-300 dark:text-white/55 hover:text-gray-500 dark:hover:text-white/50 transition-surface cursor-pointer"
                               >
                                 <X size={12} />
                               </button>
@@ -202,7 +202,7 @@ export const Header = () => {
                 {isAdmin && (
                   <Link
                     href="/admin"
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-medium text-[#2563EB] dark:text-[#60A5FA] hover:bg-[#EFF6FF] dark:hover:bg-white/8 transition-all duration-200"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-medium text-[#2563EB] dark:text-[#60A5FA] hover:bg-[#EFF6FF] dark:hover:bg-white/8 transition-colors duration-200"
                   >
                     <ShieldCheck size={16} />
                     관리자
@@ -212,14 +212,14 @@ export const Header = () => {
                 {/* 유저네임 클릭 시 마이페이지로 이동 */}
                 <Link
                   href="/mypage"
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm text-[#0f172a]/65 dark:text-white/55 hover:text-[#0f172a] dark:hover:text-white hover:bg-[#EFF6FF] dark:hover:bg-white/8 transition-all duration-200"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm text-[#0f172a]/65 dark:text-white/55 hover:text-[#0f172a] dark:hover:text-white hover:bg-[#EFF6FF] dark:hover:bg-white/8 transition-colors duration-200"
                 >
                   <UserCircle size={16} />
                   {userName}
                 </Link>
                 <button
                   onClick={handleLogout}
-                  className="flex items-center gap-1 px-3 py-1.5 rounded-xl text-sm font-medium text-[#0f172a]/65 dark:text-white/55 hover:text-red-500 dark:hover:text-red-400 hover:bg-[#EFF6FF] dark:hover:bg-white/8 transition-all duration-200 cursor-pointer"
+                  className="flex items-center gap-1 px-3 py-1.5 rounded-xl text-sm font-medium text-[#0f172a]/65 dark:text-white/55 hover:text-red-500 dark:hover:text-red-400 hover:bg-[#EFF6FF] dark:hover:bg-white/8 transition-colors duration-200 cursor-pointer"
                 >
                   <LogOut size={14} />
                   로그아웃
@@ -229,7 +229,7 @@ export const Header = () => {
               <>
                 <Link
                   href="/login"
-                  className="px-4 py-1.5 rounded-xl text-sm font-medium text-[#0f172a]/65 dark:text-white/55 hover:text-[#0f172a] dark:hover:text-white hover:bg-[#EFF6FF] dark:hover:bg-white/8 transition-all duration-200"
+                  className="px-4 py-1.5 rounded-xl text-sm font-medium text-[#0f172a]/65 dark:text-white/55 hover:text-[#0f172a] dark:hover:text-white hover:bg-[#EFF6FF] dark:hover:bg-white/8 transition-colors duration-200"
                 >
                   로그인
                 </Link>
@@ -269,7 +269,7 @@ export const Header = () => {
       <div
         inert={!menuOpen}
         className={`
-          fixed inset-0 z-40 lg:hidden transition-all duration-300
+          fixed inset-0 z-40 lg:hidden transition-opacity duration-200
           ${menuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}
         `}
       >
@@ -286,14 +286,14 @@ export const Header = () => {
             bg-white/97 dark:bg-[#2c2c2e]/95 backdrop-blur-2xl
             border border-[#DBEAFE]/60 dark:border-white/10
             shadow-2xl shadow-black/8 dark:shadow-black/60
-            transition-all duration-300
+            transition-[translate,opacity] duration-200
             ${menuOpen ? 'translate-y-0 opacity-100' : '-translate-y-3 motion-reduce:translate-y-0 opacity-0'}
           `}
         >
           <div className="p-2.5 flex flex-col gap-0.5">
             <button
               onClick={() => { setMenuOpen(false); setCityModalOpen(true); }}
-              className="px-4 py-3 rounded-xl text-sm font-medium text-[#0f172a]/60 dark:text-white/60 hover:text-[#0f172a] dark:hover:text-white hover:bg-[#EFF6FF] dark:hover:bg-white/8 transition-all text-left cursor-pointer"
+              className="px-4 py-3 rounded-xl text-sm font-medium text-[#0f172a]/60 dark:text-white/60 hover:text-[#0f172a] dark:hover:text-white hover:bg-[#EFF6FF] dark:hover:bg-white/8 transition-colors text-left cursor-pointer"
             >
               여행 계획
             </button>
@@ -302,7 +302,7 @@ export const Header = () => {
                 key={href}
                 href={href}
                 onClick={() => setMenuOpen(false)}
-                className="px-4 py-3 rounded-xl text-sm font-medium text-[#0f172a]/60 dark:text-white/60 hover:text-[#0f172a] dark:hover:text-white hover:bg-[#EFF6FF] dark:hover:bg-white/8 transition-all"
+                className="px-4 py-3 rounded-xl text-sm font-medium text-[#0f172a]/60 dark:text-white/60 hover:text-[#0f172a] dark:hover:text-white hover:bg-[#EFF6FF] dark:hover:bg-white/8 transition-colors"
               >
                 {label}
               </Link>
@@ -314,7 +314,7 @@ export const Header = () => {
               <Link
                 href="/admin"
                 onClick={() => setMenuOpen(false)}
-                className="flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:bg-[#EFF6FF] dark:hover:bg-white/8 transition-all"
+                className="flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:bg-[#EFF6FF] dark:hover:bg-white/8 transition-colors"
               >
                 <ShieldCheck size={15} />
                 관리자 페이지
@@ -327,14 +327,14 @@ export const Header = () => {
                 <Link
                   href="/mypage"
                   onClick={() => setMenuOpen(false)}
-                  className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm text-[#0f172a]/65 dark:text-white/55 hover:text-[#0f172a] dark:hover:text-white hover:bg-[#EFF6FF] dark:hover:bg-white/8 transition-all"
+                  className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm text-[#0f172a]/65 dark:text-white/55 hover:text-[#0f172a] dark:hover:text-white hover:bg-[#EFF6FF] dark:hover:bg-white/8 transition-colors"
                 >
                   <UserCircle size={15} />
                   {userEmail}
                 </Link>
                 <button
                   onClick={() => { setMenuOpen(false); handleLogout(); }}
-                  className="flex-1 py-2.5 text-center rounded-xl text-sm font-semibold border border-[#DBEAFE] dark:border-white/10 text-red-400 hover:border-red-300 dark:hover:border-red-500/40 transition-all cursor-pointer"
+                  className="flex-1 py-2.5 text-center rounded-xl text-sm font-semibold border border-[#DBEAFE] dark:border-white/10 text-red-400 hover:border-red-300 dark:hover:border-red-500/40 transition-colors cursor-pointer"
                 >
                   로그아웃
                 </button>
@@ -344,7 +344,7 @@ export const Header = () => {
                 <Link
                   href="/login"
                   onClick={() => setMenuOpen(false)}
-                  className="flex-1 py-2.5 text-center rounded-xl text-sm font-semibold border border-[#DBEAFE] dark:border-white/10 text-[#0f172a]/60 dark:text-white/60 hover:border-[#2563EB] dark:hover:border-white/20 hover:text-[#0f172a] dark:hover:text-white transition-all"
+                  className="flex-1 py-2.5 text-center rounded-xl text-sm font-semibold border border-[#DBEAFE] dark:border-white/10 text-[#0f172a]/60 dark:text-white/60 hover:border-[#2563EB] dark:hover:border-white/20 hover:text-[#0f172a] dark:hover:text-white transition-colors"
                 >
                   로그인
                 </Link>

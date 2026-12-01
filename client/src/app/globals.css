@@ -35,6 +35,20 @@ body {
   color: var(--foreground);
 }
 
+/* transition-all 대신 쓰는 전환 — 바뀌는 속성만 지정한다(색만 바뀌면 transition-colors) */
+/* 색과 함께 그림자·포커스 링·투명도가 바뀌는 카드·입력창 */
+@utility transition-surface {
+  transition-property: color, background-color, border-color, box-shadow, opacity;
+  transition-timing-function: ease;
+  transition-duration: var(--tw-duration, 150ms);
+}
+/* 누르면 살짝 작아지는 버튼 — Tailwind v4의 scale-*는 transform이 아니라 scale 속성을 쓴다 */
+@utility transition-press {
+  transition-property: color, background-color, border-color, opacity, scale;
+  transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+  transition-duration: 160ms;
+}
+
 @layer base {
   /* 한글 제목이 단어 중간에서 끊기지 않게 — 띄어쓰기 없는 긴 제목은 overflow-wrap으로 넘침을 막는다 */
   h1, h2, h3 {
@@ -82,7 +96,7 @@ body {
   to   { transform: scaleX(0); }
 }
 .animate-toast-in  { animation: toastIn  0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-.animate-toast-out { animation: toastOut 0.28s ease-in forwards; }
+.animate-toast-out { animation: toastOut 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 .animate-toast-progress {
   animation: toastProgress 3.5s linear forwards;
   transform-origin: left;
@@ -99,7 +113,7 @@ body {
 }
 
 .animate-panel-in  { animation: slideInFromLeft 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
-.animate-panel-out { animation: slideOutToLeft 0.25s cubic-bezier(0.4, 0, 1, 1) forwards; }
+.animate-panel-out { animation: slideOutToLeft 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
 /* 챗봇 답변 대기 점 — 튀는 움직임 대신 투명도만 바꾼다 */
 @keyframes typingDot {

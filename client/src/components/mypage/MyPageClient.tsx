@@ -321,7 +321,7 @@ const MyPageClient = () => {
                 type="button"
                 onClick={() => void handleSaveProfile()}
                 disabled={isSavingProfile}
-                className="w-8 h-8 rounded-xl bg-[#2563EB] flex items-center justify-center text-white hover:bg-[#1D4ED8] transition-all cursor-pointer disabled:opacity-50"
+                className="w-8 h-8 rounded-xl bg-[#2563EB] flex items-center justify-center text-white hover:bg-[#1D4ED8] transition-surface cursor-pointer disabled:opacity-50"
               >
                 {isSavingProfile
                   ? <div className="w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin" />
@@ -330,7 +330,7 @@ const MyPageClient = () => {
               <button
                 type="button"
                 onClick={() => setIsEditingProfile(false)}
-                className="w-8 h-8 rounded-xl border border-gray-200 dark:border-white/8 flex items-center justify-center text-gray-500 hover:text-gray-700 dark:hover:text-white/70 transition-all cursor-pointer"
+                className="w-8 h-8 rounded-xl border border-gray-200 dark:border-white/8 flex items-center justify-center text-gray-500 hover:text-gray-700 dark:hover:text-white/70 transition-colors cursor-pointer"
               >
                 <X size={14} />
               </button>
@@ -339,7 +339,7 @@ const MyPageClient = () => {
             <button
               type="button"
               onClick={handleEditProfileOpen}
-              className="w-8 h-8 rounded-xl border border-gray-200 dark:border-white/8 flex items-center justify-center text-gray-500 hover:text-[#2563EB] hover:border-[#DBEAFE] dark:hover:border-white/20 transition-all cursor-pointer flex-shrink-0"
+              className="w-8 h-8 rounded-xl border border-gray-200 dark:border-white/8 flex items-center justify-center text-gray-500 hover:text-[#2563EB] hover:border-[#DBEAFE] dark:hover:border-white/20 transition-colors cursor-pointer flex-shrink-0"
               title="프로필 수정"
             >
               <Pencil size={13} />

@@ -31,7 +31,7 @@ const CitiesClient = ({ cities }: { cities: CityDto[] }) => {
           <button
             key={region.label}
             onClick={() => setActiveRegion(region.label)}
-            className={`px-4 py-1.5 rounded-full text-sm font-semibold border transition-all cursor-pointer
+            className={`px-4 py-1.5 rounded-full text-sm font-semibold border transition-colors cursor-pointer
               ${activeRegion === region.label
                 ? 'bg-[#2563EB] border-[#2563EB] text-white'
                 : 'border-gray-200 dark:border-white/10 text-gray-600 dark:text-white/50 hover:border-[#2563EB] hover:text-[#2563EB] dark:hover:border-[#60A5FA]/60 dark:hover:text-[#60A5FA]'
@@ -68,7 +68,7 @@ const CitiesClient = ({ cities }: { cities: CityDto[] }) => {
                     alt={city.cityName}
                     fill
                     sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
-                    className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                    className="object-cover transition-transform duration-250 group-hover:scale-[1.03]"
                   />
                 ) : (
                   <div className="absolute inset-0 bg-slate-500" />

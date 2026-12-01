@@ -23,7 +23,7 @@ export const SIZE_STYLES: Record<Size, string> = {
 
 // <a>·<Link>를 버튼 모양으로 쓸 때 — 페이지마다 버튼 클래스를 새로 쓰지 않도록 같은 규칙을 공유한다
 export const BASE_STYLES =
-  'inline-flex items-center justify-center gap-1.5 font-semibold whitespace-nowrap transition-all active:scale-95 cursor-pointer';
+  'inline-flex items-center justify-center gap-1.5 font-semibold whitespace-nowrap transition-press active:scale-[0.97] cursor-pointer';
 
 // 첫 화면처럼 큰 행동 유도용 크기 — 페이지 전체에서 이 하나만 쓴다
 const SIZE_STYLES_XL = 'px-6 py-3.5 text-sm rounded-xl';

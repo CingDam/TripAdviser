@@ -327,7 +327,7 @@ export default function ActionCard({ action, city, onDone }: { action: ChatActio
           return (
             <div
               key={i}
-              className={`w-full flex items-center gap-1 text-[13px] pl-3 pr-2 py-2 rounded-lg transition-all ${
+              className={`w-full flex items-center gap-1 text-[13px] pl-3 pr-2 py-2 rounded-lg transition-surface ${
                 isSelected
                   ? 'bg-[#EFF6FF]/60 dark:bg-white/[0.04] border border-[#DBEAFE] dark:border-white/[0.1]'
                   : 'bg-transparent border border-transparent opacity-50 hover:opacity-75'
@@ -337,7 +337,7 @@ export default function ActionCard({ action, city, onDone }: { action: ChatActio
                 onClick={() => togglePlace(i)}
                 className="flex items-center gap-2.5 flex-1 min-w-0 text-left cursor-pointer"
               >
-                <div className={`w-[18px] h-[18px] rounded-md flex-shrink-0 flex items-center justify-center border transition-all ${
+                <div className={`w-[18px] h-[18px] rounded-md flex-shrink-0 flex items-center justify-center border transition-colors ${
                   isSelected
                     ? 'bg-[#2563EB] dark:bg-[#2563EB] border-[#2563EB] dark:border-[#3B82F6]'
                     : 'border-[#DBEAFE] dark:border-white/[0.15]'
@@ -383,7 +383,7 @@ export default function ActionCard({ action, city, onDone }: { action: ChatActio
                   <button
                     key={date}
                     onClick={() => setSelectedDate(date)}
-                    className={`flex flex-col items-center px-3 py-1.5 rounded-lg border text-xs transition-all cursor-pointer ${
+                    className={`flex flex-col items-center px-3 py-1.5 rounded-lg border text-xs transition-colors cursor-pointer ${
                       isSelected
                         ? 'bg-[#2563EB] dark:bg-[#2563EB] border-[#2563EB] dark:border-[#3B82F6] text-white'
                         : 'bg-white dark:bg-transparent border-[#DBEAFE] dark:border-white/[0.1] text-[#0f172a]/70 dark:text-zinc-300 hover:border-[#2563EB]/30 dark:hover:border-white/[0.16]'
@@ -411,7 +411,7 @@ export default function ActionCard({ action, city, onDone }: { action: ChatActio
               <button
                 onClick={() => void handleAdd()}
                 disabled={adding || !selectedDate || (!isRemoveOnly && selectedPlaces.size === 0)}
-                className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-lg text-white text-[13px] font-semibold transition-all active:scale-[0.98] cursor-pointer disabled:cursor-not-allowed tracking-tight disabled:text-white/50 ${
+                className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-lg text-white text-[13px] font-semibold transition-press active:scale-[0.97] cursor-pointer disabled:cursor-not-allowed tracking-tight disabled:text-white/50 ${
                   isRemoveOnly
                     ? 'bg-red-500 dark:bg-red-500/80 hover:bg-red-600 dark:hover:bg-red-500 disabled:bg-red-200 dark:disabled:bg-red-500/20'
                     : 'bg-[#2563EB] dark:bg-[#2563EB] hover:bg-[#1D4ED8] dark:hover:bg-[#1D4ED8] disabled:bg-[#DBEAFE] dark:disabled:bg-white/[0.06] disabled:text-[#2563EB]/40 dark:disabled:text-zinc-600'
@@ -423,7 +423,7 @@ export default function ActionCard({ action, city, onDone }: { action: ChatActio
               {adding && (
                 <button
                   onClick={handleCancelAdd}
-                  className="flex items-center justify-center px-3 py-2.5 rounded-lg bg-[#EFF6FF] dark:bg-white/[0.06] hover:bg-[#DBEAFE] dark:hover:bg-white/[0.1] text-[#2563EB] dark:text-zinc-300 transition-all active:scale-[0.98] cursor-pointer"
+                  className="flex items-center justify-center px-3 py-2.5 rounded-lg bg-[#EFF6FF] dark:bg-white/[0.06] hover:bg-[#DBEAFE] dark:hover:bg-white/[0.1] text-[#2563EB] dark:text-zinc-300 transition-press active:scale-[0.97] cursor-pointer"
                   aria-label="추가 취소"
                 >
                   <X size={13} strokeWidth={2.5} />

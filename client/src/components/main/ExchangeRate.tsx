@@ -80,7 +80,7 @@ const ExchangeRate = () => {
                 return (
                   <div
                     key={code}
-                    className="rounded-2xl border border-gray-100 dark:border-white/8 p-4 bg-white dark:bg-[#2c2c2e] hover:border-gray-200 dark:hover:border-white/18 hover:shadow-sm dark:hover:bg-[#343436] transition-all"
+                    className="rounded-2xl border border-gray-100 dark:border-white/8 p-4 bg-white dark:bg-[#2c2c2e] hover:border-gray-200 dark:hover:border-white/18 hover:shadow-sm dark:hover:bg-[#343436] transition-surface"
                   >
                     <div className="flex items-center gap-1.5">
                       <span className="text-xl">{currency.flag}</span>

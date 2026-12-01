@@ -240,7 +240,7 @@ const PlanViewClient = ({ planNum }: { planNum: number }) => {
               <button
                 type="button"
                 onClick={() => router.back()}
-                className="w-9 h-9 rounded-xl flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-white dark:hover:bg-white/8 border border-gray-200 dark:border-white/8 transition-all cursor-pointer"
+                className="w-9 h-9 rounded-xl flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-white dark:hover:bg-white/8 border border-gray-200 dark:border-white/8 transition-colors cursor-pointer"
               >
                 <ArrowLeft size={16} />
               </button>
@@ -309,7 +309,7 @@ const PlanViewClient = ({ planNum }: { planNum: number }) => {
                       key={date}
                       type="button"
                       onClick={() => setSelectedDate(date)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer border
+                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-surface cursor-pointer border
                         ${selectedDate === date
                           ? 'text-white border-transparent shadow-sm'
                           : 'bg-white dark:bg-[#2c2c2e] text-gray-500 dark:text-white/55 border-gray-200 dark:border-white/8 hover:border-gray-300'
@@ -337,7 +337,7 @@ const PlanViewClient = ({ planNum }: { planNum: number }) => {
                     <div
                       key={place.dayPlanNum}
                       onClick={() => place.lat && place.lng && setFocusedDayPlanNum(place.dayPlanNum)}
-                      className={`flex gap-3 bg-white dark:bg-[#2c2c2e] rounded-2xl p-3.5 border shadow-sm transition-all
+                      className={`flex gap-3 bg-white dark:bg-[#2c2c2e] rounded-2xl p-3.5 border shadow-sm transition-surface
                         ${place.lat && place.lng ? 'cursor-pointer hover:shadow-md' : ''}
                       `}
                       style={{

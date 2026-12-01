@@ -84,7 +84,7 @@ const Community = () => {
             <div key={post.communityNum}>
               <Link
                 href={`/community/${post.communityNum}`}
-                className="group bg-white dark:bg-[#2c2c2e] rounded-2xl border border-[#DBEAFE]/20 dark:border-white/8 hover:border-[#DBEAFE]/50 dark:hover:border-white/15 hover:shadow-md dark:hover:bg-[#343436] transition-all p-5 flex flex-col gap-3 h-full"
+                className="group bg-white dark:bg-[#2c2c2e] rounded-2xl border border-[#DBEAFE]/20 dark:border-white/8 hover:border-[#DBEAFE]/50 dark:hover:border-white/15 hover:shadow-md dark:hover:bg-[#343436] transition-surface p-5 flex flex-col gap-3 h-full"
               >
                 {/* 도시 태그 */}
                 {post.city ? (
@@ -120,7 +120,7 @@ const Community = () => {
         <div className="mt-6 flex justify-center md:hidden">
           <Link
             href="/community"
-            className="flex items-center gap-1.5 text-sm font-semibold text-[#2563EB] dark:text-white/80 border border-[#DBEAFE]/40 dark:border-white/20 px-5 py-2.5 rounded-xl hover:border-[#2563EB] dark:hover:border-white/40 hover:text-[#1D4ED8] dark:hover:text-white transition-all"
+            className="flex items-center gap-1.5 text-sm font-semibold text-[#2563EB] dark:text-white/80 border border-[#DBEAFE]/40 dark:border-white/20 px-5 py-2.5 rounded-xl hover:border-[#2563EB] dark:hover:border-white/40 hover:text-[#1D4ED8] dark:hover:text-white transition-colors"
           >
             전체 보기 <ArrowRight size={15} />
           </Link>

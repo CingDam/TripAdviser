@@ -66,7 +66,7 @@ const PopularCities = async () => {
                       alt={city.cityName}
                       fill
                       sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                      className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                      className="object-cover transition-transform duration-250 group-hover:scale-[1.03]"
                     />
                   ) : (
                     // imageUrl도 로컬 이미지도 없는 도시 — 중립 배경 위에 도시 이름만 보여준다

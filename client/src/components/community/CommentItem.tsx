@@ -98,7 +98,7 @@ export default function CommentItem({ comment, userNum, onDelete, onEdit, onRepl
             value={editText}
             onChange={(e) => setEditText(e.target.value)}
             rows={3}
-            className="w-full px-3 py-2 text-sm rounded-xl bg-gray-50 dark:bg-[#1c1c1e] border border-[#2563EB] dark:border-[#60A5FA]/40 text-[#0f172a] dark:text-white/90 outline-none focus:ring-2 focus:ring-[#2563EB]/30 dark:focus:ring-[#60A5FA]/20 transition-all resize-none leading-relaxed"
+            className="w-full px-3 py-2 text-sm rounded-xl bg-gray-50 dark:bg-[#1c1c1e] border border-[#2563EB] dark:border-[#60A5FA]/40 text-[#0f172a] dark:text-white/90 outline-none focus:ring-2 focus:ring-[#2563EB]/30 dark:focus:ring-[#60A5FA]/20 transition-surface resize-none leading-relaxed"
           />
           <div className="flex justify-end gap-2">
             <Button variant="ghost" size="sm" onClick={handleCancel}>취소</Button>

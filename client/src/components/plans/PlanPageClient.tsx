@@ -74,7 +74,7 @@ export default function PlanPageClient({ initialQuery, initialCenter, editPlanNu
           />
         </div>
         {/* 접힌 상태에서 lg:w-10, 펼쳐진 상태에서 lg:w-[20%] — 모바일은 항상 inset-0 fullscreen */}
-        <div className={`${panelClass(activeTab === 'plan')} ${isPlanCollapsed ? 'lg:w-10' : 'lg:w-[20%] lg:min-w-[280px]'} lg:flex-shrink-0 lg:transition-all lg:duration-300`}>
+        <div className={`${panelClass(activeTab === 'plan')} ${isPlanCollapsed ? 'lg:w-10' : 'lg:w-[20%] lg:min-w-[280px]'} lg:flex-shrink-0 lg:transition-[width,min-width] lg:duration-300 lg:motion-reduce:transition-none`}>
           <PlanContainer isCollapsed={isPlanCollapsed} onCollapse={setIsPlanCollapsed} />
         </div>
         <div className={`${panelClass(activeTab === 'map')} lg:flex-1 lg:min-w-0`}>

@@ -94,7 +94,7 @@ export default function PublicPlanSlider({ cityNum, title = '공유된 일정' }
               key={s}
               type="button"
               onClick={() => setSort(s)}
-              className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer
+              className={`px-3 py-1 rounded-lg text-xs font-semibold transition-surface cursor-pointer
                 ${sort === s
                   ? 'bg-white dark:bg-[#3a3a3c] text-[#2563EB] dark:text-[#60A5FA] shadow-sm'
                   : 'text-gray-500 dark:text-white/55 hover:text-gray-600 dark:hover:text-white/50'
@@ -112,7 +112,7 @@ export default function PublicPlanSlider({ cityNum, title = '공유된 일정' }
           <button
             type="button"
             onClick={() => scroll('left')}
-            className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-3 z-10 w-8 h-8 rounded-full bg-white dark:bg-[#2c2c2e] border border-[#DBEAFE] dark:border-white/10 shadow-md flex items-center justify-center text-gray-500 dark:text-white/50 hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-all cursor-pointer"
+            className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-3 z-10 w-8 h-8 rounded-full bg-white dark:bg-[#2c2c2e] border border-[#DBEAFE] dark:border-white/10 shadow-md flex items-center justify-center text-gray-500 dark:text-white/50 hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors cursor-pointer"
           >
             <ChevronLeft size={16} />
           </button>
@@ -130,7 +130,7 @@ export default function PublicPlanSlider({ cityNum, title = '공유된 일정' }
                   key={plan.planNum}
                   type="button"
                   onClick={() => router.push(`/plan/view/${plan.planNum}`)}
-                  className="flex-shrink-0 w-52 bg-white dark:bg-[#2c2c2e] rounded-2xl overflow-hidden border border-[#DBEAFE]/50 dark:border-white/8 hover:border-[#2563EB]/40 dark:hover:border-white/15 hover:shadow-md transition-all cursor-pointer text-left group"
+                  className="flex-shrink-0 w-52 bg-white dark:bg-[#2c2c2e] rounded-2xl overflow-hidden border border-[#DBEAFE]/50 dark:border-white/8 hover:border-[#2563EB]/40 dark:hover:border-white/15 hover:shadow-md transition-surface cursor-pointer text-left group"
                 >
                   {/* 썸네일 */}
                   <div className="h-28 relative overflow-hidden bg-gradient-to-br from-[#DBEAFE] to-[#EFF6FF] dark:from-[#1e3a5f] dark:to-[#1c2e4a]">
@@ -181,7 +181,7 @@ export default function PublicPlanSlider({ cityNum, title = '공유된 일정' }
           <button
             type="button"
             onClick={() => scroll('right')}
-            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-3 z-10 w-8 h-8 rounded-full bg-white dark:bg-[#2c2c2e] border border-[#DBEAFE] dark:border-white/10 shadow-md flex items-center justify-center text-gray-500 dark:text-white/50 hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-all cursor-pointer"
+            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-3 z-10 w-8 h-8 rounded-full bg-white dark:bg-[#2c2c2e] border border-[#DBEAFE] dark:border-white/10 shadow-md flex items-center justify-center text-gray-500 dark:text-white/50 hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors cursor-pointer"
           >
             <ChevronRight size={16} />
           </button>

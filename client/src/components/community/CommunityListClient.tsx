@@ -115,7 +115,7 @@ const CommunityPostCard = memo(function CommunityPostCard({
   return (
     <div
       onClick={() => onOpen(post.communityNum)}
-      className="bg-white dark:bg-[#2c2c2e] rounded-2xl p-5 border border-[#2563EB]/20 dark:border-white/8 shadow-sm hover:border-[#2563EB]/50 hover:shadow-md dark:hover:border-white/12 transition-all cursor-pointer group"
+      className="bg-white dark:bg-[#2c2c2e] rounded-2xl p-5 border border-[#2563EB]/20 dark:border-white/8 shadow-sm hover:border-[#2563EB]/50 hover:shadow-md dark:hover:border-white/12 transition-surface cursor-pointer group"
     >
       <div className="flex flex-col gap-2">
         {post.city && (
@@ -332,7 +332,7 @@ export default function CommunityListClient({ initialPosts, initialCities }: Pro
               <button
                 type="button"
                 onClick={() => handleSortChange('latest')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-surface cursor-pointer
                   ${sort === 'latest'
                     ? 'bg-white dark:bg-[#3a3a3c] text-[#2563EB] dark:text-[#60A5FA] shadow-sm'
                     : 'text-gray-500 dark:text-white/55 hover:text-gray-700 dark:hover:text-white/75'
@@ -344,7 +344,7 @@ export default function CommunityListClient({ initialPosts, initialCities }: Pro
               <button
                 type="button"
                 onClick={() => handleSortChange('popular')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-surface cursor-pointer
                   ${sort === 'popular'
                     ? 'bg-white dark:bg-[#3a3a3c] text-[#2563EB] dark:text-[#60A5FA] shadow-sm'
                     : 'text-gray-500 dark:text-white/55 hover:text-gray-700 dark:hover:text-white/75'
@@ -363,7 +363,7 @@ export default function CommunityListClient({ initialPosts, initialCities }: Pro
               value={searchInput}
               onChange={(e) => handleSearchChange(e.target.value)}
               placeholder="제목, 본문 또는 작성자 검색"
-              className="w-full pl-9 pr-4 py-2.5 text-sm rounded-2xl bg-white dark:bg-[#2c2c2e] border border-[#DBEAFE] dark:border-white/8 text-[#0f172a] dark:text-white/90 placeholder:text-[#0f172a]/65 dark:placeholder:text-white/55 outline-none focus:ring-2 focus:ring-[#2563EB]/30 dark:focus:ring-[#60A5FA]/20 focus:border-[#2563EB] transition-all"
+              className="w-full pl-9 pr-4 py-2.5 text-sm rounded-2xl bg-white dark:bg-[#2c2c2e] border border-[#DBEAFE] dark:border-white/8 text-[#0f172a] dark:text-white/90 placeholder:text-[#0f172a]/65 dark:placeholder:text-white/55 outline-none focus:ring-2 focus:ring-[#2563EB]/30 dark:focus:ring-[#60A5FA]/20 focus:border-[#2563EB] transition-surface"
             />
           </div>
 
@@ -372,7 +372,7 @@ export default function CommunityListClient({ initialPosts, initialCities }: Pro
               <button
                 type="button"
                 onClick={() => setSelectedCity(null)}
-                className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border
+                className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer border
                   ${selectedCity === null
                     ? 'bg-[#2563EB] text-[#0f172a] border-[#2563EB] dark:bg-[#60A5FA] dark:border-[#60A5FA] dark:text-[#0f172a]'
                     : 'bg-white text-[#0f172a]/65 border-[#DBEAFE] hover:border-[#2563EB] dark:bg-[#2c2c2e] dark:text-white/55 dark:border-white/8 dark:hover:border-white/20'
@@ -385,7 +385,7 @@ export default function CommunityListClient({ initialPosts, initialCities }: Pro
                   type="button"
                   key={city.cityName}
                   onClick={() => setSelectedCity(selectedCity === city.cityName ? null : city.cityName)}
-                  className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border
+                  className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer border
                     ${selectedCity === city.cityName
                       ? 'bg-[#2563EB] text-[#0f172a] border-[#2563EB] dark:bg-[#60A5FA] dark:border-[#60A5FA] dark:text-[#0f172a]'
                       : 'bg-white text-[#0f172a]/65 border-[#DBEAFE] hover:border-[#2563EB] hover:text-[#2563EB] dark:bg-[#2c2c2e] dark:text-white/55 dark:border-white/8 dark:hover:border-[#60A5FA]/40 dark:hover:text-[#60A5FA]'

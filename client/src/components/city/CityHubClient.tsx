@@ -563,7 +563,7 @@ function CityHubContent({ cityNum }: { cityNum: number }) {
             <div className="flex items-center gap-1 bg-gray-100 dark:bg-white/8 rounded-2xl p-1">
               <button
                 onClick={() => setActiveTab('posts')}
-                className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
+                className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition-surface cursor-pointer ${
                   activeTab === 'posts'
                     ? 'bg-white dark:bg-[#2c2c2e] text-gray-900 dark:text-white/90 shadow-sm'
                     : 'text-gray-500 dark:text-white/55 hover:text-gray-700 dark:hover:text-white/60'
@@ -577,7 +577,7 @@ function CityHubContent({ cityNum }: { cityNum: number }) {
               </button>
               <button
                 onClick={() => setActiveTab('chat')}
-                className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
+                className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition-surface cursor-pointer ${
                   activeTab === 'chat'
                     ? 'bg-white dark:bg-[#2c2c2e] text-gray-900 dark:text-white/90 shadow-sm'
                     : 'text-gray-500 dark:text-white/55 hover:text-gray-700 dark:hover:text-white/60'
@@ -625,7 +625,7 @@ function CityHubContent({ cityNum }: { cityNum: number }) {
                 <div
                   key={post.communityNum}
                   onClick={() => router.push(`/community/${post.communityNum}`)}
-                  className="bg-white dark:bg-[#2c2c2e] rounded-2xl p-5 border border-gray-100 dark:border-white/8 shadow-sm hover:shadow-md dark:hover:border-white/12 transition-all cursor-pointer group"
+                  className="bg-white dark:bg-[#2c2c2e] rounded-2xl p-5 border border-gray-100 dark:border-white/8 shadow-sm hover:shadow-md dark:hover:border-white/12 transition-surface cursor-pointer group"
                 >
                   <div className="flex flex-col gap-2">
                     <h3 className="text-sm font-bold text-gray-900 dark:text-white/90 group-hover:text-[#2563EB] dark:group-hover:text-[#60A5FA] transition-colors line-clamp-1">
@@ -709,7 +709,7 @@ function CityHubContent({ cityNum }: { cityNum: number }) {
               <button
                 onClick={closeModal}
                 aria-label="닫기"
-                className="w-8 h-8 rounded-xl flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-gray-100 dark:text-white/55 dark:hover:text-white/70 dark:hover:bg-white/8 transition-all cursor-pointer"
+                className="w-8 h-8 rounded-xl flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-gray-100 dark:text-white/55 dark:hover:text-white/70 dark:hover:bg-white/8 transition-colors cursor-pointer"
               >
                 <X size={16} />
               </button>
@@ -723,7 +723,7 @@ function CityHubContent({ cityNum }: { cityNum: number }) {
                 onChange={(e) => setModalTitle(e.target.value)}
                 placeholder="제목을 입력하세요"
                 maxLength={100}
-                className="w-full px-4 py-2.5 text-sm rounded-xl bg-gray-50 dark:bg-[#1c1c1e] border border-gray-200 dark:border-white/8 text-gray-900 dark:text-white/90 placeholder:text-gray-500 dark:placeholder:text-white/55 outline-none focus:ring-2 focus:ring-[#2563EB]/30 dark:focus:ring-[#60A5FA]/40 transition-all"
+                className="w-full px-4 py-2.5 text-sm rounded-xl bg-gray-50 dark:bg-[#1c1c1e] border border-gray-200 dark:border-white/8 text-gray-900 dark:text-white/90 placeholder:text-gray-500 dark:placeholder:text-white/55 outline-none focus:ring-2 focus:ring-[#2563EB]/30 dark:focus:ring-[#60A5FA]/40 transition-surface"
               />
             </div>
 
@@ -734,7 +734,7 @@ function CityHubContent({ cityNum }: { cityNum: number }) {
                 onChange={(e) => setModalContent(e.target.value)}
                 placeholder="여행 이야기를 자유롭게 작성해보세요"
                 rows={6}
-                className="w-full px-4 py-2.5 text-sm rounded-xl bg-gray-50 dark:bg-[#1c1c1e] border border-gray-200 dark:border-white/8 text-gray-900 dark:text-white/90 placeholder:text-gray-500 dark:placeholder:text-white/55 outline-none focus:ring-2 focus:ring-[#2563EB]/30 dark:focus:ring-[#60A5FA]/40 transition-all resize-none leading-relaxed"
+                className="w-full px-4 py-2.5 text-sm rounded-xl bg-gray-50 dark:bg-[#1c1c1e] border border-gray-200 dark:border-white/8 text-gray-900 dark:text-white/90 placeholder:text-gray-500 dark:placeholder:text-white/55 outline-none focus:ring-2 focus:ring-[#2563EB]/30 dark:focus:ring-[#60A5FA]/40 transition-surface resize-none leading-relaxed"
               />
             </div>
 
@@ -759,7 +759,7 @@ function CityHubContent({ cityNum }: { cityNum: number }) {
                 </div>
               )}
               {modalImages.length < 5 && (
-                <label className="flex items-center gap-2 w-fit px-3 py-2 rounded-xl border border-dashed border-gray-300 dark:border-white/15 text-xs text-gray-500 dark:text-white/55 hover:border-[#2563EB] hover:text-[#2563EB] dark:hover:border-[#60A5FA]/40 dark:hover:text-[#60A5FA] transition-all cursor-pointer">
+                <label className="flex items-center gap-2 w-fit px-3 py-2 rounded-xl border border-dashed border-gray-300 dark:border-white/15 text-xs text-gray-500 dark:text-white/55 hover:border-[#2563EB] hover:text-[#2563EB] dark:hover:border-[#60A5FA]/40 dark:hover:text-[#60A5FA] transition-colors cursor-pointer">
                   <ImagePlus size={14} />
                   사진 추가
                   <input

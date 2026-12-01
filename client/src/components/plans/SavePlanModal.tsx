@@ -239,7 +239,7 @@ const SavePlanModal = ({ onClose, onSaved }: SavePlanModalProps) => {
             placeholder="예: 도쿄 3박 4일 여행"
             maxLength={45}
             autoFocus
-            className="px-3 py-2 text-sm border border-gray-200 dark:border-white/10 rounded-xl outline-none focus:border-[#2563EB] dark:focus:border-[#60A5FA] focus:ring-2 focus:ring-[#DBEAFE] dark:focus:ring-[#2563EB]/20 transition-all bg-white dark:bg-white/5 text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-white/55"
+            className="px-3 py-2 text-sm border border-gray-200 dark:border-white/10 rounded-xl outline-none focus:border-[#2563EB] dark:focus:border-[#60A5FA] focus:ring-2 focus:ring-[#DBEAFE] dark:focus:ring-[#2563EB]/20 transition-surface bg-white dark:bg-white/5 text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-white/55"
           />
         </div>
 
@@ -272,14 +272,14 @@ const SavePlanModal = ({ onClose, onSaved }: SavePlanModalProps) => {
                 onChange={(e) => setCustomCityName(e.target.value)}
                 placeholder="도시명 (예: 나고야)"
                 maxLength={50}
-                className="px-3 py-2 text-sm border border-gray-200 dark:border-white/10 rounded-xl outline-none focus:border-[#2563EB] dark:focus:border-[#60A5FA] focus:ring-2 focus:ring-[#DBEAFE] dark:focus:ring-[#2563EB]/20 transition-all bg-white dark:bg-white/5 text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-white/55"
+                className="px-3 py-2 text-sm border border-gray-200 dark:border-white/10 rounded-xl outline-none focus:border-[#2563EB] dark:focus:border-[#60A5FA] focus:ring-2 focus:ring-[#DBEAFE] dark:focus:ring-[#2563EB]/20 transition-surface bg-white dark:bg-white/5 text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-white/55"
               />
               <input
                 value={customCountry}
                 onChange={(e) => setCustomCountry(e.target.value)}
                 placeholder="국가명 (예: 일본)"
                 maxLength={50}
-                className="px-3 py-2 text-sm border border-gray-200 dark:border-white/10 rounded-xl outline-none focus:border-[#2563EB] dark:focus:border-[#60A5FA] focus:ring-2 focus:ring-[#DBEAFE] dark:focus:ring-[#2563EB]/20 transition-all bg-white dark:bg-white/5 text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-white/55"
+                className="px-3 py-2 text-sm border border-gray-200 dark:border-white/10 rounded-xl outline-none focus:border-[#2563EB] dark:focus:border-[#60A5FA] focus:ring-2 focus:ring-[#DBEAFE] dark:focus:ring-[#2563EB]/20 transition-surface bg-white dark:bg-white/5 text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-white/55"
               />
             </div>
           ) : (
@@ -300,7 +300,7 @@ const SavePlanModal = ({ onClose, onSaved }: SavePlanModalProps) => {
               <button
                 type="button"
                 onClick={() => setCityDropdownOpen((v) => !v)}
-                className="w-full flex items-center justify-between gap-2 px-3 py-2 text-sm border border-gray-200 dark:border-white/10 rounded-xl outline-none focus:border-[#2563EB] dark:focus:border-[#60A5FA] focus:ring-2 focus:ring-[#DBEAFE] dark:focus:ring-[#2563EB]/20 transition-all bg-white dark:bg-[#1c1c1e] cursor-pointer"
+                className="w-full flex items-center justify-between gap-2 px-3 py-2 text-sm border border-gray-200 dark:border-white/10 rounded-xl outline-none focus:border-[#2563EB] dark:focus:border-[#60A5FA] focus:ring-2 focus:ring-[#DBEAFE] dark:focus:ring-[#2563EB]/20 transition-surface bg-white dark:bg-[#1c1c1e] cursor-pointer"
               >
                 <span className={selectedCity ? 'text-gray-900 dark:text-white' : 'text-gray-500 dark:text-white/55'}>
                   {selectedCity ? `${selectedCity.cityName} · ${selectedCity.country}` : '선택 안 함'}
@@ -367,7 +367,7 @@ const SavePlanModal = ({ onClose, onSaved }: SavePlanModalProps) => {
         {/* 공개 여부 토글 */}
         <button
           onClick={() => setIsPublic((v) => !v)}
-          className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl border transition-all cursor-pointer text-sm
+          className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl border transition-colors cursor-pointer text-sm
             ${isPublic
               ? 'border-[#2563EB]/40 dark:border-[#60A5FA]/50 bg-[#EFF6FF] dark:bg-[#60A5FA]/10 text-[#2563EB] dark:text-[#60A5FA]'
               : 'border-gray-200 dark:border-white/10 bg-white dark:bg-white/5 text-gray-500 dark:text-white/55'

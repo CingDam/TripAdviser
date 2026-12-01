@@ -18,7 +18,7 @@ const INPUT_CLASS =
   'bg-[#EFF6FF]/50 dark:bg-white/5 text-[#0f172a] dark:text-white/90 ' +
   'placeholder-[#0f172a]/65 dark:placeholder-white/55 text-sm outline-none ' +
   'focus:border-[#2563EB] dark:focus:border-[#60A5FA] focus:bg-white ' +
-  'dark:focus:bg-white/8 transition-all';
+  'dark:focus:bg-white/8 transition-colors';
 
 // 서버 DTO @Matches와 동일한 기준 — 소문자·숫자·ASCII 특수문자 각 1자 이상 + 허용 문자셋만
 // [!-/:-@[-`{-~]는 영숫자를 뺀 ASCII 특수문자, [!-~]는 ASCII 출력 문자 전체(공백·한글·이모지 제외)
@@ -177,7 +177,7 @@ export default function SignupForm() {
                 <button
                   type="button"
                   onClick={() => setName(generateNickname())}
-                  className="shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-[#DBEAFE] dark:border-white/10 text-[#0f172a]/60 dark:text-white/50 hover:border-[#2563EB] dark:hover:border-[#60A5FA] hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-all cursor-pointer whitespace-nowrap"
+                  className="shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-[#DBEAFE] dark:border-white/10 text-[#0f172a]/60 dark:text-white/50 hover:border-[#2563EB] dark:hover:border-[#60A5FA] hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors cursor-pointer whitespace-nowrap"
                   title="닉네임 자동 생성"
                 >
                   <Shuffle size={13} />
@@ -204,7 +204,7 @@ export default function SignupForm() {
                   type="button"
                   onClick={handleSendCode}
                   disabled={!email || sendingCode || verifyStep === 'verified'}
-                  className="shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-[#DBEAFE] dark:border-white/10 text-[#0f172a]/60 dark:text-white/50 hover:border-[#2563EB] dark:hover:border-[#60A5FA] hover:text-[#2563EB] dark:hover:text-[#60A5FA] disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer whitespace-nowrap"
+                  className="shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-[#DBEAFE] dark:border-white/10 text-[#0f172a]/60 dark:text-white/50 hover:border-[#2563EB] dark:hover:border-[#60A5FA] hover:text-[#2563EB] dark:hover:text-[#60A5FA] disabled:opacity-40 disabled:cursor-not-allowed transition-surface cursor-pointer whitespace-nowrap"
                 >
                   <Mail size={13} />
                   {sendingCode ? '발송 중' : verifyStep === 'sent' ? '재발송' : '인증코드 발송'}

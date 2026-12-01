@@ -121,7 +121,7 @@ export const CitySearchModalContent = ({ isOpen, onClose }: Props) => {
 
         {/* 검색 입력 */}
         <div className="p-4">
-          <div className="flex items-center gap-3 px-4 py-3 rounded-xl border border-[#DBEAFE] dark:border-white/10 bg-[#EFF6FF]/40 dark:bg-white/5 focus-within:border-[#2563EB] focus-within:ring-2 focus-within:ring-[#2563EB]/20 dark:focus-within:ring-[#60A5FA]/20 transition-all">
+          <div className="flex items-center gap-3 px-4 py-3 rounded-xl border border-[#DBEAFE] dark:border-white/10 bg-[#EFF6FF]/40 dark:bg-white/5 focus-within:border-[#2563EB] focus-within:ring-2 focus-within:ring-[#2563EB]/20 dark:focus-within:ring-[#60A5FA]/20 transition-surface">
             <Search size={16} className="text-gray-500 dark:text-white/55 flex-shrink-0" />
             <input
               autoFocus
