@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
+import { AppController } from './app.controller';
+import { AppService } from './app.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -104,7 +106,10 @@ import { AppThrottlerGuard } from './common/guards/app-throttler.guard';
     AdminModule,
     AgentTraceModule,
   ],
+  // /api/health(생존)·/api/health/ready(DB·Redis) — 여기 빠지면 라우트가 안 생겨 배포 헬스체크가 404로 실패한다
+  controllers: [AppController],
   providers: [
+    AppService,
     // 전역 Rate Limit Guard — ThrottlerModule 설정 자동 적용
     // ai-server 내부 호출(검증된 X-Internal-Secret)은 제외 — AppThrottlerGuard 참고
     { provide: APP_GUARD, useClass: AppThrottlerGuard },

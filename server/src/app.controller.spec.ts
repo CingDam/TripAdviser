@@ -2,7 +2,9 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { getDataSourceToken } from '@nestjs/typeorm';
 import { HttpStatus } from '@nestjs/common';
 import type { Response } from 'express';
+import { MODULE_METADATA } from '@nestjs/common/constants';
 import { AppController } from './app.controller';
+import { AppModule } from './app.module';
 import { AppService } from './app.service';
 import { REDIS_CLIENT } from './common/redis/redis.constants';
 
@@ -56,5 +58,16 @@ describe('GET /api/health', () => {
       redis: 'up',
     });
     expect(status).toHaveBeenCalledWith(HttpStatus.SERVICE_UNAVAILABLE);
+  });
+});
+
+describe('AppModule', () => {
+  // 컨트롤러를 직접 넣는 위 테스트로는 모듈 등록 누락(운영 404)을 못 잡는다
+  it('헬스 컨트롤러가 등록돼 있다', () => {
+    const controllers = Reflect.getMetadata(
+      MODULE_METADATA.CONTROLLERS,
+      AppModule,
+    ) as unknown[];
+    expect(controllers).toContain(AppController);
   });
 });
