@@ -14,6 +14,9 @@ import { UpdatePlanDto } from './dto/update-plan.dto';
 import { SavePlanDto } from './dto/save-plan.dto';
 import { PexelsService } from '../city/pexels.service';
 import { PlaceSearchService } from '../place-search/place-search.service';
+import { Itinerary } from './domain/itinerary';
+import { TripPeriod } from './domain/trip-period';
+import { copiedPlanName } from './domain/plan-name';
 
 // 새 도시 등록용 외부 조회 결과 — 트랜잭션 전에 준비한다
 interface NewCityDraft {
@@ -88,6 +91,15 @@ export class PlanService {
       }),
     );
     return { cityNum: created.cityNum };
+  }
+
+  // 정규화된 일정(Itinerary)을 저장용 엔티티로 — 저장·수정·복제가 같은 변환을 쓴다
+  private toDayPlanEntities(
+    em: EntityManager,
+    plan: Plan,
+    itinerary: Itinerary,
+  ): DayPlan[] {
+    return itinerary.stops.map((stop) => em.create(DayPlan, { plan, ...stop }));
   }
 
   findAllByUser(userNum: number): Promise<Plan[]> {
@@ -220,36 +232,34 @@ export class PlanService {
       if (plan.user.userNum !== userNum)
         throw new ForbiddenException('수정 권한이 없습니다');
 
+      // 기간은 '이번 요청 값 → 없으면 기존 값'으로 확정한 뒤 검증한다.
+      // 일정 규칙 검증(Itinerary)은 어떤 쓰기보다 먼저 — 위반이면 아무것도 바뀌지 않는다
+      const period = TripPeriod.of(
+        dto.startDate !== undefined ? dto.startDate : plan.startDate,
+        dto.endDate !== undefined ? dto.endDate : plan.endDate,
+      );
+      const itinerary = Itinerary.from(dto.dayPlans, period);
+
       // 플랜 헤더 업데이트
       plan.planName = dto.planName;
       const cityRef = await this.resolveCity(em, dto, cityDraft);
       plan.city = cityRef ? ({ cityNum: cityRef.cityNum } as City) : null;
-      if (dto.startDate !== undefined) plan.startDate = dto.startDate ?? null;
-      if (dto.endDate !== undefined) plan.endDate = dto.endDate ?? null;
+      plan.startDate = period.start;
+      plan.endDate = period.end;
       if (dto.isPublic !== undefined) plan.isPublic = dto.isPublic ? 1 : 0;
       const savedPlan = await em.save(Plan, plan);
 
       // 기존 dayPlans 전체 삭제 후 새 항목 삽입
       await em.delete(DayPlan, { plan: { planNum } });
-      if (dto.dayPlans.length > 0) {
-        const entities = dto.dayPlans.map((item) =>
-          em.create(DayPlan, {
-            plan: savedPlan,
-            planDate: item.planDate,
-            sortOrder: item.sortOrder,
-            placeId: item.placeId ?? null,
-            locationName: item.locationName ?? null,
-            address: item.address ?? null,
-            lat: item.lat ?? null,
-            lng: item.lng ?? null,
-            tel: item.tel ?? null,
-          }),
+      if (itinerary.size > 0) {
+        await em.save(
+          DayPlan,
+          this.toDayPlanEntities(em, savedPlan, itinerary),
         );
-        await em.save(DayPlan, entities);
       }
 
       this.logger.log(
-        `일정 수정 — plan:${savedPlan.planNum} user:${userNum} (${dto.dayPlans.length}개 장소)`,
+        `일정 수정 — plan:${savedPlan.planNum} user:${userNum} (${itinerary.size}개 장소)`,
       );
       return savedPlan;
     });
@@ -269,7 +279,7 @@ export class PlanService {
         user: { userNum },
         city: source.city ? { cityNum: source.city.cityNum } : null,
         // 원본 제목 끝에 "(복사본)" — 내 일정 목록에서 구분 가능하도록
-        planName: `${source.planName} (복사본)`,
+        planName: copiedPlanName(source.planName),
         startDate: source.startDate,
         endDate: source.endDate,
         // 가져온 일정은 비공개로 시작 — 본인이 다시 공개 토글
@@ -278,20 +288,10 @@ export class PlanService {
       const saved = await em.save(Plan, newPlan);
 
       if (source.dayPlans?.length) {
-        const cloned = source.dayPlans.map((dp) =>
-          em.create(DayPlan, {
-            plan: saved,
-            planDate: dp.planDate,
-            sortOrder: dp.sortOrder,
-            placeId: dp.placeId,
-            locationName: dp.locationName,
-            address: dp.address,
-            lat: dp.lat,
-            lng: dp.lng,
-            tel: dp.tel,
-          }),
-        );
-        await em.save(DayPlan, cloned);
+        // 원본을 같은 규칙으로 정규화해 복사. 기간 검증은 하지 않는다(열린 기간) —
+        // 규칙이 생기기 전에 저장된 공개 일정도 가져올 수 있어야 하므로
+        const itinerary = Itinerary.from(source.dayPlans, TripPeriod.of());
+        await em.save(DayPlan, this.toDayPlanEntities(em, saved, itinerary));
       }
 
       this.logger.log(
@@ -303,6 +303,9 @@ export class PlanService {
 
   // 플랜 헤더 + 전체 dayPlans를 트랜잭션으로 한 번에 저장
   async saveFull(userNum: number, dto: SavePlanDto): Promise<Plan> {
+    // 일정 규칙 검증이 가장 먼저 — 위반이면 외부 조회도 트랜잭션도 시작하지 않는다
+    const period = TripPeriod.of(dto.startDate, dto.endDate);
+    const itinerary = Itinerary.from(dto.dayPlans, period);
     const cityDraft = await this.prepareNewCity(dto);
     return this.planRepo.manager.transaction(async (em) => {
       const cityRef = await this.resolveCity(em, dto, cityDraft);
@@ -310,31 +313,21 @@ export class PlanService {
         user: { userNum },
         city: cityRef,
         planName: dto.planName,
-        startDate: dto.startDate ?? null,
-        endDate: dto.endDate ?? null,
+        startDate: period.start,
+        endDate: period.end,
         isPublic: dto.isPublic ? 1 : 0,
       });
       const savedPlan = await em.save(Plan, plan);
 
-      if (dto.dayPlans.length > 0) {
-        const dayPlanEntities = dto.dayPlans.map((item) =>
-          em.create(DayPlan, {
-            plan: savedPlan,
-            planDate: item.planDate,
-            sortOrder: item.sortOrder,
-            placeId: item.placeId ?? null,
-            locationName: item.locationName ?? null,
-            address: item.address ?? null,
-            lat: item.lat ?? null,
-            lng: item.lng ?? null,
-            tel: item.tel ?? null,
-          }),
+      if (itinerary.size > 0) {
+        await em.save(
+          DayPlan,
+          this.toDayPlanEntities(em, savedPlan, itinerary),
         );
-        await em.save(DayPlan, dayPlanEntities);
       }
 
       this.logger.log(
-        `일정 저장 — plan:${savedPlan.planNum} user:${userNum} (${dto.dayPlans.length}개 장소)`,
+        `일정 저장 — plan:${savedPlan.planNum} user:${userNum} (${itinerary.size}개 장소)`,
       );
       return savedPlan;
     });

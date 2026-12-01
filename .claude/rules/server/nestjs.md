@@ -234,6 +234,14 @@ if (!user || !required.includes(user.role)) throw new ForbiddenException();
 
 관리자 승격 API는 만들지 않는다 — DB 직접 UPDATE만 허용해 권한 상승 경로를 없앤다.
 
+## 일정(Plan) 도메인 규칙 — `plan/domain/`
+
+DDD는 규칙이 많은 일정에만 적용한다(나머지 CRUD 모듈은 계층형 그대로).
+
+- 일정 데이터 규칙(기간, 날짜별 순서, 좌표, 컬럼 길이, 복제 제목)은 `TripPeriod`·`Itinerary`·`copiedPlanName`에만 둔다 — 서비스·클라이언트에 같은 검증을 다시 쓰지 않는다
+- 도메인은 Nest를 모른다 — 위반은 `DomainRuleError`로 던지고 `AllExceptionsFilter`가 400으로 바꾼다
+- 검증은 쓰기·외부 조회보다 **먼저** — 위반이면 DB가 바뀌지 않아야 한다 (테스트로 고정)
+
 ## TypeScript
 
 클라이언트와 동일한 규칙 적용:

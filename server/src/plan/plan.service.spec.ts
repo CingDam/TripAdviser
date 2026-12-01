@@ -7,6 +7,7 @@ import { DayPlan } from './entities/day-plan.entity';
 import { City } from '../city/entities/city.entity';
 import { PexelsService } from '../city/pexels.service';
 import { PlaceSearchService } from '../place-search/place-search.service';
+import { DomainRuleError } from '../common/domain-rule.error';
 import { SavePlanDto } from './dto/save-plan.dto';
 
 const OWNER = 1;
@@ -246,6 +247,23 @@ describe('PlanService', () => {
       });
     });
 
+    it('일정 규칙 위반이면 외부 조회·트랜잭션 없이 바로 거부한다', async () => {
+      await expect(
+        service.saveFull(
+          1,
+          baseSaveDto({
+            cityName: '시즈오카',
+            country: '일본',
+            startDate: '2026-12-01',
+            endDate: '2026-12-02',
+            dayPlans: [{ planDate: '2026-12-05', sortOrder: 0 }],
+          }),
+        ),
+      ).rejects.toThrow(DomainRuleError);
+      expect(pexels.fetchCityImageUrl).not.toHaveBeenCalled();
+      expect(planRepo.manager.transaction).not.toHaveBeenCalled();
+    });
+
     it('신규 도시의 외부 조회(Pexels·geocode)는 트랜잭션 시작 전에 끝난다', async () => {
       em.findOne.mockResolvedValue(null);
       pexels.fetchCityImageUrl.mockResolvedValue('https://img/x.jpg');
@@ -324,6 +342,26 @@ describe('PlanService', () => {
       ).rejects.toThrow(ForbiddenException);
 
       // 권한 검사가 삭제보다 먼저 일어나야 한다 — 순서가 뒤바뀌면 남의 일정이 지워진다
+      expect(em.delete).not.toHaveBeenCalled();
+    });
+
+    it('저장된 기간 밖 날짜가 오면 기존 일정을 건드리지 않고 거부한다', async () => {
+      // 이번 요청에 기간이 없으면 기존 기간(12/1~12/2)으로 검증한다
+      em.findOne.mockResolvedValue({
+        planNum: 1,
+        user: { userNum: OWNER },
+        startDate: '2026-12-01',
+        endDate: '2026-12-02',
+      });
+
+      await expect(
+        service.updateFull(
+          1,
+          OWNER,
+          baseSaveDto({ dayPlans: [{ planDate: '2026-12-09', sortOrder: 0 }] }),
+        ),
+      ).rejects.toThrow(DomainRuleError);
+      expect(em.save).not.toHaveBeenCalled();
       expect(em.delete).not.toHaveBeenCalled();
     });
 
