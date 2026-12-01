@@ -47,7 +47,7 @@ const FAQ = () => {
         {/* 섹션 헤더 */}
         <div className="text-center mb-12">
           <h2 className="text-3xl font-extrabold text-gray-900 dark:text-white">자주 묻는 질문</h2>
-          <p className="text-gray-500 dark:text-white/40 mt-2">궁금한 점이 있으시면 아래에서 확인해보세요</p>
+          <p className="text-gray-500 dark:text-white/55 mt-2">궁금한 점이 있으시면 아래에서 확인해보세요</p>
         </div>
 
         {/* 아코디언 */}
@@ -72,13 +72,13 @@ const FAQ = () => {
                   </span>
                   <ChevronDown
                     size={18}
-                    className={`flex-shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 text-[#2563EB] dark:text-[#60A5FA]' : 'text-gray-300 dark:text-white/25'}`}
+                    className={`flex-shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 text-[#2563EB] dark:text-[#60A5FA]' : 'text-gray-300 dark:text-white/55'}`}
                   />
                 </button>
 
                 {/* 답변 — 높이 애니메이션 */}
                 <div
-                  className={`px-5 text-sm text-gray-600 dark:text-white/45 leading-relaxed transition-all duration-200 ease-in-out overflow-hidden
+                  className={`px-5 text-sm text-gray-600 dark:text-white/55 leading-relaxed transition-all duration-200 ease-in-out overflow-hidden
                     ${isOpen ? 'max-h-60 pb-4 opacity-100' : 'max-h-0 opacity-0'}`}
                 >
                   {faq.a}

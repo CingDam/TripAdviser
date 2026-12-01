@@ -44,7 +44,7 @@ const PlaceItem = ({
       <div className="flex flex-col items-center flex-shrink-0">
         {/* 드래그 핸들 — 시각 표시용. 실제 드래그 리스너는 SortablePlaceItem 래퍼(카드 전체)에 있다 */}
         <div
-          className="text-gray-300 dark:text-white/20 hover:text-gray-500 dark:hover:text-white/50 cursor-grab active:cursor-grabbing mb-1 select-none flex items-center"
+          className="text-gray-300 dark:text-white/55 hover:text-gray-500 dark:hover:text-white/50 cursor-grab active:cursor-grabbing mb-1 select-none flex items-center"
         >
           <GripVertical size={14} />
         </div>
@@ -111,20 +111,20 @@ const PlaceItem = ({
               {(() => {
                 const price = getPriceLabel(place.priceLevel);
                 return price ? (
-                  <span className="text-[10px] px-1.5 py-0.5 rounded-full font-bold bg-gray-100 dark:bg-white/8 text-gray-500 dark:text-white/40">
+                  <span className="text-[10px] px-1.5 py-0.5 rounded-full font-bold bg-gray-100 dark:bg-white/8 text-gray-500 dark:text-white/55">
                     {price}
                   </span>
                 ) : null;
               })()}
             </div>
-            <p className="text-xs text-gray-400 dark:text-white/30 mt-0.5 truncate">{place.formatted_address}</p>
+            <p className="text-xs text-gray-500 dark:text-white/55 mt-0.5 truncate">{place.formatted_address}</p>
           </div>
         </div>
 
         {/* 삭제 버튼 */}
         <button
           onClick={onRemove}
-          className="mt-1.5 text-[11px] px-2 py-0.5 rounded-lg border border-gray-200 dark:border-white/10 text-gray-400 dark:text-white/30 hover:border-red-200 dark:hover:border-red-500/40 hover:text-red-400 transition-colors cursor-pointer"
+          className="mt-1.5 text-[11px] px-2 py-0.5 rounded-lg border border-gray-200 dark:border-white/10 text-gray-500 dark:text-white/55 hover:border-red-200 dark:hover:border-red-500/40 hover:text-red-400 transition-colors cursor-pointer"
         >
           삭제
         </button>
@@ -133,7 +133,7 @@ const PlaceItem = ({
             AI 정렬이 부여한 수단(transitMode)이 있으면 전철·기차·버스까지 표시(추정값),
             없으면 거리 기반 도보/차량 폴백. 거리·시간 숫자는 Haversine 추정(API 호출 없음) */}
         {nextMode && TransitIcon ? (
-          <div className="mt-2 flex items-center gap-1 text-[11px] text-gray-400 dark:text-white/30">
+          <div className="mt-2 flex items-center gap-1 text-[11px] text-gray-500 dark:text-white/55">
             <TransitIcon size={12} />
             <span>
               {nextMode === '도보' && walk
@@ -144,7 +144,7 @@ const PlaceItem = ({
             </span>
           </div>
         ) : walk ? (
-          <div className="mt-2 flex items-center gap-1 text-[11px] text-gray-400 dark:text-white/30">
+          <div className="mt-2 flex items-center gap-1 text-[11px] text-gray-500 dark:text-white/55">
             {walk.isDrive ? (useCar ? <Car size={12} /> : <Bus size={12} />) : <Footprints size={12} />}
             <span>
               {walk.isDrive

@@ -50,7 +50,7 @@ const StatusBadges = ({ user }: { user: AdminUserItem }) => (
       </span>
     )}
     {!user.isVerified && (
-      <span className={`${BADGE} bg-gray-100 text-gray-500 dark:bg-white/8 dark:text-white/40`}>
+      <span className={`${BADGE} bg-gray-100 text-gray-500 dark:bg-white/8 dark:text-white/55`}>
         <MailWarning size={10} />
         미인증
       </span>
@@ -67,13 +67,13 @@ const SuspendState = ({ user }: { user: AdminUserItem }) =>
         <Ban size={10} />
         정지됨
       </span>
-      <span className="text-[11px] tabular-nums text-[#0f172a]/40 dark:text-white/25">
+      <span className="text-[11px] tabular-nums text-[#0f172a]/65 dark:text-white/55">
         {new Date(user.suspendedUntil).toLocaleString('ko-KR')} 해제
       </span>
     </div>
   ) : (
     <span
-      className={`${BADGE} bg-[#EFF6FF]/70 text-[#0f172a]/45 dark:bg-white/5 dark:text-white/35`}
+      className={`${BADGE} bg-[#EFF6FF]/70 text-[#0f172a]/65 dark:bg-white/5 dark:text-white/55`}
     >
       <CircleCheck size={10} />
       정상
@@ -198,7 +198,7 @@ export default function UserListClient() {
         <h1 className="text-xl font-bold tracking-tight text-[#0f172a] dark:text-white/90">
           회원 관리
         </h1>
-        <span className="text-sm tabular-nums text-[#0f172a]/45 dark:text-white/30">
+        <span className="text-sm tabular-nums text-[#0f172a]/65 dark:text-white/55">
           총 {total.toLocaleString('ko-KR')}명
         </span>
       </div>
@@ -231,7 +231,7 @@ export default function UserListClient() {
           <UserX
             size={36}
             aria-hidden="true"
-            className="mx-auto mb-3 text-[#0f172a]/25 dark:text-white/20"
+            className="mx-auto mb-3 text-[#0f172a]/25 dark:text-white/55"
           />
           <p className="text-sm font-semibold text-[#0f172a] dark:text-white/90">
             검색 결과가 없습니다
@@ -244,7 +244,7 @@ export default function UserListClient() {
           {/* 데스크탑 — 정렬된 컬럼으로 20행을 훑기 쉽게 한다 */}
           <table className="hidden w-full text-sm md:table">
             <thead>
-              <tr className="border-b border-[#DBEAFE]/60 text-left text-xs font-semibold text-[#0f172a]/45 dark:border-white/8 dark:text-white/30">
+              <tr className="border-b border-[#DBEAFE]/60 text-left text-xs font-semibold text-[#0f172a]/65 dark:border-white/8 dark:text-white/55">
                 <th className="rounded-tl-xl px-4 py-2.5 font-semibold">회원</th>
                 <th className="px-4 py-2.5 font-semibold">이메일</th>
                 <th className="px-4 py-2.5 font-semibold">가입일</th>
@@ -267,10 +267,10 @@ export default function UserListClient() {
                       <StatusBadges user={u} />
                     </div>
                   </td>
-                  <td className="max-w-[220px] truncate px-4 py-2.5 text-[#0f172a]/55 dark:text-white/35">
+                  <td className="max-w-[220px] truncate px-4 py-2.5 text-[#0f172a]/65 dark:text-white/55">
                     {u.email ?? '(소셜 전용 계정)'}
                   </td>
-                  <td className="px-4 py-2.5 tabular-nums text-[#0f172a]/45 dark:text-white/30">
+                  <td className="px-4 py-2.5 tabular-nums text-[#0f172a]/65 dark:text-white/55">
                     {new Date(u.createdAt).toLocaleDateString('ko-KR')}
                   </td>
                   <td className="px-4 py-2.5">
@@ -312,7 +312,7 @@ export default function UserListClient() {
                   <StatusBadges user={u} />
                   <SuspendState user={u} />
                 </div>
-                <p className="mt-1 text-xs break-all text-[#0f172a]/50 dark:text-white/30">
+                <p className="mt-1 text-xs break-all text-[#0f172a]/65 dark:text-white/55">
                   {u.email ?? '(소셜 전용 계정)'} · 가입{' '}
                   {new Date(u.createdAt).toLocaleDateString('ko-KR')}
                 </p>
@@ -359,7 +359,7 @@ export default function UserListClient() {
             <ChevronLeft size={14} />
             이전
           </Button>
-          <span className="text-sm tabular-nums text-[#0f172a]/50 dark:text-white/30">
+          <span className="text-sm tabular-nums text-[#0f172a]/65 dark:text-white/55">
             {page} / {totalPages}
           </span>
           <Button

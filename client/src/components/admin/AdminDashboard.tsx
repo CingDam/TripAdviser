@@ -43,14 +43,14 @@ const StatCard = ({
   sub?: string;
 }) => (
   <div className={`${CARD} p-4`}>
-    <div className="flex items-center gap-1.5 text-[#0f172a]/45 dark:text-white/30">
+    <div className="flex items-center gap-1.5 text-[#0f172a]/65 dark:text-white/55">
       {icon}
       <p className="text-xs font-semibold">{label}</p>
     </div>
     <p className="mt-1.5 text-2xl font-bold tabular-nums text-[#0f172a] dark:text-white/90">
       {value?.toLocaleString('ko-KR') ?? '—'}
     </p>
-    {sub && <p className="mt-0.5 text-xs text-[#0f172a]/40 dark:text-white/25">{sub}</p>}
+    {sub && <p className="mt-0.5 text-xs text-[#0f172a]/65 dark:text-white/55">{sub}</p>}
   </div>
 );
 
@@ -99,7 +99,7 @@ export default function AdminDashboard() {
           href="/admin/reports"
           className={`${CARD} p-4 transition-colors duration-200 hover:border-[#2563EB]/40 focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:hover:border-[#60A5FA]/40`}
         >
-          <div className="flex items-center gap-1.5 text-[#0f172a]/45 dark:text-white/30">
+          <div className="flex items-center gap-1.5 text-[#0f172a]/65 dark:text-white/55">
             <Flag size={14} />
             <p className="text-xs font-semibold">미처리 신고</p>
           </div>
@@ -118,7 +118,7 @@ export default function AdminDashboard() {
         <section className={`${CARD} p-5 lg:col-span-2`}>
           <div className="mb-5 flex items-baseline justify-between">
             <h2 className="text-sm font-semibold text-[#0f172a] dark:text-white/90">가입 추이</h2>
-            <span className="text-xs text-[#0f172a]/40 dark:text-white/25">최근 30일</span>
+            <span className="text-xs text-[#0f172a]/65 dark:text-white/55">최근 30일</span>
           </div>
           {!stats ? (
             <div
@@ -152,7 +152,7 @@ export default function AdminDashboard() {
         <section className={`${CARD} p-5`}>
           <h2 className="mb-4 text-sm font-semibold text-[#0f172a] dark:text-white/90">인기 도시</h2>
           {!stats || stats.topCities.length === 0 ? (
-            <p className="text-sm text-[#0f172a]/40 dark:text-white/25">데이터가 없습니다.</p>
+            <p className="text-sm text-[#0f172a]/65 dark:text-white/55">데이터가 없습니다.</p>
           ) : (
             <ul className="space-y-2.5">
               {stats.topCities.map((c, i) => (
@@ -161,7 +161,7 @@ export default function AdminDashboard() {
                   <span className="flex-1 truncate text-[#0f172a] dark:text-white/90">
                     {c.cityName}
                   </span>
-                  <span className="font-semibold tabular-nums text-[#0f172a]/45 dark:text-white/30">
+                  <span className="font-semibold tabular-nums text-[#0f172a]/65 dark:text-white/55">
                     {c.planCount.toLocaleString('ko-KR')}
                   </span>
                 </li>
@@ -177,7 +177,7 @@ export default function AdminDashboard() {
           최근 처리 내역
         </h2>
         {logs.length === 0 ? (
-          <p className="text-sm text-[#0f172a]/40 dark:text-white/25">아직 기록이 없습니다.</p>
+          <p className="text-sm text-[#0f172a]/65 dark:text-white/55">아직 기록이 없습니다.</p>
         ) : (
           <ul className="divide-y divide-[#DBEAFE]/50 dark:divide-white/8">
             {logs.map((log) => (
@@ -185,14 +185,14 @@ export default function AdminDashboard() {
                 <span className="text-sm font-semibold text-[#0f172a] dark:text-white/90">
                   {log.admin?.name ?? '(삭제된 계정)'}
                 </span>
-                <span className="min-w-0 flex-1 truncate font-mono text-xs text-[#0f172a]/50 dark:text-white/30">
+                <span className="min-w-0 flex-1 truncate font-mono text-xs text-[#0f172a]/65 dark:text-white/55">
                   {log.action}
                 </span>
-                <span className="text-xs tabular-nums text-[#0f172a]/35 dark:text-white/25">
+                <span className="text-xs tabular-nums text-[#0f172a]/65 dark:text-white/55">
                   {new Date(log.createdAt).toLocaleString('ko-KR')}
                 </span>
                 {log.reason && (
-                  <span className="w-full text-xs text-[#0f172a]/40 dark:text-white/25">
+                  <span className="w-full text-xs text-[#0f172a]/65 dark:text-white/55">
                     {log.reason}
                   </span>
                 )}

@@ -58,13 +58,13 @@ export default function LoginForm() {
               <h1 className="text-xl font-black tracking-tight text-gray-900 dark:text-white">
                 Plan<span className="bg-gradient-to-r from-[#2563EB] to-[#0EA5E9] dark:from-[#60A5FA] dark:to-[#38BDF8] bg-clip-text text-transparent">it</span>
               </h1>
-              <p className="text-sm text-gray-400 dark:text-white/35 mt-0.5">다시 만나서 반가워요</p>
+              <p className="text-sm text-gray-500 dark:text-white/55 mt-0.5">다시 만나서 반가워요</p>
             </div>
           </div>
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <div>
-              <label className="block text-xs font-semibold text-[#0f172a]/50 dark:text-white/40 mb-1.5">
+              <label className="block text-xs font-semibold text-[#0f172a]/65 dark:text-white/55 mb-1.5">
                 이메일
               </label>
               <input
@@ -79,7 +79,7 @@ export default function LoginForm() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#0f172a]/50 dark:text-white/40 mb-1.5">
+              <label className="block text-xs font-semibold text-[#0f172a]/65 dark:text-white/55 mb-1.5">
                 비밀번호
               </label>
               <div className="relative">
@@ -95,7 +95,7 @@ export default function LoginForm() {
                 <button
                   type="button"
                   onClick={() => setShowPw(!showPw)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#0f172a]/35 dark:text-white/30 hover:text-[#0f172a]/70 dark:hover:text-white/60 transition-colors cursor-pointer"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-lg text-[#0f172a]/65 dark:text-white/55 hover:text-[#0f172a]/70 dark:hover:text-white/60 transition-colors cursor-pointer"
                   aria-label={showPw ? '비밀번호 숨기기' : '비밀번호 보기'}
                 >
                   {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -107,7 +107,7 @@ export default function LoginForm() {
               type="submit"
               size="lg"
               disabled={loading || !email || !pw}
-              className="w-full mt-2 bg-[#2563EB] text-white hover:bg-[#1D4ED8] dark:bg-[#3B82F6] dark:hover:bg-[#60A5FA] shadow-md shadow-[#2563EB]/25 dark:shadow-[#3B82F6]/20"
+              className="w-full mt-2 bg-[#2563EB] text-white hover:bg-[#1D4ED8] dark:bg-[#2563EB] dark:hover:bg-[#1D4ED8] shadow-md shadow-[#2563EB]/25 dark:shadow-[#3B82F6]/20"
             >
               {loading ? '로그인 중...' : '로그인'}
             </Button>
@@ -115,13 +115,13 @@ export default function LoginForm() {
 
           <div className="flex items-center gap-3 my-5">
             <div className="flex-1 h-px bg-[#DBEAFE]/60 dark:bg-white/8" />
-            <span className="text-xs text-[#0f172a]/35 dark:text-white/25 shrink-0">또는</span>
+            <span className="text-xs text-[#0f172a]/65 dark:text-white/55 shrink-0">또는</span>
             <div className="flex-1 h-px bg-[#DBEAFE]/60 dark:bg-white/8" />
           </div>
 
           <SocialLoginButtons />
 
-          <p className="text-center text-sm text-[#0f172a]/40 dark:text-white/30 mt-6">
+          <p className="text-center text-sm text-[#0f172a]/65 dark:text-white/55 mt-6">
             계정이 없으신가요?{' '}
             <Link href="/signup" className="font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:underline">
               시작하기

@@ -10,15 +10,15 @@ export const InfoPage = ({
   description?: string;
   children: React.ReactNode;
 }) => (
-  <main className="min-h-screen bg-white dark:bg-[#1c1c1e]">
+  <div className="min-h-screen bg-white dark:bg-[#1c1c1e]">
     <div className="max-w-3xl mx-auto px-4 py-16">
       <div className="mb-10">
         <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 dark:text-white">{title}</h1>
-        {description && <p className="text-gray-500 dark:text-white/40 mt-2">{description}</p>}
+        {description && <p className="text-gray-500 dark:text-white/55 mt-2">{description}</p>}
       </div>
       <div className="flex flex-col gap-8 text-[15px] leading-relaxed text-gray-700 dark:text-white/70">{children}</div>
     </div>
-  </main>
+  </div>
 );
 
 export const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (

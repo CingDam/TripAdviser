@@ -13,19 +13,19 @@ const CitiesPage = async () => {
   }
 
   return (
-    <main className="min-h-screen bg-white dark:bg-[#1c1c1e]">
+    <div className="min-h-screen bg-white dark:bg-[#1c1c1e]">
       <div className="max-w-7xl mx-auto px-4 py-16">
         {/* 페이지 헤더 */}
         <div className="mb-10">
           <h1 className="text-4xl font-extrabold text-gray-900 dark:text-white">여행지 전체보기</h1>
-          <p className="text-gray-500 dark:text-white/40 mt-2">
+          <p className="text-gray-500 dark:text-white/55 mt-2">
             Planit이 지원하는 모든 도시를 탐색해보세요
           </p>
         </div>
 
         <CitiesClient cities={cities} />
       </div>
-    </main>
+    </div>
   );
 };
 

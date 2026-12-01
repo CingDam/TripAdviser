@@ -232,7 +232,7 @@ const SearchContainer = ({ initialQuery }: { initialQuery?: string | null }) => 
               className={`px-3 py-1 rounded-full text-xs font-medium border transition-all cursor-pointer flex-shrink-0
                 ${isActive
                   ? 'bg-gray-900 border-gray-900 text-white dark:bg-[#2563EB] dark:border-[#2563EB] shadow-sm'
-                  : 'bg-white dark:bg-white/5 border-gray-200 dark:border-white/10 text-gray-500 dark:text-white/45 hover:border-gray-400 hover:text-gray-800 dark:hover:border-white/30 dark:hover:text-white/70'
+                  : 'bg-white dark:bg-white/5 border-gray-200 dark:border-white/10 text-gray-500 dark:text-white/55 hover:border-gray-400 hover:text-gray-800 dark:hover:border-white/30 dark:hover:text-white/70'
                 }`}
             >
               {label}
@@ -263,7 +263,7 @@ const SearchContainer = ({ initialQuery }: { initialQuery?: string | null }) => 
 
         {/* 검색 후 결과 0건 — 미검색 유도와 구분해 '결과 없음'을 안내 */}
         {!isSearching && !showSkeleton && hasSearched && filteredResults.length === 0 && (
-          <div className="flex flex-col items-center justify-center h-full px-6 text-center gap-2 text-[#0f172a]/30 dark:text-white/20">
+          <div className="flex flex-col items-center justify-center h-full px-6 text-center gap-2 text-[#0f172a]/65 dark:text-white/55">
             <Search size={36} strokeWidth={1.5} />
             <span className="text-sm">검색 결과가 없어요. 다른 검색어나 지도 이동 후 다시 시도해 보세요</span>
           </div>
@@ -276,7 +276,7 @@ const SearchContainer = ({ initialQuery }: { initialQuery?: string | null }) => 
             <div className="w-14 h-14 rounded-2xl bg-[#EFF6FF] dark:bg-white/5 flex items-center justify-center">
               <Search size={26} strokeWidth={1.8} className="text-[#2563EB] dark:text-[#60A5FA]" />
             </div>
-            <p className="text-sm text-[#0f172a]/50 dark:text-white/40 leading-relaxed">
+            <p className="text-sm text-[#0f172a]/65 dark:text-white/55 leading-relaxed">
               {inputVal.trim()
                 ? <>아래 버튼을 눌러 <span className="font-semibold text-[#0f172a] dark:text-white/70">{inputVal.trim()}</span> 주변 장소를 검색하세요</>
                 : '검색어를 입력해 여행지 주변 장소를 찾아보세요'}
@@ -287,7 +287,7 @@ const SearchContainer = ({ initialQuery }: { initialQuery?: string | null }) => 
                 장소 검색
               </Button>
             )}
-            <span className="text-xs text-[#0f172a]/25 dark:text-white/20">지도를 움직인 뒤 ‘이 지역 검색’도 가능해요</span>
+            <span className="text-xs text-[#0f172a]/25 dark:text-white/55">지도를 움직인 뒤 ‘이 지역 검색’도 가능해요</span>
           </div>
         )}
 
@@ -341,13 +341,13 @@ const SearchContainer = ({ initialQuery }: { initialQuery?: string | null }) => 
                 {(() => {
                   const price = getPriceLabel(result.priceLevel);
                   return price ? (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded-full font-bold bg-gray-100 dark:bg-white/8 text-gray-500 dark:text-white/40">
+                    <span className="text-[10px] px-1.5 py-0.5 rounded-full font-bold bg-gray-100 dark:bg-white/8 text-gray-500 dark:text-white/55">
                       {price}
                     </span>
                   ) : null;
                 })()}
               </div>
-              <p className="text-xs text-gray-400 dark:text-white/30 mt-0.5 truncate max-w-[80%]">
+              <p className="text-xs text-gray-500 dark:text-white/55 mt-0.5 truncate max-w-[80%]">
                 {result.formatted_address}
               </p>
 
@@ -355,7 +355,7 @@ const SearchContainer = ({ initialQuery }: { initialQuery?: string | null }) => 
               <div className="flex gap-2 mt-2">
                 <button
                   onClick={(e) => { e.stopPropagation(); setDetailPlace(result); }}
-                  className="flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg border border-gray-200 dark:border-white/10 text-gray-500 dark:text-white/40 hover:border-gray-400 hover:text-gray-800 dark:hover:border-white/30 dark:hover:text-white/70 transition-colors cursor-pointer"
+                  className="flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg border border-gray-200 dark:border-white/10 text-gray-500 dark:text-white/55 hover:border-gray-400 hover:text-gray-800 dark:hover:border-white/30 dark:hover:text-white/70 transition-colors cursor-pointer"
                 >
                   <Info size={11} />
                   자세히
@@ -394,7 +394,7 @@ const SearchContainer = ({ initialQuery }: { initialQuery?: string | null }) => 
                       }}
                       className={`flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg border transition-colors font-medium
                         ${isDisabled
-                          ? 'border-gray-200 dark:border-white/8 text-gray-300 dark:text-white/20 cursor-not-allowed'
+                          ? 'border-gray-200 dark:border-white/8 text-gray-300 dark:text-white/55 cursor-not-allowed'
                           : 'bg-gray-900 dark:bg-white/10 border-gray-900 dark:border-white/15 text-white dark:text-white/80 hover:bg-gray-700 dark:hover:bg-white/15 cursor-pointer'
                         }`}
                     >
@@ -420,7 +420,7 @@ const SearchContainer = ({ initialQuery }: { initialQuery?: string | null }) => 
 
         {/* 결과 끝 안내 — 더 불러올 게 없고 결과가 있을 때 */}
         {!hasMore && filteredResults.length > 0 && !isSearching && !showSkeleton && (
-          <p className="text-center text-xs text-gray-300 dark:text-white/20 py-4">
+          <p className="text-center text-xs text-gray-300 dark:text-white/55 py-4">
             검색 결과를 모두 불러왔습니다
           </p>
         )}
@@ -431,7 +431,7 @@ const SearchContainer = ({ initialQuery }: { initialQuery?: string | null }) => 
         <div className="flex justify-center py-2 border-t border-gray-100 dark:border-white/8 flex-shrink-0">
           <button
             onClick={handleLoadMore}
-            className="text-xs px-4 py-1.5 rounded-xl border border-gray-200 dark:border-white/10 text-gray-500 dark:text-white/40 hover:border-gray-400 hover:text-gray-800 dark:hover:border-white/30 dark:hover:text-white/70 transition-colors cursor-pointer"
+            className="text-xs px-4 py-1.5 rounded-xl border border-gray-200 dark:border-white/10 text-gray-500 dark:text-white/55 hover:border-gray-400 hover:text-gray-800 dark:hover:border-white/30 dark:hover:text-white/70 transition-colors cursor-pointer"
           >
             더 보기
           </button>

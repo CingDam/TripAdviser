@@ -28,7 +28,7 @@ export default function GlobalError({
         <h1 className="text-lg font-bold text-gray-900 dark:text-white/90">
           문제가 발생했습니다
         </h1>
-        <p className="text-sm text-gray-400 dark:text-white/35">
+        <p className="text-sm text-gray-500 dark:text-white/55">
           일시적인 오류입니다. 다시 시도해 주세요.
         </p>
       </div>

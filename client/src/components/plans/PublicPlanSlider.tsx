@@ -93,7 +93,7 @@ export default function PublicPlanSlider({ cityNum, title = '공유된 일정' }
               className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer
                 ${sort === s
                   ? 'bg-white dark:bg-[#3a3a3c] text-[#2563EB] dark:text-[#60A5FA] shadow-sm'
-                  : 'text-gray-400 dark:text-white/30 hover:text-gray-600 dark:hover:text-white/50'
+                  : 'text-gray-500 dark:text-white/55 hover:text-gray-600 dark:hover:text-white/50'
                 }`}
             >
               {s === 'latest' ? '최신순' : '장소 많은순'}
@@ -135,6 +135,7 @@ export default function PublicPlanSlider({ cityNum, title = '공유된 일정' }
                       <img
                         src={plan.city.imageUrl}
                         alt={plan.city.cityName}
+                        loading="lazy"
                         className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
                       />
                     ) : (
@@ -159,11 +160,11 @@ export default function PublicPlanSlider({ cityNum, title = '공유된 일정' }
                         {plan.city.cityName}
                       </p>
                     )}
-                    <p className="text-xs text-gray-400 dark:text-white/30 flex items-center gap-1">
+                    <p className="text-xs text-gray-500 dark:text-white/55 flex items-center gap-1">
                       <CalendarDays size={10} />
                       {formatPeriod(plan.startDate, plan.endDate)}
                     </p>
-                    <p className="text-[11px] text-gray-400 dark:text-white/25 mt-0.5">
+                    <p className="text-[11px] text-gray-500 dark:text-white/55 mt-0.5">
                       by {plan.user.name}
                     </p>
                   </div>

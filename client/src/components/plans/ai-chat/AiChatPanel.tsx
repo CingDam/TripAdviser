@@ -76,14 +76,14 @@ function GenerateCard({ generate, disabled, onConfirm, onCancel }: {
         <button
           onClick={onConfirm}
           disabled={disabled}
-          className="flex-1 py-2 rounded-lg bg-[#2563EB] dark:bg-[#3B82F6] text-white text-[13px] font-semibold hover:bg-[#1d4ed8] dark:hover:bg-[#2563EB] disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
+          className="flex-1 py-2 rounded-lg bg-[#2563EB] dark:bg-[#2563EB] text-white text-[13px] font-semibold hover:bg-[#1d4ed8] dark:hover:bg-[#2563EB] disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
         >
           {isRegen ? '다시 짜기' : '생성'}
         </button>
         <button
           onClick={onCancel}
           disabled={disabled}
-          className="px-4 py-2 rounded-lg text-[13px] font-medium text-[#0f172a]/45 dark:text-zinc-400 hover:text-[#0f172a]/70 dark:hover:text-zinc-200 disabled:opacity-50 transition-colors cursor-pointer"
+          className="px-4 py-2 rounded-lg text-[13px] font-medium text-[#0f172a]/65 dark:text-zinc-400 hover:text-[#0f172a]/70 dark:hover:text-zinc-200 disabled:opacity-50 transition-colors cursor-pointer"
         >
           취소
         </button>
@@ -211,14 +211,14 @@ export default function AiChatPanel({ city }: Props) {
                 </span>
               )}
             </div>
-            <p className="text-[11px] text-[#0f172a]/40 dark:text-zinc-500 mt-1 leading-none">{city || '여행지 미설정'}</p>
+            <p className="text-[11px] text-[#0f172a]/65 dark:text-zinc-400 mt-1 leading-none">{city || '여행지 미설정'}</p>
           </div>
         </div>
         <div className="flex items-center gap-0.5">
           {messages.length >= 3 && (
             <button
               onClick={() => setHistoryCollapsed((v) => !v)}
-              className="w-8 h-8 rounded-lg hover:bg-[#EFF6FF] dark:hover:bg-white/[0.06] flex items-center justify-center transition-colors cursor-pointer text-[#0f172a]/40 hover:text-[#2563EB] dark:text-zinc-400 dark:hover:text-zinc-100"
+              className="w-8 h-8 rounded-lg hover:bg-[#EFF6FF] dark:hover:bg-white/[0.06] flex items-center justify-center transition-colors cursor-pointer text-[#0f172a]/65 hover:text-[#2563EB] dark:text-zinc-400 dark:hover:text-zinc-100"
               aria-label={historyCollapsed ? '이전 대화 보기' : '이전 대화 접기'}
               title={historyCollapsed ? '이전 대화 보기' : '이전 대화 접기'}
             >
@@ -227,7 +227,7 @@ export default function AiChatPanel({ city }: Props) {
           )}
           <button
             onClick={handleReset}
-            className="w-8 h-8 rounded-lg hover:bg-[#EFF6FF] dark:hover:bg-white/[0.06] flex items-center justify-center transition-colors cursor-pointer text-[#0f172a]/40 hover:text-[#2563EB] dark:text-zinc-400 dark:hover:text-zinc-100"
+            className="w-8 h-8 rounded-lg hover:bg-[#EFF6FF] dark:hover:bg-white/[0.06] flex items-center justify-center transition-colors cursor-pointer text-[#0f172a]/65 hover:text-[#2563EB] dark:text-zinc-400 dark:hover:text-zinc-100"
             aria-label="대화 초기화"
             title="대화 초기화"
           >
@@ -247,7 +247,7 @@ export default function AiChatPanel({ city }: Props) {
         {historyCollapsed && messages.length >= 3 && (
           <button
             onClick={() => setHistoryCollapsed(false)}
-            className="w-full text-center text-xs text-[#0f172a]/40 hover:text-[#2563EB] dark:text-zinc-400 dark:hover:text-zinc-100 py-2 rounded-lg hover:bg-[#EFF6FF] dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
+            className="w-full text-center text-xs text-[#0f172a]/65 hover:text-[#2563EB] dark:text-zinc-400 dark:hover:text-zinc-100 py-2 rounded-lg hover:bg-[#EFF6FF] dark:hover:bg-white/[0.03] transition-colors cursor-pointer"
           >
             이전 대화 {messages.length - 2}개 더 보기
           </button>
@@ -268,7 +268,7 @@ export default function AiChatPanel({ city }: Props) {
 
                 {msg.role === 'user' ? (
                   // whitespace-pre-wrap — Shift+Enter로 넣은 줄바꿈(\n)을 그대로 렌더 (기본은 HTML이 무시)
-                  <div className="px-3.5 py-2.5 rounded-2xl rounded-br-md bg-[#2563EB] dark:bg-[#3B82F6] text-white text-[14px] leading-[1.55] tracking-tight whitespace-pre-wrap break-words">
+                  <div className="px-3.5 py-2.5 rounded-2xl rounded-br-md bg-[#2563EB] dark:bg-[#2563EB] text-white text-[14px] leading-[1.55] tracking-tight whitespace-pre-wrap break-words">
                     {msg.text}
                   </div>
                 ) : msg.isError ? (
@@ -285,13 +285,13 @@ export default function AiChatPanel({ city }: Props) {
                           <span className="text-[11px] text-[#2563EB] dark:text-[#60A5FA] font-semibold tabular-nums">
                             {msg.progress.current}/{msg.progress.total}일
                           </span>
-                          <span className="text-[11px] text-gray-400 dark:text-white/30 tabular-nums">
+                          <span className="text-[11px] text-gray-500 dark:text-white/55 tabular-nums">
                             {Math.round((msg.progress.current / msg.progress.total) * 100)}%
                           </span>
                         </div>
                         <div className="h-1.5 rounded-full bg-[#EFF6FF] dark:bg-white/[0.06] overflow-hidden">
                           <div
-                            className="h-full rounded-full bg-[#2563EB] dark:bg-[#3B82F6] transition-[width] duration-300 ease-out"
+                            className="h-full rounded-full bg-[#2563EB] dark:bg-[#2563EB] transition-[width] duration-300 ease-out"
                             style={{ width: `${(msg.progress.current / msg.progress.total) * 100}%` }}
                           />
                         </div>
@@ -306,7 +306,7 @@ export default function AiChatPanel({ city }: Props) {
                 ) : null}
 
                 {msg.timestamp && (
-                  <span className="text-[10px] text-[#0f172a]/30 dark:text-zinc-600 px-0.5 leading-none">
+                  <span className="text-[10px] text-[#0f172a]/65 dark:text-zinc-400 px-0.5 leading-none">
                     {msg.timestamp}
                   </span>
                 )}
@@ -362,7 +362,7 @@ export default function AiChatPanel({ city }: Props) {
 
         {showStyleOnboarding && (
           <div className="pt-1 space-y-2">
-            <p className="text-xs text-[#0f172a]/50 dark:text-zinc-500 font-medium">어떤 여행 스타일인가요?</p>
+            <p className="text-xs text-[#0f172a]/65 dark:text-zinc-400 font-medium">어떤 여행 스타일인가요?</p>
             <div className="flex flex-wrap gap-1.5">
               {STYLE_CHIPS.map((chip) => (
                 <button
@@ -436,8 +436,8 @@ export default function AiChatPanel({ city }: Props) {
             disabled={!loading && !input.trim()}
             className={`w-7 h-7 rounded-lg flex items-center justify-center transition-all active:scale-90 cursor-pointer flex-shrink-0 mb-0.5 ${
               loading
-                ? 'bg-[#2563EB] dark:bg-[#3B82F6] text-white hover:bg-[#1D4ED8] dark:hover:bg-[#60A5FA]'
-                : 'bg-[#2563EB] dark:bg-[#3B82F6] text-white hover:bg-[#1D4ED8] dark:hover:bg-[#60A5FA] disabled:bg-[#DBEAFE] disabled:text-[#2563EB]/40 dark:disabled:bg-white/[0.06] dark:disabled:text-zinc-600 disabled:cursor-not-allowed'
+                ? 'bg-[#2563EB] dark:bg-[#2563EB] text-white hover:bg-[#1D4ED8] dark:hover:bg-[#1D4ED8]'
+                : 'bg-[#2563EB] dark:bg-[#2563EB] text-white hover:bg-[#1D4ED8] dark:hover:bg-[#1D4ED8] disabled:bg-[#DBEAFE] disabled:text-[#2563EB]/40 dark:disabled:bg-white/[0.06] dark:disabled:text-zinc-600 disabled:cursor-not-allowed'
             }`}
             aria-label={loading ? '응답 취소' : '메시지 전송'}
           >

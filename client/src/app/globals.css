@@ -127,3 +127,20 @@ body {
   background: linear-gradient(90deg, rgba(255,255,255,0.05) 25%, rgba(255,255,255,0.10) 50%, rgba(255,255,255,0.05) 75%);
   background-size: 400px 100%;
 }
+
+/* 기기에서 '동작 줄이기'를 켠 사용자 — 이동·확대는 빼고 투명도 변화만 남긴다.
+   전부 0초로 꺼 버리면 등장·사라짐 같은 상태 변화 신호까지 사라지므로 움직임만 덜어낸다 */
+@keyframes fadeOnly {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-animate,
+  .animate-place-card-in,
+  .animate-toast-in { animation-name: fadeOnly; }
+  .animate-toast-out { animation: fadeOnly 0.2s ease-in reverse forwards; }
+  .skeleton { animation: none; }
+  /* Tailwind active:scale-95(눌림)·사진 호버 확대 제거 */
+  .active\:scale-95:active { scale: none; }
+  .group:hover .group-hover\:scale-\[1\.03\] { scale: none; }
+}

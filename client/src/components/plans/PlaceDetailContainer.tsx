@@ -17,7 +17,7 @@ import Button from '@/components/common/Button'
 // 구글맵 스타일 정보 행 — 아이콘 + 내용 가로 배치, 하단 구분선 포함
 const InfoRow = ({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) => (
   <div className="flex gap-4 items-start py-3 border-b border-gray-50 dark:border-white/6">
-    <span className="flex-shrink-0 mt-0.5 text-gray-400 dark:text-white/30">{icon}</span>
+    <span className="flex-shrink-0 mt-0.5 text-gray-500 dark:text-white/55">{icon}</span>
     <div className="flex-1 min-w-0">{children}</div>
   </div>
 );
@@ -304,7 +304,7 @@ const PlaceDetailContainer = () => {
                 </span>
               )}
               {detailPlace.weekdayDescriptions.map((desc) => (
-                <div key={desc} className="text-xs text-gray-500 dark:text-white/40 leading-relaxed">{desc}</div>
+                <div key={desc} className="text-xs text-gray-500 dark:text-white/55 leading-relaxed">{desc}</div>
               ))}
             </div>
           </InfoRow>
@@ -339,13 +339,13 @@ const PlaceDetailContainer = () => {
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-base font-bold text-gray-800 dark:text-white/90">방문자 리뷰</h3>
           {stats && stats.count > 0 && (
-            <span className="text-xs text-gray-400 dark:text-white/30">{stats.count}개</span>
+            <span className="text-xs text-gray-500 dark:text-white/55">{stats.count}개</span>
           )}
         </div>
 
         {/* 리뷰 작성 폼 */}
         <div className="border border-gray-100 dark:border-white/8 rounded-2xl p-4 mb-5 flex flex-col gap-3 bg-gray-50/50 dark:bg-white/4">
-          <p className="text-xs text-gray-500 dark:text-white/40 font-medium">이 장소를 다녀오셨나요?</p>
+          <p className="text-xs text-gray-500 dark:text-white/55 font-medium">이 장소를 다녀오셨나요?</p>
           <StarPicker value={reviewRating} onChange={setReviewRating} />
           <textarea
             value={reviewText}
@@ -361,7 +361,7 @@ const PlaceDetailContainer = () => {
 
         {/* 리뷰 목록 */}
         {reviews.length === 0 ? (
-          <div className="text-center py-8 text-gray-300 dark:text-white/20 flex flex-col items-center gap-2">
+          <div className="text-center py-8 text-gray-300 dark:text-white/55 flex flex-col items-center gap-2">
             <MessageCircle size={36} strokeWidth={1.5} />
             <p className="text-sm">아직 등록된 리뷰가 없습니다.</p>
             <p className="text-xs">첫 번째 리뷰를 남겨보세요!</p>
@@ -372,7 +372,7 @@ const PlaceDetailContainer = () => {
               <div className="flex items-center justify-between">
                 <span className="text-sm font-bold text-gray-800 dark:text-white/90">{review.user.name}</span>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-gray-400 dark:text-white/30">
+                  <span className="text-xs text-gray-500 dark:text-white/55">
                     {new Date(review.createdAt).toLocaleDateString('ko-KR')}
                   </span>
                   {/* 좋아요 버튼 */}
@@ -384,10 +384,10 @@ const PlaceDetailContainer = () => {
                     <Heart
                       size={13}
                       strokeWidth={review.isLiked ? 0 : 1.5}
-                      className={review.isLiked ? 'text-rose-500 fill-rose-500' : 'text-gray-300 dark:text-white/20 group-hover:text-rose-400'}
+                      className={review.isLiked ? 'text-rose-500 fill-rose-500' : 'text-gray-300 dark:text-white/55 group-hover:text-rose-400'}
                     />
                     {review.likeCount > 0 && (
-                      <span className={`text-xs ${review.isLiked ? 'text-rose-500' : 'text-gray-300 dark:text-white/20'}`}>
+                      <span className={`text-xs ${review.isLiked ? 'text-rose-500' : 'text-gray-300 dark:text-white/55'}`}>
                         {review.likeCount}
                       </span>
                     )}
@@ -397,7 +397,7 @@ const PlaceDetailContainer = () => {
                     <button
                       type="button"
                       onClick={() => void handleDeleteReview(review.reviewNum)}
-                      className="text-gray-300 dark:text-white/20 hover:text-red-400 transition-colors cursor-pointer"
+                      className="text-gray-300 dark:text-white/55 hover:text-red-400 transition-colors cursor-pointer"
                     >
                       <Trash2 size={12} />
                     </button>

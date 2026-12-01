@@ -45,13 +45,13 @@ export default function CommentItem({ comment, userNum, onDelete, onEdit, onRepl
         <div className="flex items-center gap-1.5">
           <span className="text-xs font-semibold text-gray-700 dark:text-white/60">{comment.user.name}</span>
           {isEdited && (
-            <span className="text-[10px] text-gray-400 dark:text-white/25 border border-gray-200 dark:border-white/10 rounded px-1 py-0.5 leading-none">
+            <span className="text-[10px] text-gray-500 dark:text-white/55 border border-gray-200 dark:border-white/10 rounded px-1 py-0.5 leading-none">
               수정됨
             </span>
           )}
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-[11px] text-gray-400 dark:text-white/25">
+          <span className="text-[11px] text-gray-500 dark:text-white/55">
             {formatDateTime(comment.createdAt)}
           </span>
           {/* 대댓글 버튼 — 최상위 댓글에만 표시 */}
@@ -67,7 +67,7 @@ export default function CommentItem({ comment, userNum, onDelete, onEdit, onRepl
           {token && !isOwner && !isEditing && (
             <button
               onClick={onReport}
-              className="text-gray-300 hover:text-red-400 dark:text-white/20 dark:hover:text-red-400 transition-colors cursor-pointer"
+              className="text-gray-300 hover:text-red-400 dark:text-white/55 dark:hover:text-red-400 transition-colors cursor-pointer"
               title="신고"
             >
               <Flag size={11} />
@@ -77,13 +77,13 @@ export default function CommentItem({ comment, userNum, onDelete, onEdit, onRepl
             <>
               <button
                 onClick={() => setIsEditing(true)}
-                className="text-[#0f172a]/20 hover:text-[#2563EB] dark:text-white/20 dark:hover:text-[#60A5FA] transition-colors cursor-pointer"
+                className="text-[#0f172a]/20 hover:text-[#2563EB] dark:text-white/55 dark:hover:text-[#60A5FA] transition-colors cursor-pointer"
               >
                 <Pencil size={12} />
               </button>
               <button
                 onClick={onDelete}
-                className="text-gray-300 hover:text-red-400 dark:text-white/20 dark:hover:text-red-400 transition-colors cursor-pointer"
+                className="text-gray-300 hover:text-red-400 dark:text-white/55 dark:hover:text-red-400 transition-colors cursor-pointer"
               >
                 <Trash2 size={12} />
               </button>

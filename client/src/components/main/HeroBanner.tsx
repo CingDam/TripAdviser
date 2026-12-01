@@ -26,8 +26,8 @@ const HeroBanner = () => {
             className="hero-animate text-base md:text-lg text-[#0f172a]/60 dark:text-white/55 max-w-md leading-relaxed"
             style={{ animationDelay: '100ms' }}
           >
-            지도에서 가고 싶은 곳을 담으면 하루 일정을 시간 순서로 정렬하고,
-            장소 사이마다 도보·전철·버스 이동을 붙여 드려요.
+            가고 싶은 곳을 날짜에 담으면 AI가 오전·점심·저녁 시간대에 맞춰 순서를 정하고,
+            장소 사이를 걸어갈지 전철·버스를 탈지 함께 표시해 드려요.
           </p>
 
           <div
@@ -41,7 +41,7 @@ const HeroBanner = () => {
           </div>
 
           <p
-            className="hero-animate text-sm text-[#0f172a]/45 dark:text-white/40"
+            className="hero-animate text-sm text-[#0f172a]/65 dark:text-white/55"
             style={{ animationDelay: '260ms' }}
           >
             로그인 없이 일정을 만들고, 저장할 때만 로그인하면 돼요.

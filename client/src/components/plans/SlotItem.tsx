@@ -79,10 +79,10 @@ const SlotItem = ({
               {label}
             </span>
             {/* 고정 슬롯임을 명시 — 드래그 불가 상태 시각 단서 */}
-            <Lock size={9} className="text-gray-300 dark:text-white/20" />
+            <Lock size={9} className="text-gray-300 dark:text-white/55" />
           </div>
           <p className="text-xs font-semibold text-gray-800 dark:text-white/80 mt-0.5 truncate">{place.name}</p>
-          <p className="text-[11px] text-gray-400 dark:text-white/30 truncate">{place.formatted_address}</p>
+          <p className="text-[11px] text-gray-500 dark:text-white/55 truncate">{place.formatted_address}</p>
         </div>
         <button
           onClick={() => onEditSlot(date, place.slotType!, isBeforeSlot)}

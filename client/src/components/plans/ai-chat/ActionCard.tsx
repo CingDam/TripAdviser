@@ -290,7 +290,7 @@ export default function ActionCard({ action, city, onDone }: { action: ChatActio
     <div className="w-full rounded-xl overflow-hidden border border-[#DBEAFE] dark:border-white/[0.08] bg-white dark:bg-white/[0.02]">
       {isReplace && action.remove_names && action.remove_names.length > 0 && (
         <div className="px-3.5 pt-3 pb-1">
-          <p className="text-[11px] text-[#0f172a]/50 dark:text-zinc-500 mb-1.5 font-medium">
+          <p className="text-[11px] text-[#0f172a]/65 dark:text-zinc-400 mb-1.5 font-medium">
             기존 장소 {action.remove_names.length}곳 제거
           </p>
           <div className="space-y-1 mb-2.5">
@@ -315,7 +315,7 @@ export default function ActionCard({ action, city, onDone }: { action: ChatActio
 
       {!isRemoveOnly && (
       <div className="px-3.5 pt-3 pb-2 space-y-1.5">
-        <p className="text-[11px] text-[#0f172a]/50 dark:text-zinc-500 mb-1 font-medium">
+        <p className="text-[11px] text-[#0f172a]/65 dark:text-zinc-400 mb-1 font-medium">
           추가할 장소 ({selectedPlaces.size}/{places.length})
         </p>
         {places.map((place, i) => {
@@ -339,7 +339,7 @@ export default function ActionCard({ action, city, onDone }: { action: ChatActio
               >
                 <div className={`w-[18px] h-[18px] rounded-md flex-shrink-0 flex items-center justify-center border transition-all ${
                   isSelected
-                    ? 'bg-[#2563EB] dark:bg-[#3B82F6] border-[#2563EB] dark:border-[#3B82F6]'
+                    ? 'bg-[#2563EB] dark:bg-[#2563EB] border-[#2563EB] dark:border-[#3B82F6]'
                     : 'border-[#DBEAFE] dark:border-white/[0.15]'
                 }`}>
                   {isSelected && <span className="text-white text-[10px] font-bold leading-none">✓</span>}
@@ -357,7 +357,7 @@ export default function ActionCard({ action, city, onDone }: { action: ChatActio
                 disabled={isSwapping || adding}
                 title="다른 곳으로 바꾸기"
                 aria-label="다른 곳으로 바꾸기"
-                className="flex-shrink-0 w-7 h-7 rounded-md flex items-center justify-center text-[#0f172a]/35 dark:text-zinc-500 hover:text-[#2563EB] dark:hover:text-[#60A5FA] hover:bg-[#EFF6FF] dark:hover:bg-white/[0.06] disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                className="flex-shrink-0 w-7 h-7 rounded-md flex items-center justify-center text-[#0f172a]/65 dark:text-zinc-400 hover:text-[#2563EB] dark:hover:text-[#60A5FA] hover:bg-[#EFF6FF] dark:hover:bg-white/[0.06] disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
               >
                 {isSwapping ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} strokeWidth={2} />}
               </button>
@@ -370,7 +370,7 @@ export default function ActionCard({ action, city, onDone }: { action: ChatActio
       <div className="px-3.5 pb-3 pt-1 space-y-2.5">
         {availableDates.length > 0 ? (
           <>
-            <p className="text-[11px] text-[#0f172a]/50 dark:text-zinc-500 font-medium">
+            <p className="text-[11px] text-[#0f172a]/65 dark:text-zinc-400 font-medium">
               {isRemoveOnly ? '어느 날에서 삭제할까요?' : '어느 날 추가할까요?'}
             </p>
             <div className="flex flex-wrap gap-1.5">
@@ -385,12 +385,12 @@ export default function ActionCard({ action, city, onDone }: { action: ChatActio
                     onClick={() => setSelectedDate(date)}
                     className={`flex flex-col items-center px-3 py-1.5 rounded-lg border text-xs transition-all cursor-pointer ${
                       isSelected
-                        ? 'bg-[#2563EB] dark:bg-[#3B82F6] border-[#2563EB] dark:border-[#3B82F6] text-white'
+                        ? 'bg-[#2563EB] dark:bg-[#2563EB] border-[#2563EB] dark:border-[#3B82F6] text-white'
                         : 'bg-white dark:bg-transparent border-[#DBEAFE] dark:border-white/[0.1] text-[#0f172a]/70 dark:text-zinc-300 hover:border-[#2563EB]/30 dark:hover:border-white/[0.16]'
                     }`}
                   >
                     <span className="font-semibold leading-none tracking-tight">Day {i + 1}</span>
-                    <span className={`text-[10px] mt-1 leading-none ${isSelected ? 'opacity-70' : 'text-[#0f172a]/40 dark:text-zinc-500'}`}>
+                    <span className={`text-[10px] mt-1 leading-none ${isSelected ? 'opacity-70' : 'text-[#0f172a]/65 dark:text-zinc-400'}`}>
                       {isEmpty ? '비어있음' : `${normalCount}곳`}
                     </span>
                   </button>
@@ -414,7 +414,7 @@ export default function ActionCard({ action, city, onDone }: { action: ChatActio
                 className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-lg text-white text-[13px] font-semibold transition-all active:scale-[0.98] cursor-pointer disabled:cursor-not-allowed tracking-tight disabled:text-white/50 ${
                   isRemoveOnly
                     ? 'bg-red-500 dark:bg-red-500/80 hover:bg-red-600 dark:hover:bg-red-500 disabled:bg-red-200 dark:disabled:bg-red-500/20'
-                    : 'bg-[#2563EB] dark:bg-[#3B82F6] hover:bg-[#1D4ED8] dark:hover:bg-[#60A5FA] disabled:bg-[#DBEAFE] dark:disabled:bg-white/[0.06] disabled:text-[#2563EB]/40 dark:disabled:text-zinc-600'
+                    : 'bg-[#2563EB] dark:bg-[#2563EB] hover:bg-[#1D4ED8] dark:hover:bg-[#1D4ED8] disabled:bg-[#DBEAFE] dark:disabled:bg-white/[0.06] disabled:text-[#2563EB]/40 dark:disabled:text-zinc-600'
                 }`}
               >
                 {adding ? <Loader2 size={13} className="animate-spin" /> : isRemoveOnly ? <X size={13} strokeWidth={2.5} /> : <Plus size={13} strokeWidth={2.5} />}
@@ -432,7 +432,7 @@ export default function ActionCard({ action, city, onDone }: { action: ChatActio
             </div>
           </>
         ) : (
-          <p className="text-xs text-center text-[#0f172a]/30 dark:text-zinc-600 py-2">
+          <p className="text-xs text-center text-[#0f172a]/65 dark:text-zinc-400 py-2">
             먼저 여행 날짜를 설정해주세요.
           </p>
         )}

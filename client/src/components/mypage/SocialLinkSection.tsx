@@ -58,7 +58,7 @@ export default function SocialLinkSection({ socialLinks, linkingProvider, onLink
   return (
     <section className="bg-white dark:bg-[#2c2c2e] rounded-3xl p-6 border border-gray-100 dark:border-white/8 shadow-sm flex flex-col gap-4">
       <div className="flex items-center gap-2">
-        <Link size={16} className="text-gray-400 dark:text-white/30" />
+        <Link size={16} className="text-gray-500 dark:text-white/55" />
         <h2 className="text-base font-bold text-gray-900 dark:text-white/90">소셜 계정 연동</h2>
       </div>
       <div className="flex flex-col gap-3">
@@ -75,7 +75,7 @@ export default function SocialLinkSection({ socialLinks, linkingProvider, onLink
                     {label}
                   </span>
                   {linked && (
-                    <p className="text-[11px] text-gray-400 dark:text-white/30 mt-0.5">
+                    <p className="text-[11px] text-gray-500 dark:text-white/55 mt-0.5">
                       {new Date(linked.createdAt).toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' })} 연동
                     </p>
                   )}
@@ -91,7 +91,7 @@ export default function SocialLinkSection({ socialLinks, linkingProvider, onLink
                   variant="ghost"
                   size="sm"
                   onClick={() => onUnlink(key)}
-                  className="flex items-center gap-1 text-gray-400 hover:text-red-500"
+                  className="flex items-center gap-1 text-gray-500 hover:text-red-500"
                 >
                   <Unlink size={12} />
                   해제

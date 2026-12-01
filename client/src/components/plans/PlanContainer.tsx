@@ -137,7 +137,7 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
       >
         {/* 호버 시 좌측 강조 바 — 클릭 영역임을 시각적으로 안내 */}
         <div className="absolute left-0 top-0 bottom-0 w-0.5 bg-transparent group-hover:bg-[#2563EB] dark:group-hover:bg-[#3B82F6] transition-colors" />
-        <div className="flex flex-col items-center gap-3 text-gray-400 dark:text-white/30 group-hover:text-[#2563EB] dark:group-hover:text-[#60A5FA] transition-colors">
+        <div className="flex flex-col items-center gap-3 text-gray-500 dark:text-white/55 group-hover:text-[#2563EB] dark:group-hover:text-[#60A5FA] transition-colors">
           <ChevronRight size={16} />
           {/* 세로 텍스트 */}
           <span className="text-xs font-semibold tracking-widest" style={{ writingMode: 'vertical-rl' }}>
@@ -200,7 +200,7 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
         {/* 접기 버튼 — 데스크톱 전용, 탭 오른쪽 끝 고정 */}
         <button
           onClick={() => onCollapse(true)}
-          className="hidden lg:block ml-auto flex-shrink-0 p-1 rounded-xl text-gray-400 dark:text-white/30 hover:text-gray-800 dark:hover:text-[#60A5FA] hover:bg-gray-100 dark:hover:bg-white/8 transition-colors cursor-pointer"
+          className="hidden lg:block ml-auto flex-shrink-0 p-1 rounded-xl text-gray-500 dark:text-white/55 hover:text-gray-800 dark:hover:text-[#60A5FA] hover:bg-gray-100 dark:hover:bg-white/8 transition-colors cursor-pointer"
           title="패널 접기"
         >
           <ChevronLeft size={16} />
@@ -211,7 +211,7 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
       <div className="flex-1 overflow-y-auto px-3 pt-3">
         {/* 빈 상태 */}
         {currentPlaces.length === 0 && (
-          <div className="flex flex-col items-center justify-center h-full text-gray-300 dark:text-white/20 gap-2">
+          <div className="flex flex-col items-center justify-center h-full text-gray-500 dark:text-white/55 gap-2">
             <ClipboardList size={40} strokeWidth={1.5} />
             <span className="text-sm">
               {dayPlans.length === 0 ? '날짜를 먼저 선택해주세요' : '장소를 추가해보세요'}
@@ -344,8 +344,8 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
                       <div key={cat} className="mb-2">
                         <div className="flex items-center gap-1.5 px-1 py-1.5 mb-1">
                           <span className="text-sm">{CATEGORY_EMOJI[cat] ?? '📍'}</span>
-                          <span className="text-xs font-bold text-[#0f172a]/50 dark:text-white/30">{cat}</span>
-                          <span className="text-[10px] text-[#0f172a]/30 dark:text-white/20">· {places.length}곳</span>
+                          <span className="text-xs font-bold text-[#0f172a]/65 dark:text-white/55">{cat}</span>
+                          <span className="text-[10px] text-[#0f172a]/65 dark:text-white/55">· {places.length}곳</span>
                         </div>
                         {places.map((place, normalIndex) => {
                           const isLast = normalIndex === places.length - 1;
@@ -448,7 +448,7 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
             setShowCityInput(true);
           }}
           title="AI로 일정 채우기"
-          className="absolute bottom-16 right-4 w-auto px-4 h-12 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] dark:bg-[#3B82F6] dark:hover:bg-[#2563EB] active:scale-95 text-white text-sm font-bold shadow-xl flex items-center gap-2 transition-all cursor-pointer z-10"
+          className="absolute bottom-16 right-4 w-auto px-4 h-12 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] dark:bg-[#2563EB] dark:hover:bg-[#2563EB] active:scale-95 text-white text-sm font-bold shadow-xl flex items-center gap-2 transition-all cursor-pointer z-10"
           style={{ boxShadow: '0 4px 20px rgba(37,99,235,0.35)' }}
         >
           <Sparkles size={16} />
@@ -463,14 +463,14 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
             {/* 헤더 */}
             <div className="px-5 pt-5 pb-3">
               <p className="text-sm font-bold text-[#0f172a] dark:text-white">날짜별 여행 도시</p>
-              <p className="text-xs text-[#0f172a]/40 dark:text-white/30 mt-0.5">비워두면 AI가 자동으로 도시를 배분해요</p>
+              <p className="text-xs text-[#0f172a]/65 dark:text-white/55 mt-0.5">비워두면 AI가 자동으로 도시를 배분해요</p>
             </div>
 
             {/* 날짜 목록 */}
             <div className="flex-1 overflow-y-auto px-5 space-y-2 pb-3">
               {dayPlans.map((dp, i) => (
                 <div key={dp.date} className="flex items-center gap-2">
-                  <span className="text-xs text-[#0f172a]/50 dark:text-white/30 w-12 flex-shrink-0">Day {i + 1}</span>
+                  <span className="text-xs text-[#0f172a]/65 dark:text-white/55 w-12 flex-shrink-0">Day {i + 1}</span>
                   <input
                     type="text"
                     value={dayCities[dp.date] ?? ''}
@@ -508,7 +508,7 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
           <button
             onClick={() => setShowTripSetup(true)}
             title="공항·호텔 설정"
-            className="p-2 rounded-xl border border-gray-200 dark:border-white/10 text-gray-400 dark:text-white/30 hover:border-[#2563EB]/40 hover:text-[#2563EB] dark:hover:border-[#3B82F6]/40 dark:hover:text-[#60A5FA] transition-colors cursor-pointer"
+            className="p-2 rounded-xl border border-gray-200 dark:border-white/10 text-gray-500 dark:text-white/55 hover:border-[#2563EB]/40 hover:text-[#2563EB] dark:hover:border-[#3B82F6]/40 dark:hover:text-[#60A5FA] transition-colors cursor-pointer"
           >
             <Settings2 size={16} />
           </button>
@@ -568,7 +568,7 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
               <p className="text-sm font-bold text-gray-900 dark:text-white/90">
                 {isAllView ? '전체 일정을 초기화할까요?' : '이 날의 장소를 모두 삭제할까요?'}
               </p>
-              <p className="text-xs text-gray-400 dark:text-white/30 mt-1">
+              <p className="text-xs text-gray-500 dark:text-white/55 mt-1">
                 {isAllView ? '모든 날짜의 장소가 삭제됩니다.' : '삭제 후 되돌릴 수 없습니다.'}
               </p>
             </div>

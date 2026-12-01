@@ -84,7 +84,8 @@ const Toast = ({ item, onDismiss }: { item: ToastItem; onDismiss: (id: number) =
       {/* 닫기 버튼 */}
       <button
         onClick={() => onDismiss(item.id)}
-        className="absolute top-3 right-3 w-6 h-6 flex items-center justify-center rounded-lg text-gray-300 dark:text-white/25 hover:text-gray-500 dark:hover:text-white/50 hover:bg-gray-100 dark:hover:bg-white/8 transition-colors cursor-pointer"
+        aria-label="알림 닫기"
+        className="absolute top-3 right-3 w-6 h-6 flex items-center justify-center rounded-lg text-gray-500 dark:text-white/55 hover:text-gray-500 dark:hover:text-white/50 hover:bg-gray-100 dark:hover:bg-white/8 transition-colors cursor-pointer"
       >
         <X size={13} strokeWidth={2.5} />
       </button>

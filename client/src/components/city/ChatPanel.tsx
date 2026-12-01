@@ -109,7 +109,7 @@ function RoomList({
           <h3 className="text-sm font-bold text-[#0f172a] dark:text-white/90">
             {cityName} 채팅방
           </h3>
-          <p className="text-xs text-[#0f172a]/40 dark:text-white/30 mt-0.5">
+          <p className="text-xs text-[#0f172a]/65 dark:text-white/55 mt-0.5">
             방을 만들거나 입장하세요
           </p>
         </div>
@@ -132,7 +132,7 @@ function RoomList({
         )}
 
         {!isLoading && rooms.length === 0 && (
-          <div className="flex-1 flex flex-col items-center justify-center text-[#0f172a]/20 dark:text-white/20 gap-2 py-16">
+          <div className="flex-1 flex flex-col items-center justify-center text-[#0f172a]/20 dark:text-white/55 gap-2 py-16">
             <Users size={36} strokeWidth={1.5} />
             <p className="text-sm">아직 채팅방이 없습니다</p>
             {token && (
@@ -157,22 +157,22 @@ function RoomList({
                 {room.roomName}
               </span>
               {room.lastMessage ? (
-                <span className="text-xs text-[#0f172a]/40 dark:text-white/30 truncate">
+                <span className="text-xs text-[#0f172a]/65 dark:text-white/55 truncate">
                   {room.lastMessage}
                 </span>
               ) : (
-                <span className="text-xs text-[#0f172a]/25 dark:text-white/20">
+                <span className="text-xs text-[#0f172a]/25 dark:text-white/55">
                   {new Date(room.createdAt).toLocaleDateString('ko-KR')} 생성
                 </span>
               )}
             </div>
             <div className="flex flex-col items-end gap-1 flex-shrink-0 ml-3">
               {room.lastMessageAt && (
-                <span className="text-[10px] text-[#0f172a]/30 dark:text-white/20">
+                <span className="text-[10px] text-[#0f172a]/65 dark:text-white/55">
                   {formatLastTime(room.lastMessageAt)}
                 </span>
               )}
-              <span className="flex items-center gap-1 text-xs text-[#0f172a]/40 dark:text-white/30">
+              <span className="flex items-center gap-1 text-xs text-[#0f172a]/65 dark:text-white/55">
                 <Users size={11} />
                 {room.memberCount}
               </span>
@@ -187,7 +187,7 @@ function RoomList({
           <div className="w-full max-w-sm bg-white dark:bg-[#2c2c2e] rounded-2xl p-5 flex flex-col gap-4 shadow-2xl border border-[#DBEAFE]/40 dark:border-white/8">
             <div className="flex items-center justify-between">
               <h4 className="text-sm font-bold text-[#0f172a] dark:text-white/90">새 채팅방 만들기</h4>
-              <button onClick={() => setIsModalOpen(false)} className="text-[#0f172a]/30 hover:text-[#0f172a] dark:text-white/30 dark:hover:text-white/70 cursor-pointer">
+              <button onClick={() => setIsModalOpen(false)} className="text-[#0f172a]/65 hover:text-[#0f172a] dark:text-white/55 dark:hover:text-white/70 cursor-pointer">
                 <X size={16} />
               </button>
             </div>
@@ -340,20 +340,20 @@ function ChatRoom({
       <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[#DBEAFE]/40 dark:border-white/8 flex-shrink-0">
         <button
           onClick={onBack}
-          className="w-8 h-8 rounded-xl flex items-center justify-center text-[#0f172a]/30 hover:text-[#0f172a] hover:bg-[#EFF6FF] dark:text-white/30 dark:hover:text-white/70 dark:hover:bg-white/8 transition-all flex-shrink-0 cursor-pointer"
+          className="w-8 h-8 rounded-xl flex items-center justify-center text-[#0f172a]/65 hover:text-[#0f172a] hover:bg-[#EFF6FF] dark:text-white/55 dark:hover:text-white/70 dark:hover:bg-white/8 transition-all flex-shrink-0 cursor-pointer"
         >
           <ArrowLeft size={15} />
         </button>
         <div className="flex-1 min-w-0">
           <p className="text-sm font-bold text-[#0f172a] dark:text-white/90 truncate">{room.roomName}</p>
-          <p className="text-xs text-[#0f172a]/40 dark:text-white/30">{room.memberCount}명 참여 중</p>
+          <p className="text-xs text-[#0f172a]/65 dark:text-white/55">{room.memberCount}명 참여 중</p>
         </div>
         <span className={`flex items-center gap-1.5 text-xs font-medium flex-shrink-0 ${
           connected
             ? 'text-emerald-500'
             : reconnecting
             ? 'text-amber-500 dark:text-amber-400'
-            : 'text-[#0f172a]/20 dark:text-white/20'
+            : 'text-[#0f172a]/20 dark:text-white/55'
         }`}>
           <span className={`w-1.5 h-1.5 rounded-full ${
             connected
@@ -382,7 +382,7 @@ function ChatRoom({
         )}
 
         {messages.length === 0 && (
-          <div className="flex-1 flex flex-col items-center justify-center text-[#0f172a]/20 dark:text-white/20 gap-2 py-16">
+          <div className="flex-1 flex flex-col items-center justify-center text-[#0f172a]/20 dark:text-white/55 gap-2 py-16">
             <p className="text-sm">아직 대화가 없습니다</p>
             <p className="text-xs">첫 번째 메시지를 보내보세요</p>
           </div>
@@ -408,7 +408,7 @@ function ChatRoom({
 
               <div className={`flex flex-col gap-1 max-w-[72%] ${isMine ? 'items-end' : 'items-start'}`}>
                 {!isMine && (
-                  <span className="text-xs text-[#0f172a]/40 dark:text-white/30 px-1">{msg.senderName}</span>
+                  <span className="text-xs text-[#0f172a]/65 dark:text-white/55 px-1">{msg.senderName}</span>
                 )}
                 <div className={`px-3.5 py-2 rounded-2xl text-sm leading-relaxed ${
                   isMine
@@ -417,7 +417,7 @@ function ChatRoom({
                 }`}>
                   {msg.content}
                 </div>
-                <span className="text-[10px] text-[#0f172a]/25 dark:text-white/20 px-1">
+                <span className="text-[10px] text-[#0f172a]/25 dark:text-white/55 px-1">
                   {new Date(msg.createdAt).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}
                 </span>
               </div>
@@ -449,7 +449,7 @@ function ChatRoom({
             </button>
           </div>
         ) : (
-          <p className="text-xs text-center text-[#0f172a]/30 dark:text-white/30 py-1">
+          <p className="text-xs text-center text-[#0f172a]/65 dark:text-white/55 py-1">
             채팅에 참여하려면 로그인이 필요합니다
           </p>
         )}

@@ -60,7 +60,7 @@ const Community = () => {
         <div className="flex items-end justify-between mb-10">
           <div>
             <h2 className="text-3xl font-extrabold text-[#0f172a] dark:text-white">인기 게시글</h2>
-            <p className="text-[#0f172a]/50 dark:text-white/40 mt-2">다른 여행자들의 생생한 후기와 일정을 참고해보세요</p>
+            <p className="text-[#0f172a]/65 dark:text-white/55 mt-2">다른 여행자들의 생생한 후기와 일정을 참고해보세요</p>
           </div>
           <Link
             href="/community"
@@ -93,20 +93,20 @@ const Community = () => {
                     {post.city.cityName}
                   </span>
                 ) : (
-                  <span className="text-xs font-bold text-[#0f172a]/35 dark:text-white/30 w-fit">자유</span>
+                  <span className="text-xs font-bold text-[#0f172a]/65 dark:text-white/55 w-fit">자유</span>
                 )}
 
                 <div>
                   <h3 className="font-bold text-[#0f172a] dark:text-white/90 leading-snug group-hover:text-[#2563EB] dark:group-hover:text-white transition-colors line-clamp-2">
                     {post.title}
                   </h3>
-                  <p className="text-sm text-[#0f172a]/50 dark:text-white/35 mt-2 leading-relaxed line-clamp-2">
+                  <p className="text-sm text-[#0f172a]/65 dark:text-white/55 mt-2 leading-relaxed line-clamp-2">
                     {post.content}
                   </p>
                 </div>
 
-                <div className="mt-auto pt-3 border-t border-[#DBEAFE]/15 dark:border-white/6 flex items-center justify-between text-xs text-[#0f172a]/35 dark:text-white/30">
-                  <span className="font-medium text-[#0f172a]/50 dark:text-white/45">{post.user.name}</span>
+                <div className="mt-auto pt-3 border-t border-[#DBEAFE]/15 dark:border-white/6 flex items-center justify-between text-xs text-[#0f172a]/65 dark:text-white/55">
+                  <span className="font-medium text-[#0f172a]/65 dark:text-white/55">{post.user.name}</span>
                   <div className="flex items-center gap-3">
                     <span className="flex items-center gap-1"><ThumbsUp size={11} />0</span>
                     <span className="flex items-center gap-1"><Eye size={11} />{post.viewCount.toLocaleString()}</span>

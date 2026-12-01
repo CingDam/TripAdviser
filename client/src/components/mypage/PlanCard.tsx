@@ -35,7 +35,7 @@ export default function PlanCard({ plan, isConfirming, isDeleting, onView, onEdi
               className={`flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full font-bold flex-shrink-0
                 ${plan.isPublic
                   ? 'bg-rose-50 dark:bg-rose-500/10 text-rose-500 dark:text-rose-400'
-                  : 'bg-gray-100 dark:bg-white/8 text-gray-400 dark:text-white/30'
+                  : 'bg-gray-100 dark:bg-white/8 text-gray-500 dark:text-white/55'
                 }`}
             >
               {plan.isPublic ? <Globe size={9} /> : <Lock size={9} />}
@@ -45,17 +45,17 @@ export default function PlanCard({ plan, isConfirming, isDeleting, onView, onEdi
 
           {/* 메타 정보 */}
           <div className="flex flex-wrap gap-x-3 gap-y-1 mt-1.5">
-            <span className="flex items-center gap-1 text-xs text-gray-400 dark:text-white/35">
+            <span className="flex items-center gap-1 text-xs text-gray-500 dark:text-white/55">
               <Calendar size={11} />
               {formatDateRange(plan.startDate, plan.endDate)}
             </span>
             {plan.city && (
-              <span className="flex items-center gap-1 text-xs text-gray-400 dark:text-white/35">
+              <span className="flex items-center gap-1 text-xs text-gray-500 dark:text-white/55">
                 <MapPin size={11} />
                 {plan.city.cityName}
               </span>
             )}
-            <span className="text-xs text-gray-400 dark:text-white/35">
+            <span className="text-xs text-gray-500 dark:text-white/55">
               장소 {placeCount(plan)}개
             </span>
           </div>

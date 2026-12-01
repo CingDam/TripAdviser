@@ -205,7 +205,7 @@ const PlanViewClient = ({ planNum }: { planNum: number }) => {
 
   if (isLoading) {
     return (
-      <main className="min-h-screen bg-gray-50 dark:bg-[#1c1c1e]">
+      <div className="min-h-screen bg-gray-50 dark:bg-[#1c1c1e]">
         <div className="max-w-7xl mx-auto px-4 py-6 flex flex-col gap-6">
           <div className="skeleton h-8 w-48 rounded-xl" />
           <div className="grid lg:grid-cols-5 gap-5">
@@ -218,7 +218,7 @@ const PlanViewClient = ({ planNum }: { planNum: number }) => {
             </div>
           </div>
         </div>
-      </main>
+      </div>
     );
   }
 
@@ -230,7 +230,7 @@ const PlanViewClient = ({ planNum }: { planNum: number }) => {
     : plan.dayPlans.filter((d) => d.placeId !== null);
 
   return (
-    <main className="min-h-screen bg-gray-50 dark:bg-[#1c1c1e]">
+    <div className="min-h-screen bg-gray-50 dark:bg-[#1c1c1e]">
       <APIProvider apiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY!}>
         <div className="max-w-7xl mx-auto px-4 py-6 flex flex-col gap-6">
 
@@ -240,13 +240,13 @@ const PlanViewClient = ({ planNum }: { planNum: number }) => {
               <button
                 type="button"
                 onClick={() => router.back()}
-                className="w-9 h-9 rounded-xl flex items-center justify-center text-gray-400 hover:text-gray-700 hover:bg-white dark:hover:bg-white/8 border border-gray-200 dark:border-white/8 transition-all cursor-pointer"
+                className="w-9 h-9 rounded-xl flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-white dark:hover:bg-white/8 border border-gray-200 dark:border-white/8 transition-all cursor-pointer"
               >
                 <ArrowLeft size={16} />
               </button>
               <div>
                 <h1 className="text-xl font-bold text-gray-900 dark:text-white/90">{plan.planName}</h1>
-                <div className="flex items-center gap-3 mt-1 text-xs text-gray-400 dark:text-white/30">
+                <div className="flex items-center gap-3 mt-1 text-xs text-gray-500 dark:text-white/55">
                   {plan.city && (
                     <span className="flex items-center gap-1">
                       <MapPin size={11} />
@@ -261,7 +261,7 @@ const PlanViewClient = ({ planNum }: { planNum: number }) => {
                     className={`flex items-center gap-1 font-semibold
                       ${plan.isPublic
                         ? 'text-rose-400 dark:text-rose-400'
-                        : 'text-gray-400 dark:text-white/30'
+                        : 'text-gray-500 dark:text-white/55'
                       }`}
                   >
                     {plan.isPublic ? <Globe size={11} /> : <Lock size={11} />}
@@ -312,7 +312,7 @@ const PlanViewClient = ({ planNum }: { planNum: number }) => {
                       className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer border
                         ${selectedDate === date
                           ? 'text-white border-transparent shadow-sm'
-                          : 'bg-white dark:bg-[#2c2c2e] text-gray-500 dark:text-white/40 border-gray-200 dark:border-white/8 hover:border-gray-300'
+                          : 'bg-white dark:bg-[#2c2c2e] text-gray-500 dark:text-white/55 border-gray-200 dark:border-white/8 hover:border-gray-300'
                         }`}
                       style={selectedDate === date ? { background: DAY_COLORS[i % DAY_COLORS.length] } : {}}
                     >
@@ -325,7 +325,7 @@ const PlanViewClient = ({ planNum }: { planNum: number }) => {
               {/* 장소 목록 */}
               <div className="flex flex-col gap-2 max-h-[420px] lg:max-h-none lg:flex-1 lg:min-h-0 overflow-y-auto pr-1">
                 {placesForDate.length === 0 && (
-                  <div className="py-12 flex flex-col items-center gap-2 text-gray-300 dark:text-white/20">
+                  <div className="py-12 flex flex-col items-center gap-2 text-gray-300 dark:text-white/55">
                     <MapPin size={28} strokeWidth={1.5} />
                     <span className="text-xs">등록된 장소가 없습니다</span>
                   </div>
@@ -356,7 +356,7 @@ const PlanViewClient = ({ planNum }: { planNum: number }) => {
                           {place.locationName ?? '장소'}
                         </p>
                         {place.address && (
-                          <p className="text-xs text-gray-400 dark:text-white/30 line-clamp-1 mt-0.5">
+                          <p className="text-xs text-gray-500 dark:text-white/55 line-clamp-1 mt-0.5">
                             {place.address}
                           </p>
                         )}
@@ -369,7 +369,7 @@ const PlanViewClient = ({ planNum }: { planNum: number }) => {
           </div>
         </div>
       </APIProvider>
-    </main>
+    </div>
   );
 };
 

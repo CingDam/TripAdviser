@@ -205,7 +205,7 @@ function WeatherCard({ weather }: { weather: WeatherData }) {
         </div>
 
         {/* 최고·최저 + 풍속 */}
-        <div className="flex items-center gap-3 mt-2 text-xs text-gray-400 dark:text-white/30">
+        <div className="flex items-center gap-3 mt-2 text-xs text-gray-500 dark:text-white/55">
           <span>최고 <strong className="text-gray-700 dark:text-white/60">{today.max}°</strong></span>
           <span className="text-gray-200 dark:text-white/10">|</span>
           <span>최저 <strong className="text-gray-700 dark:text-white/60">{today.min}°</strong></span>
@@ -219,7 +219,7 @@ function WeatherCard({ weather }: { weather: WeatherData }) {
 
       {/* 주간 날씨 */}
       <div className="border-t border-gray-100 dark:border-white/8 px-5 py-4">
-        <p className="text-[11px] font-semibold text-gray-400 dark:text-white/30 tracking-widest uppercase mb-3">
+        <p className="text-[11px] font-semibold text-gray-500 dark:text-white/55 tracking-widest uppercase mb-3">
           주간 날씨
         </p>
         <div className="flex flex-col">
@@ -237,12 +237,12 @@ function WeatherCard({ weather }: { weather: WeatherData }) {
                 <span className={`text-xs w-10 flex-shrink-0 ${
                   isToday
                     ? 'font-bold text-rose-500 dark:text-rose-400'
-                    : 'font-medium text-gray-500 dark:text-white/40'
+                    : 'font-medium text-gray-500 dark:text-white/55'
                 }`}>
                   {formatDayLabel(day.date, i)}
                 </span>
                 <span className="text-base leading-none">{emoji}</span>
-                <span className="flex-1 text-xs text-gray-400 dark:text-white/25 truncate">
+                <span className="flex-1 text-xs text-gray-500 dark:text-white/55 truncate">
                   {dayLabel}
                 </span>
                 <div className="flex items-center gap-1.5 flex-shrink-0">
@@ -251,7 +251,7 @@ function WeatherCard({ weather }: { weather: WeatherData }) {
                   }`}>
                     {day.max}°
                   </span>
-                  <span className="text-xs text-gray-400 dark:text-white/25">/ {day.min}°</span>
+                  <span className="text-xs text-gray-500 dark:text-white/55">/ {day.min}°</span>
                 </div>
               </div>
             );
@@ -285,11 +285,12 @@ function AttractionsCard({ attractions }: { attractions: Attraction[] }) {
               <img
                 src={place.photo}
                 alt={place.name}
+                loading="lazy"
                 className="w-14 h-14 rounded-xl object-cover flex-shrink-0 border border-gray-100 dark:border-white/8"
               />
             ) : (
               <div className="w-14 h-14 rounded-xl bg-gray-100 dark:bg-white/5 flex-shrink-0 flex items-center justify-center">
-                <MapPin size={16} className="text-gray-300 dark:text-white/20" />
+                <MapPin size={16} className="text-gray-300 dark:text-white/55" />
               </div>
             )}
             <div className="min-w-0 flex-1">
@@ -303,7 +304,7 @@ function AttractionsCard({ attractions }: { attractions: Attraction[] }) {
                 </p>
               )}
               {place.vicinity && (
-                <p className="text-[11px] text-gray-400 dark:text-white/25 line-clamp-1 mt-0.5">
+                <p className="text-[11px] text-gray-500 dark:text-white/55 line-clamp-1 mt-0.5">
                   {place.vicinity}
                 </p>
               )}
@@ -489,7 +490,7 @@ function CityHubContent({ cityNum }: { cityNum: number }) {
 
   if (isCityLoading) {
     return (
-      <main className="min-h-screen bg-gray-50 dark:bg-[#1c1c1e]">
+      <div className="min-h-screen bg-gray-50 dark:bg-[#1c1c1e]">
         <div className="skeleton h-72 w-full" />
         <div className="max-w-7xl mx-auto px-6 py-8 grid lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 flex flex-col gap-4">
@@ -503,7 +504,7 @@ function CityHubContent({ cityNum }: { cityNum: number }) {
             <div className="skeleton h-72 w-full rounded-3xl" />
           </div>
         </div>
-      </main>
+      </div>
     );
   }
 
@@ -512,7 +513,7 @@ function CityHubContent({ cityNum }: { cityNum: number }) {
   // ── 렌더 ─────────────────────────────────────────────────────────────────
 
   return (
-    <main className="min-h-screen bg-gray-50 dark:bg-[#1c1c1e]">
+    <div className="min-h-screen bg-gray-50 dark:bg-[#1c1c1e]">
       {/* PlacesService attribution용 숨겨진 div */}
       <div ref={attractionsDivRef} className="hidden" />
 
@@ -561,13 +562,13 @@ function CityHubContent({ cityNum }: { cityNum: number }) {
                 className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
                   activeTab === 'posts'
                     ? 'bg-white dark:bg-[#2c2c2e] text-gray-900 dark:text-white/90 shadow-sm'
-                    : 'text-gray-400 dark:text-white/30 hover:text-gray-700 dark:hover:text-white/60'
+                    : 'text-gray-500 dark:text-white/55 hover:text-gray-700 dark:hover:text-white/60'
                 }`}
               >
                 <MessageSquare size={14} />
                 여행 이야기
                 {posts.length > 0 && (
-                  <span className="text-xs font-normal text-gray-400 dark:text-white/30">{posts.length}</span>
+                  <span className="text-xs font-normal text-gray-500 dark:text-white/55">{posts.length}</span>
                 )}
               </button>
               <button
@@ -575,7 +576,7 @@ function CityHubContent({ cityNum }: { cityNum: number }) {
                 className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
                   activeTab === 'chat'
                     ? 'bg-white dark:bg-[#2c2c2e] text-gray-900 dark:text-white/90 shadow-sm'
-                    : 'text-gray-400 dark:text-white/30 hover:text-gray-700 dark:hover:text-white/60'
+                    : 'text-gray-500 dark:text-white/55 hover:text-gray-700 dark:hover:text-white/60'
                 }`}
               >
                 <MessagesSquare size={14} />
@@ -602,7 +603,7 @@ function CityHubContent({ cityNum }: { cityNum: number }) {
               )}
 
               {!isPostsLoading && posts.length === 0 && (
-                <div className="bg-white dark:bg-[#2c2c2e] rounded-3xl p-16 flex flex-col items-center gap-3 text-gray-300 dark:text-white/20 border border-gray-100 dark:border-white/8">
+                <div className="bg-white dark:bg-[#2c2c2e] rounded-3xl p-16 flex flex-col items-center gap-3 text-gray-300 dark:text-white/55 border border-gray-100 dark:border-white/8">
                   <MessageSquare size={40} strokeWidth={1.5} />
                   <p className="text-sm text-center">
                     {city.cityName}에 대한 첫 번째 이야기를 남겨보세요
@@ -626,16 +627,16 @@ function CityHubContent({ cityNum }: { cityNum: number }) {
                     <h3 className="text-sm font-bold text-gray-900 dark:text-white/90 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors line-clamp-1">
                       {post.title}
                     </h3>
-                    <p className="text-sm text-gray-500 dark:text-white/40 line-clamp-2 leading-relaxed">
+                    <p className="text-sm text-gray-500 dark:text-white/55 line-clamp-2 leading-relaxed">
                       {post.content}
                     </p>
                     <div className="flex items-center justify-between mt-1">
-                      <div className="flex items-center gap-2 text-xs text-gray-400 dark:text-white/30">
+                      <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-white/55">
                         <span className="font-medium text-gray-600 dark:text-white/50">{post.user.name}</span>
                         <span>·</span>
                         <span>{formatRelativeDate(post.createdAt)}</span>
                       </div>
-                      <div className="flex items-center gap-3 text-xs text-gray-400 dark:text-white/30">
+                      <div className="flex items-center gap-3 text-xs text-gray-500 dark:text-white/55">
                         <span className="flex items-center gap-1"><Eye size={12} />{post.viewCount}</span>
                         <span className="flex items-center gap-1"><Heart size={12} />{post.likeCount}</span>
                       </div>
@@ -707,14 +708,14 @@ function CityHubContent({ cityNum }: { cityNum: number }) {
               </div>
               <button
                 onClick={closeModal}
-                className="w-8 h-8 rounded-xl flex items-center justify-center text-gray-400 hover:text-gray-700 hover:bg-gray-100 dark:text-white/30 dark:hover:text-white/70 dark:hover:bg-white/8 transition-all cursor-pointer"
+                className="w-8 h-8 rounded-xl flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-gray-100 dark:text-white/55 dark:hover:text-white/70 dark:hover:bg-white/8 transition-all cursor-pointer"
               >
                 <X size={16} />
               </button>
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold text-gray-500 dark:text-white/40">제목</label>
+              <label className="text-xs font-semibold text-gray-500 dark:text-white/55">제목</label>
               <input
                 type="text"
                 value={modalTitle}
@@ -726,7 +727,7 @@ function CityHubContent({ cityNum }: { cityNum: number }) {
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold text-gray-500 dark:text-white/40">내용</label>
+              <label className="text-xs font-semibold text-gray-500 dark:text-white/55">내용</label>
               <textarea
                 value={modalContent}
                 onChange={(e) => setModalContent(e.target.value)}
@@ -737,8 +738,8 @@ function CityHubContent({ cityNum }: { cityNum: number }) {
             </div>
 
             <div className="flex flex-col gap-2">
-              <label className="text-xs font-semibold text-gray-500 dark:text-white/40">
-                이미지 <span className="font-normal text-gray-400 dark:text-white/25">(선택 · 최대 5장)</span>
+              <label className="text-xs font-semibold text-gray-500 dark:text-white/55">
+                이미지 <span className="font-normal text-gray-500 dark:text-white/55">(선택 · 최대 5장)</span>
               </label>
               {modalImages.length > 0 && (
                 <div className="flex gap-2 flex-wrap">
@@ -757,7 +758,7 @@ function CityHubContent({ cityNum }: { cityNum: number }) {
                 </div>
               )}
               {modalImages.length < 5 && (
-                <label className="flex items-center gap-2 w-fit px-3 py-2 rounded-xl border border-dashed border-gray-300 dark:border-white/15 text-xs text-gray-500 dark:text-white/35 hover:border-rose-400 hover:text-rose-500 dark:hover:border-rose-500/40 dark:hover:text-rose-400 transition-all cursor-pointer">
+                <label className="flex items-center gap-2 w-fit px-3 py-2 rounded-xl border border-dashed border-gray-300 dark:border-white/15 text-xs text-gray-500 dark:text-white/55 hover:border-rose-400 hover:text-rose-500 dark:hover:border-rose-500/40 dark:hover:text-rose-400 transition-all cursor-pointer">
                   <ImagePlus size={14} />
                   사진 추가
                   <input
@@ -780,7 +781,7 @@ function CityHubContent({ cityNum }: { cityNum: number }) {
           </div>
         </div>
       )}
-    </main>
+    </div>
   );
 }
 

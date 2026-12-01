@@ -37,7 +37,7 @@ const SkeletonCard = () => (
 
 // 스켈레톤 — hydration 전 전체 페이지 레이아웃 유지용
 const SkeletonPage = () => (
-  <main className="min-h-screen bg-gray-50 dark:bg-[#1c1c1e]">
+  <div className="min-h-screen bg-gray-50 dark:bg-[#1c1c1e]">
     <div className="max-w-2xl mx-auto px-4 py-12 flex flex-col gap-8">
       {/* 프로필 */}
       <div className="bg-white dark:bg-[#2c2c2e] rounded-3xl p-6 border border-gray-100 dark:border-white/8 shadow-sm flex items-center gap-4">
@@ -70,7 +70,7 @@ const SkeletonPage = () => (
         <SkeletonCard />
       </div>
     </div>
-  </main>
+  </div>
 );
 
 const NEST_URL = process.env.NEXT_PUBLIC_NEST_URL ?? 'http://localhost:3001';
@@ -244,7 +244,7 @@ const MyPageClient = () => {
   if (!token) return null;
 
   return (
-    <main className="min-h-screen bg-gray-50 dark:bg-[#1c1c1e]">
+    <div className="min-h-screen bg-gray-50 dark:bg-[#1c1c1e]">
       <div className="max-w-2xl mx-auto px-4 py-12 flex flex-col gap-8">
 
         {/* 프로필 섹션 */}
@@ -299,7 +299,7 @@ const MyPageClient = () => {
                 <button
                   type="button"
                   onClick={() => setEditName(generateNickname())}
-                  className="shrink-0 flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-gray-400 hover:text-[#2563EB] dark:text-white/30 dark:hover:text-[#60A5FA] transition-colors cursor-pointer"
+                  className="shrink-0 flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-gray-500 hover:text-[#2563EB] dark:text-white/55 dark:hover:text-[#60A5FA] transition-colors cursor-pointer"
                   title="닉네임 자동 생성"
                 >
                   <Shuffle size={12} />
@@ -311,7 +311,7 @@ const MyPageClient = () => {
                 {userName ?? '사용자'}
               </h1>
             )}
-            <p className="text-sm text-gray-400 dark:text-white/35 mt-0.5 truncate">{userEmail}</p>
+            <p className="text-sm text-gray-500 dark:text-white/55 mt-0.5 truncate">{userEmail}</p>
           </div>
 
           {/* 편집 / 저장 버튼 */}
@@ -330,7 +330,7 @@ const MyPageClient = () => {
               <button
                 type="button"
                 onClick={() => setIsEditingProfile(false)}
-                className="w-8 h-8 rounded-xl border border-gray-200 dark:border-white/8 flex items-center justify-center text-gray-400 hover:text-gray-700 dark:hover:text-white/70 transition-all cursor-pointer"
+                className="w-8 h-8 rounded-xl border border-gray-200 dark:border-white/8 flex items-center justify-center text-gray-500 hover:text-gray-700 dark:hover:text-white/70 transition-all cursor-pointer"
               >
                 <X size={14} />
               </button>
@@ -339,7 +339,7 @@ const MyPageClient = () => {
             <button
               type="button"
               onClick={handleEditProfileOpen}
-              className="w-8 h-8 rounded-xl border border-gray-200 dark:border-white/8 flex items-center justify-center text-gray-400 hover:text-[#2563EB] hover:border-[#DBEAFE] dark:hover:border-white/20 transition-all cursor-pointer flex-shrink-0"
+              className="w-8 h-8 rounded-xl border border-gray-200 dark:border-white/8 flex items-center justify-center text-gray-500 hover:text-[#2563EB] hover:border-[#DBEAFE] dark:hover:border-white/20 transition-all cursor-pointer flex-shrink-0"
               title="프로필 수정"
             >
               <Pencil size={13} />
@@ -361,7 +361,7 @@ const MyPageClient = () => {
             <h2 className="text-base font-bold text-gray-900 dark:text-white/90">
               내 일정
               {!isLoading && (
-                <span className="ml-2 text-sm font-normal text-gray-400 dark:text-white/30">
+                <span className="ml-2 text-sm font-normal text-gray-500 dark:text-white/55">
                   {plans.length}개
                 </span>
               )}
@@ -382,7 +382,7 @@ const MyPageClient = () => {
 
           {/* 빈 상태 */}
           {!isLoading && plans.length === 0 && (
-            <div className="bg-white dark:bg-[#2c2c2e] rounded-2xl border border-gray-100 dark:border-white/8 p-12 flex flex-col items-center gap-3 text-gray-300 dark:text-white/20">
+            <div className="bg-white dark:bg-[#2c2c2e] rounded-2xl border border-gray-100 dark:border-white/8 p-12 flex flex-col items-center gap-3 text-gray-300 dark:text-white/55">
               <PlaneTakeoff size={40} strokeWidth={1.5} />
               <span className="text-sm">아직 저장된 일정이 없습니다</span>
             </div>
@@ -406,7 +406,7 @@ const MyPageClient = () => {
           ))}
         </section>
       </div>
-    </main>
+    </div>
   );
 };
 

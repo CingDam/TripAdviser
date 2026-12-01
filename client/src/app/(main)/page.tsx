@@ -7,13 +7,13 @@ import FAQ from '@/components/main/FAQ';
 
 export default function Home() {
   return (
-    <main>
+    <div>
       <HeroBanner />
       <HowItWorks />
       <PopularCities />
       <Community />
       <ExchangeRate />
       <FAQ />
-    </main>
+    </div>
   );
 }

@@ -58,12 +58,12 @@ const ExchangeRate = () => {
         <div className="flex items-end justify-between mb-8">
           <div>
             <h2 className="text-3xl font-extrabold text-gray-900 dark:text-white">오늘의 환율</h2>
-            <p className="text-gray-500 dark:text-white/40 mt-2">실시간 환율 기준 (참고용 — 실제 거래 시 은행 고시 환율과 다를 수 있음)</p>
+            <p className="text-gray-500 dark:text-white/55 mt-2">실시간 환율 기준 (참고용 — 실제 거래 시 은행 고시 환율과 다를 수 있음)</p>
           </div>
           <button
             onClick={fetchRates}
             disabled={loading}
-            className="flex items-center gap-1.5 text-xs text-gray-400 dark:text-white/30 hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors disabled:opacity-40 cursor-pointer"
+            className="flex items-center gap-1.5 min-h-11 px-2 -mr-2 text-xs text-gray-500 dark:text-white/55 hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors disabled:opacity-40 cursor-pointer"
           >
             <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
             {updatedAt ? `${updatedAt} 갱신` : '로드 중...'}
@@ -84,12 +84,12 @@ const ExchangeRate = () => {
                   >
                     <div className="flex items-center gap-1.5">
                       <span className="text-xl">{currency.flag}</span>
-                      <span className="text-xs font-bold text-gray-400 dark:text-white/30">{code}</span>
+                      <span className="text-xs font-bold text-gray-500 dark:text-white/55">{code}</span>
                     </div>
                     <div className="text-lg font-extrabold text-gray-900 dark:text-white mt-1">
                       {rate === '-' || rate === '0' ? '-' : `₩${rate}`}
                     </div>
-                    <div className="text-[11px] text-gray-400 dark:text-white/30 truncate">{currency.name}</div>
+                    <div className="text-[11px] text-gray-500 dark:text-white/55 truncate">{currency.name}</div>
                   </div>
                 );
               })}

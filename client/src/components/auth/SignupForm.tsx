@@ -155,14 +155,14 @@ export default function SignupForm() {
               <h1 className="text-xl font-black tracking-tight text-[#0f172a] dark:text-white">
                 Plan<span className="bg-gradient-to-r from-[#2563EB] to-[#0EA5E9] bg-clip-text text-transparent">it</span>
               </h1>
-              <p className="text-sm text-[#0f172a]/40 dark:text-white/35 mt-0.5">AI와 함께하는 스마트한 여행 계획</p>
+              <p className="text-sm text-[#0f172a]/65 dark:text-white/55 mt-0.5">AI와 함께하는 스마트한 여행 계획</p>
             </div>
           </div>
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             {/* 이름 */}
             <div>
-              <label className="block text-xs font-semibold text-[#0f172a]/50 dark:text-white/40 mb-1.5">닉네임</label>
+              <label className="block text-xs font-semibold text-[#0f172a]/65 dark:text-white/55 mb-1.5">닉네임</label>
               <div className="flex gap-2">
                 <input
                   type="text"
@@ -188,7 +188,7 @@ export default function SignupForm() {
 
             {/* 이메일 + 인증코드 발송 */}
             <div>
-              <label className="block text-xs font-semibold text-[#0f172a]/50 dark:text-white/40 mb-1.5">이메일</label>
+              <label className="block text-xs font-semibold text-[#0f172a]/65 dark:text-white/55 mb-1.5">이메일</label>
               <div className="flex gap-2">
                 <input
                   type="email"
@@ -252,7 +252,7 @@ export default function SignupForm() {
 
             {/* 비밀번호 — 이메일 인증 후에만 활성화 */}
             <div>
-              <label className="block text-xs font-semibold text-[#0f172a]/50 dark:text-white/40 mb-1.5">비밀번호</label>
+              <label className="block text-xs font-semibold text-[#0f172a]/65 dark:text-white/55 mb-1.5">비밀번호</label>
               <div className="relative">
                 <input
                   type={showPw ? 'text' : 'password'}
@@ -268,7 +268,7 @@ export default function SignupForm() {
                   type="button"
                   onClick={() => setShowPw(!showPw)}
                   disabled={verifyStep !== 'verified'}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#0f172a]/35 dark:text-white/30 hover:text-[#0f172a]/70 dark:hover:text-white/60 disabled:opacity-30 transition-colors cursor-pointer"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-lg text-[#0f172a]/65 dark:text-white/55 hover:text-[#0f172a]/70 dark:hover:text-white/60 disabled:opacity-30 transition-colors cursor-pointer"
                   aria-label={showPw ? '비밀번호 숨기기' : '비밀번호 보기'}
                 >
                   {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -279,7 +279,7 @@ export default function SignupForm() {
                   {PW_REQUIREMENTS.map((req, i) => (
                     <li
                       key={req.label}
-                      className={`flex items-center gap-1.5 text-xs transition-colors ${pwMet[i] ? 'text-emerald-500 dark:text-emerald-400' : 'text-[#0f172a]/35 dark:text-white/30'}`}
+                      className={`flex items-center gap-1.5 text-xs transition-colors ${pwMet[i] ? 'text-emerald-500 dark:text-emerald-400' : 'text-[#0f172a]/65 dark:text-white/55'}`}
                     >
                       {pwMet[i] ? <Check size={12} strokeWidth={3} /> : <X size={12} strokeWidth={3} />}
                       {req.label}
@@ -291,7 +291,7 @@ export default function SignupForm() {
 
             {/* 비밀번호 확인 */}
             <div>
-              <label className="block text-xs font-semibold text-[#0f172a]/50 dark:text-white/40 mb-1.5">비밀번호 확인</label>
+              <label className="block text-xs font-semibold text-[#0f172a]/65 dark:text-white/55 mb-1.5">비밀번호 확인</label>
               <div className="relative">
                 <input
                   type={showPwConfirm ? 'text' : 'password'}
@@ -311,7 +311,7 @@ export default function SignupForm() {
                   type="button"
                   onClick={() => setShowPwConfirm(!showPwConfirm)}
                   disabled={verifyStep !== 'verified'}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#0f172a]/35 dark:text-white/30 hover:text-[#0f172a]/70 dark:hover:text-white/60 disabled:opacity-30 transition-colors cursor-pointer"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center rounded-lg text-[#0f172a]/65 dark:text-white/55 hover:text-[#0f172a]/70 dark:hover:text-white/60 disabled:opacity-30 transition-colors cursor-pointer"
                   aria-label={showPwConfirm ? '비밀번호 숨기기' : '비밀번호 보기'}
                 >
                   {showPwConfirm ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -331,11 +331,11 @@ export default function SignupForm() {
               type="submit"
               size="lg"
               disabled={!canSubmit}
-              className="w-full mt-2 bg-[#2563EB] text-white hover:bg-[#1D4ED8] dark:bg-[#3B82F6] dark:hover:bg-[#60A5FA] shadow-md shadow-[#2563EB]/25 dark:shadow-[#3B82F6]/20"
+              className="w-full mt-2 bg-[#2563EB] text-white hover:bg-[#1D4ED8] dark:bg-[#2563EB] dark:hover:bg-[#1D4ED8] shadow-md shadow-[#2563EB]/25 dark:shadow-[#3B82F6]/20"
             >
               {loading ? '가입 중...' : '회원가입'}
             </Button>
-            <p className="text-center text-xs text-[#0f172a]/40 dark:text-white/30">
+            <p className="text-center text-xs text-[#0f172a]/65 dark:text-white/55">
               가입하면 <Link href="/terms" className="underline hover:text-[#2563EB]">이용약관</Link>과{' '}
               <Link href="/privacy" className="underline hover:text-[#2563EB]">개인정보 처리방침</Link>에 동의하게 됩니다.
             </p>
@@ -343,13 +343,13 @@ export default function SignupForm() {
 
           <div className="flex items-center gap-3 my-5">
             <div className="flex-1 h-px bg-[#DBEAFE]/60 dark:bg-white/8" />
-            <span className="text-xs text-[#0f172a]/35 dark:text-white/25 shrink-0">또는 소셜 계정으로 시작</span>
+            <span className="text-xs text-[#0f172a]/65 dark:text-white/55 shrink-0">또는 소셜 계정으로 시작</span>
             <div className="flex-1 h-px bg-[#DBEAFE]/60 dark:bg-white/8" />
           </div>
 
           <SocialLoginButtons />
 
-          <p className="text-center text-sm text-[#0f172a]/40 dark:text-white/30 mt-6">
+          <p className="text-center text-sm text-[#0f172a]/65 dark:text-white/55 mt-6">
             이미 계정이 있으신가요?{' '}
             <Link href="/login" className="font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:underline">
               로그인

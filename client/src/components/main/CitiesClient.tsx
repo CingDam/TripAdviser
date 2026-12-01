@@ -38,7 +38,7 @@ const CitiesClient = ({ cities }: { cities: CityDto[] }) => {
               }`}
           >
             {region.label}
-            <span className={`ml-1.5 text-xs ${activeRegion === region.label ? 'text-white/70' : 'text-gray-400 dark:text-white/25'}`}>
+            <span className={`ml-1.5 text-xs ${activeRegion === region.label ? 'text-white/70' : 'text-gray-500 dark:text-white/55'}`}>
               {region.count}
             </span>
           </button>
@@ -47,7 +47,7 @@ const CitiesClient = ({ cities }: { cities: CityDto[] }) => {
 
       {/* 도시 그리드 */}
       {filtered.length === 0 ? (
-        <div className="py-20 text-center text-gray-400 dark:text-white/30 text-sm">
+        <div className="py-20 text-center text-gray-500 dark:text-white/55 text-sm">
           해당 지역의 도시가 없습니다
         </div>
       ) : (

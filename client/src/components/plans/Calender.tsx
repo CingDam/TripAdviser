@@ -125,13 +125,13 @@ const Calendar = ({ onDatesConfirmed }: { onDatesConfirmed?: () => void }) => {
               ? 'border-[#2563EB] dark:border-[#3B82F6] ring-2 ring-[#DBEAFE] dark:ring-[#2563EB]/20'
               : 'border-[#DBEAFE] dark:border-white/10'}`}
         >
-          <div className="text-[10px] text-gray-400 dark:text-white/30 font-medium">출발일</div>
+          <div className="text-[10px] text-gray-500 dark:text-white/55 font-medium">출발일</div>
           <div className="text-sm font-semibold text-gray-900 dark:text-white/80 mt-0.5">
             {range?.from ? format(range.from, 'M월 d일 (eee)', { locale: ko }) : '날짜 선택'}
           </div>
         </button>
 
-        <div className="flex flex-col items-center justify-center text-gray-300 dark:text-white/20 text-xs">
+        <div className="flex flex-col items-center justify-center text-gray-300 dark:text-white/55 text-xs">
           <span>→</span>
           {nights !== null && (
             <span className="text-[10px] font-semibold text-[#2563EB] dark:text-[#60A5FA] whitespace-nowrap">
@@ -147,7 +147,7 @@ const Calendar = ({ onDatesConfirmed }: { onDatesConfirmed?: () => void }) => {
               ? 'border-[#2563EB] dark:border-[#3B82F6] ring-2 ring-[#DBEAFE] dark:ring-[#2563EB]/20'
               : 'border-[#DBEAFE] dark:border-white/10'}`}
         >
-          <div className="text-[10px] text-gray-400 dark:text-white/30 font-medium">도착일</div>
+          <div className="text-[10px] text-gray-500 dark:text-white/55 font-medium">도착일</div>
           <div className="text-sm font-semibold text-gray-900 dark:text-white/80 mt-0.5">
             {range?.to ? format(range.to, 'M월 d일 (eee)', { locale: ko }) : '날짜 선택'}
           </div>
@@ -166,7 +166,7 @@ const Calendar = ({ onDatesConfirmed }: { onDatesConfirmed?: () => void }) => {
           <div className="flex items-center justify-between mb-2">
             <button
               onClick={() => setMonth(subMonths(month, 1))}
-              className="w-9 h-9 flex items-center justify-center rounded-xl text-gray-400 hover:bg-[#EFF6FF] hover:text-[#2563EB] dark:hover:bg-white/8 dark:hover:text-[#60A5FA] transition-colors cursor-pointer text-lg"
+              className="w-9 h-9 flex items-center justify-center rounded-xl text-gray-500 hover:bg-[#EFF6FF] hover:text-[#2563EB] dark:hover:bg-white/8 dark:hover:text-[#60A5FA] transition-colors cursor-pointer text-lg"
             >
               ‹
             </button>
@@ -177,12 +177,12 @@ const Calendar = ({ onDatesConfirmed }: { onDatesConfirmed?: () => void }) => {
               className="flex items-center gap-1 px-3 py-1.5 rounded-xl text-sm font-bold text-gray-800 dark:text-white/85 hover:bg-[#EFF6FF] dark:hover:bg-white/8 transition-colors cursor-pointer"
             >
               {format(month, 'yyyy년 M월')}
-              <span className={`text-[10px] text-gray-400 transition-transform duration-200 ${showMonthPicker ? 'rotate-180' : ''}`}>▾</span>
+              <span className={`text-[10px] text-gray-500 transition-transform duration-200 ${showMonthPicker ? 'rotate-180' : ''}`}>▾</span>
             </button>
 
             <button
               onClick={() => setMonth(addMonths(month, 1))}
-              className="w-9 h-9 flex items-center justify-center rounded-xl text-gray-400 hover:bg-[#EFF6FF] hover:text-[#2563EB] dark:hover:bg-white/8 dark:hover:text-[#60A5FA] transition-colors cursor-pointer text-lg"
+              className="w-9 h-9 flex items-center justify-center rounded-xl text-gray-500 hover:bg-[#EFF6FF] hover:text-[#2563EB] dark:hover:bg-white/8 dark:hover:text-[#60A5FA] transition-colors cursor-pointer text-lg"
             >
               ›
             </button>
@@ -195,7 +195,7 @@ const Calendar = ({ onDatesConfirmed }: { onDatesConfirmed?: () => void }) => {
               <div className="flex items-center justify-between mb-2 px-1">
                 <button
                   onClick={() => setMonth(new Date(month.getFullYear() - 1, month.getMonth(), 1))}
-                  className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:bg-[#EFF6FF] hover:text-[#2563EB] dark:hover:bg-white/8 transition-colors cursor-pointer"
+                  className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-500 hover:bg-[#EFF6FF] hover:text-[#2563EB] dark:hover:bg-white/8 transition-colors cursor-pointer"
                 >
                   ‹
                 </button>
@@ -204,7 +204,7 @@ const Calendar = ({ onDatesConfirmed }: { onDatesConfirmed?: () => void }) => {
                 </span>
                 <button
                   onClick={() => setMonth(new Date(month.getFullYear() + 1, month.getMonth(), 1))}
-                  className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:bg-[#EFF6FF] hover:text-[#2563EB] dark:hover:bg-white/8 transition-colors cursor-pointer"
+                  className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-500 hover:bg-[#EFF6FF] hover:text-[#2563EB] dark:hover:bg-white/8 transition-colors cursor-pointer"
                 >
                   ›
                 </button>
@@ -222,7 +222,7 @@ const Calendar = ({ onDatesConfirmed }: { onDatesConfirmed?: () => void }) => {
                       }}
                       className={`py-2 rounded-xl text-sm font-medium transition-colors cursor-pointer
                         ${selected
-                          ? 'bg-[#2563EB] dark:bg-[#3B82F6] text-white font-semibold'
+                          ? 'bg-[#2563EB] dark:bg-[#2563EB] text-white font-semibold'
                           : 'text-gray-600 dark:text-white/60 hover:bg-[#EFF6FF] dark:hover:bg-white/8 hover:text-[#2563EB] dark:hover:text-[#93C5FD]'
                         }`}
                     >
@@ -237,7 +237,7 @@ const Calendar = ({ onDatesConfirmed }: { onDatesConfirmed?: () => void }) => {
           {/* 요일 */}
           <div className="grid grid-cols-7 mb-1">
             {WEEKDAYS.map((d) => (
-              <div key={d} className="text-center text-[0.65rem] font-semibold text-gray-400 dark:text-white/25 py-1">
+              <div key={d} className="text-center text-[0.65rem] font-semibold text-gray-500 dark:text-white/55 py-1">
                 {d}
               </div>
             ))}
@@ -259,7 +259,7 @@ const Calendar = ({ onDatesConfirmed }: { onDatesConfirmed?: () => void }) => {
               if (inRange)       cellBg = 'bg-[#EFF6FF] dark:bg-[rgba(96,165,250,0.13)]';
 
               let btnStyle = 'text-gray-700 dark:text-white/65 hover:bg-[#EFF6FF] dark:hover:bg-white/8 hover:text-[#2563EB] dark:hover:text-[#93C5FD]';
-              if (start || end)  btnStyle = 'bg-[#2563EB] dark:bg-[#3B82F6] text-white font-semibold';
+              if (start || end)  btnStyle = 'bg-[#2563EB] dark:bg-[#2563EB] text-white font-semibold';
               if (inRange)       btnStyle = 'text-[#2563EB] dark:text-[#93C5FD]';
               if (today && !start && !end) btnStyle += ' font-bold';
               if (outside || past) btnStyle = 'text-gray-300 dark:text-white/18 cursor-not-allowed';

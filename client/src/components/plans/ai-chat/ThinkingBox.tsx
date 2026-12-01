@@ -29,7 +29,7 @@ export default function ThinkingBox({ steps, ms, loading }: { steps: ThinkingSte
     <div className="w-full rounded-xl bg-[#EFF6FF]/60 dark:bg-white/[0.03] border border-[#DBEAFE] dark:border-white/[0.06] overflow-hidden">
       <button
         onClick={() => setExpanded((v) => !v)}
-        className="w-full flex items-center justify-between px-3 py-2 text-xs text-[#0f172a]/50 dark:text-zinc-400 hover:bg-[#DBEAFE]/30 dark:hover:bg-white/[0.05] transition-colors cursor-pointer"
+        className="w-full flex items-center justify-between px-3 py-2 text-xs text-[#0f172a]/65 dark:text-zinc-400 hover:bg-[#DBEAFE]/30 dark:hover:bg-white/[0.05] transition-colors cursor-pointer"
       >
         <span className="flex items-center gap-2">
           {loading ? (
@@ -51,7 +51,7 @@ export default function ThinkingBox({ steps, ms, loading }: { steps: ThinkingSte
               <div className="flex-1 min-w-0">
                 <span className="text-[#0f172a]/70 dark:text-zinc-300">{s.label}</span>
                 {s.summary && (
-                  <span className={`ml-1.5 ${s.ok === false ? 'text-red-500 dark:text-red-400' : 'text-[#0f172a]/40 dark:text-zinc-500'}`}>
+                  <span className={`ml-1.5 ${s.ok === false ? 'text-red-500 dark:text-red-400' : 'text-[#0f172a]/65 dark:text-zinc-400'}`}>
                     · {s.summary}
                   </span>
                 )}

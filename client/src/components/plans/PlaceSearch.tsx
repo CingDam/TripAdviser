@@ -61,7 +61,7 @@ const PlaceSearch = ({ mode, onSelect, resultMaxHeight = 'max-h-40' }: PlaceSear
               className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer
                 ${transitType === t
                   ? 'bg-white dark:bg-[#3a3a3c] text-gray-900 dark:text-white shadow-sm'
-                  : 'text-gray-400 dark:text-white/30 hover:text-gray-600 dark:hover:text-white/50'
+                  : 'text-gray-500 dark:text-white/55 hover:text-gray-600 dark:hover:text-white/50'
                 }`}
             >
               {t === 'airport' ? <Plane size={12} /> : <Train size={12} />}
@@ -83,7 +83,7 @@ const PlaceSearch = ({ mode, onSelect, resultMaxHeight = 'max-h-40' }: PlaceSear
         <button
           onClick={searchPlaces}
           disabled={isSearching}
-          className="px-3 py-2 rounded-xl bg-[#2563EB] dark:bg-[#3B82F6] text-white hover:bg-[#1D4ED8] transition-colors cursor-pointer disabled:opacity-50"
+          className="px-3 py-2 rounded-xl bg-[#2563EB] dark:bg-[#2563EB] text-white hover:bg-[#1D4ED8] transition-colors cursor-pointer disabled:opacity-50"
         >
           {isSearching ? (
             <div className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
@@ -103,7 +103,7 @@ const PlaceSearch = ({ mode, onSelect, resultMaxHeight = 'max-h-40' }: PlaceSear
               className="flex flex-col items-start px-3 py-2.5 rounded-xl hover:bg-[#EFF6FF] dark:hover:bg-white/5 transition-colors cursor-pointer text-left border border-gray-100 dark:border-white/8"
             >
               <span className="text-xs font-semibold text-gray-800 dark:text-white/80">{place.name}</span>
-              <span className="text-[10px] text-gray-400 dark:text-white/30 truncate w-full">{place.formatted_address}</span>
+              <span className="text-[10px] text-gray-500 dark:text-white/55 truncate w-full">{place.formatted_address}</span>
             </button>
           ))}
         </div>

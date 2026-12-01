@@ -62,7 +62,7 @@ export default function AttachedPlanCard({ plan, isOwnPost, isCloning, onClone }
           <h3 className="text-sm font-bold text-gray-900 dark:text-white/90 truncate">
             {plan.planName}
           </h3>
-          <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-white/40">
+          <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-white/55">
             {plan.city && <span>{plan.city.cityName} · {plan.city.country}</span>}
             {period && plan.city && <span className="text-gray-300 dark:text-white/15">·</span>}
             {period && <span>{period}</span>}
@@ -99,12 +99,12 @@ export default function AttachedPlanCard({ plan, isOwnPost, isCloning, onClone }
               >
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-bold text-[#2563EB] dark:text-[#60A5FA]">Day {dayIdx + 1}</span>
-                  <span className="text-xs text-gray-500 dark:text-white/40">{date}</span>
-                  <span className="text-[11px] text-gray-400 dark:text-white/30">· {items.length}개</span>
+                  <span className="text-xs text-gray-500 dark:text-white/55">{date}</span>
+                  <span className="text-[11px] text-gray-500 dark:text-white/55">· {items.length}개</span>
                 </div>
                 <ChevronRight
                   size={14}
-                  className={`text-gray-400 dark:text-white/30 transition-transform duration-200 ${isOpen ? 'rotate-90' : ''}`}
+                  className={`text-gray-500 dark:text-white/55 transition-transform duration-200 ${isOpen ? 'rotate-90' : ''}`}
                 />
               </button>
               {isOpen && (
@@ -122,7 +122,7 @@ export default function AttachedPlanCard({ plan, isOwnPost, isCloning, onClone }
                           {item.locationName ?? '이름 없음'}
                         </span>
                         {item.address && (
-                          <span className="text-[11px] text-gray-400 dark:text-white/30 truncate">
+                          <span className="text-[11px] text-gray-500 dark:text-white/55 truncate">
                             {item.address}
                           </span>
                         )}

@@ -123,7 +123,7 @@ export const Header = () => {
             {/* 다크모드 토글 */}
             <button
               onClick={toggle}
-              className="w-9 h-9 flex items-center justify-center rounded-xl text-[#0f172a]/40 dark:text-white/40 hover:text-[#0f172a] dark:hover:text-white hover:bg-[#EFF6FF] dark:hover:bg-white/8 transition-all duration-200 cursor-pointer"
+              className="w-9 h-9 flex items-center justify-center rounded-xl text-[#0f172a]/65 dark:text-white/55 hover:text-[#0f172a] dark:hover:text-white hover:bg-[#EFF6FF] dark:hover:bg-white/8 transition-all duration-200 cursor-pointer"
               aria-label="테마 전환"
             >
               {theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}
@@ -136,7 +136,7 @@ export const Header = () => {
                 <div className="relative" ref={notiRef}>
                   <button
                     onClick={() => { setNotiOpen((v) => !v); if (!notiOpen) markAllRead(); }}
-                    className="relative w-9 h-9 flex items-center justify-center rounded-xl text-[#0f172a]/40 dark:text-white/40 hover:text-[#0f172a] dark:hover:text-white hover:bg-[#EFF6FF] dark:hover:bg-white/8 transition-all duration-200 cursor-pointer"
+                    className="relative w-9 h-9 flex items-center justify-center rounded-xl text-[#0f172a]/65 dark:text-white/55 hover:text-[#0f172a] dark:hover:text-white hover:bg-[#EFF6FF] dark:hover:bg-white/8 transition-all duration-200 cursor-pointer"
                     aria-label="알림"
                   >
                     <Bell size={16} />
@@ -153,7 +153,7 @@ export const Header = () => {
                           <button
                             type="button"
                             onClick={clearAll}
-                            className="text-xs text-gray-400 dark:text-white/30 hover:text-gray-600 dark:hover:text-white/50 transition-colors cursor-pointer"
+                            className="text-xs text-gray-500 dark:text-white/55 hover:text-gray-600 dark:hover:text-white/50 transition-colors cursor-pointer"
                           >
                             모두 지우기
                           </button>
@@ -161,7 +161,7 @@ export const Header = () => {
                       </div>
                       <div className="max-h-80 overflow-y-auto">
                         {notifications.length === 0 ? (
-                          <div className="py-10 flex flex-col items-center gap-2 text-gray-300 dark:text-white/20">
+                          <div className="py-10 flex flex-col items-center gap-2 text-gray-300 dark:text-white/55">
                             <Bell size={28} strokeWidth={1.5} />
                             <span className="text-xs">새 알림이 없습니다</span>
                           </div>
@@ -180,12 +180,12 @@ export const Header = () => {
                                   <span className="font-semibold text-[#0f172a] dark:text-white/90">{n.actorName}</span>
                                   {n.type === 'like' ? '님이 좋아요를 눌렀습니다' : '님이 댓글을 달았습니다'}
                                 </p>
-                                <p className="text-xs text-[#0f172a]/40 dark:text-white/30 truncate mt-0.5">{n.communityTitle}</p>
+                                <p className="text-xs text-[#0f172a]/65 dark:text-white/55 truncate mt-0.5">{n.communityTitle}</p>
                               </div>
                               <button
                                 type="button"
                                 onClick={(e) => { e.stopPropagation(); dismiss(n.id); }}
-                                className="opacity-0 group-hover:opacity-100 text-gray-300 dark:text-white/20 hover:text-gray-500 dark:hover:text-white/50 transition-all cursor-pointer"
+                                className="opacity-0 group-hover:opacity-100 text-gray-300 dark:text-white/55 hover:text-gray-500 dark:hover:text-white/50 transition-all cursor-pointer"
                               >
                                 <X size={12} />
                               </button>
@@ -212,14 +212,14 @@ export const Header = () => {
                 {/* 유저네임 클릭 시 마이페이지로 이동 */}
                 <Link
                   href="/mypage"
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm text-[#0f172a]/50 dark:text-white/45 hover:text-[#0f172a] dark:hover:text-white hover:bg-[#EFF6FF] dark:hover:bg-white/8 transition-all duration-200"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm text-[#0f172a]/65 dark:text-white/55 hover:text-[#0f172a] dark:hover:text-white hover:bg-[#EFF6FF] dark:hover:bg-white/8 transition-all duration-200"
                 >
                   <UserCircle size={16} />
                   {userName}
                 </Link>
                 <button
                   onClick={handleLogout}
-                  className="flex items-center gap-1 px-3 py-1.5 rounded-xl text-sm font-medium text-[#0f172a]/35 dark:text-white/35 hover:text-red-500 dark:hover:text-red-400 hover:bg-[#EFF6FF] dark:hover:bg-white/8 transition-all duration-200 cursor-pointer"
+                  className="flex items-center gap-1 px-3 py-1.5 rounded-xl text-sm font-medium text-[#0f172a]/65 dark:text-white/55 hover:text-red-500 dark:hover:text-red-400 hover:bg-[#EFF6FF] dark:hover:bg-white/8 transition-all duration-200 cursor-pointer"
                 >
                   <LogOut size={14} />
                   로그아웃
@@ -229,7 +229,7 @@ export const Header = () => {
               <>
                 <Link
                   href="/login"
-                  className="px-4 py-1.5 rounded-xl text-sm font-medium text-[#0f172a]/50 dark:text-white/45 hover:text-[#0f172a] dark:hover:text-white hover:bg-[#EFF6FF] dark:hover:bg-white/8 transition-all duration-200"
+                  className="px-4 py-1.5 rounded-xl text-sm font-medium text-[#0f172a]/65 dark:text-white/55 hover:text-[#0f172a] dark:hover:text-white hover:bg-[#EFF6FF] dark:hover:bg-white/8 transition-all duration-200"
                 >
                   로그인
                 </Link>
@@ -248,13 +248,15 @@ export const Header = () => {
           <div className="lg:hidden flex flex-1 items-center justify-end gap-1.5">
             <button
               onClick={toggle}
-              className="w-9 h-9 flex items-center justify-center rounded-xl text-[#0f172a]/40 dark:text-white/40 hover:bg-[#EFF6FF] dark:hover:bg-white/8 transition-colors cursor-pointer"
+              className="w-9 h-9 flex items-center justify-center rounded-xl text-[#0f172a]/65 dark:text-white/55 hover:bg-[#EFF6FF] dark:hover:bg-white/8 transition-colors cursor-pointer"
               aria-label="테마 전환"
             >
               {theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}
             </button>
             <button
               onClick={() => setMenuOpen(!menuOpen)}
+              aria-label={menuOpen ? '메뉴 닫기' : '메뉴 열기'}
+              aria-expanded={menuOpen}
               className="w-9 h-9 flex items-center justify-center rounded-xl bg-[#EFF6FF] dark:bg-white/8 text-[#0f172a]/60 dark:text-white/60 hover:bg-[#DBEAFE]/50 dark:hover:bg-white/12 transition-colors cursor-pointer"
             >
               {menuOpen ? <X size={18} /> : <Menu size={18} />}
@@ -263,8 +265,9 @@ export const Header = () => {
         </div>
       </header>
 
-      {/* 모바일 오버레이 메뉴 */}
+      {/* 모바일 오버레이 메뉴 — 닫혀 있을 땐 inert로 탭 이동·화면낭독기에서 빠진다(투명도만 0이면 보이지 않는 링크에 포커스가 간다) */}
       <div
+        inert={!menuOpen}
         className={`
           fixed inset-0 z-40 lg:hidden transition-all duration-300
           ${menuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}
@@ -276,6 +279,8 @@ export const Header = () => {
         />
 
         <div
+          role="navigation"
+          aria-label="모바일 메뉴"
           className={`
             absolute top-[72px] left-4 right-4 rounded-2xl overflow-hidden
             bg-white/97 dark:bg-[#2c2c2e]/95 backdrop-blur-2xl
@@ -322,7 +327,7 @@ export const Header = () => {
                 <Link
                   href="/mypage"
                   onClick={() => setMenuOpen(false)}
-                  className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm text-[#0f172a]/50 dark:text-white/45 hover:text-[#0f172a] dark:hover:text-white hover:bg-[#EFF6FF] dark:hover:bg-white/8 transition-all"
+                  className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm text-[#0f172a]/65 dark:text-white/55 hover:text-[#0f172a] dark:hover:text-white hover:bg-[#EFF6FF] dark:hover:bg-white/8 transition-all"
                 >
                   <UserCircle size={15} />
                   {userEmail}

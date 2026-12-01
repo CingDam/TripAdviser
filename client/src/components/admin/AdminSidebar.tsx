@@ -41,7 +41,7 @@ export default function AdminSidebar() {
             className={`flex shrink-0 items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium whitespace-nowrap transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-[#2563EB] ${
               active
                 ? 'bg-[#EFF6FF] text-[#2563EB] dark:bg-white/8 dark:text-[#60A5FA]'
-                : 'text-[#0f172a]/55 hover:bg-[#EFF6FF]/60 hover:text-[#0f172a] dark:text-white/40 dark:hover:bg-white/5 dark:hover:text-white/80'
+                : 'text-[#0f172a]/65 hover:bg-[#EFF6FF]/60 hover:text-[#0f172a] dark:text-white/55 dark:hover:bg-white/5 dark:hover:text-white/80'
             }`}
           >
             <Icon size={16} />

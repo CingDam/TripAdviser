@@ -1,26 +1,26 @@
 // 첫 화면의 일정 화면 모형 — 실제 일정 페이지의 구성(날짜 탭·시간대 순서·이동수단·지도 핀·챗봇 제안)을
 // 정적 HTML로 축소해 보여준다. 스크린샷 이미지 대신 HTML이라 다크모드·해상도에 그대로 맞는다.
 
-type Stop =
-  | { kind: 'place'; no: number; time: string; name: string; tag: string }
-  | { kind: 'move'; mode: '도보' | '전철' | '버스'; text: string };
+import { Bus, Footprints, TramFront, type LucideIcon } from 'lucide-react';
 
-// 하루 일정 예시 — 아사쿠사 → 우에노 → 아키하바라 (실제 이동수단 기준)
+type Mode = '도보' | '전철' | '버스';
+type Stop =
+  | { kind: 'place'; no: number; slot: string; name: string; tag: string }
+  | { kind: 'move'; mode: Mode; text: string };
+
+// 하루 일정 예시 — 실제 일정 카드처럼 AI 정렬이 붙인 시간대 배지와 '다음까지' 이동 줄을 보여준다
 const DAY: Stop[] = [
-  { kind: 'place', no: 1, time: '09:30', name: '센소지', tag: '관광지' },
-  { kind: 'move', mode: '도보', text: '6분' },
-  { kind: 'place', no: 2, time: '11:00', name: '아사쿠사 규카츠', tag: '점심' },
-  { kind: 'move', mode: '전철', text: '긴자선 · 아사쿠사 → 우에노 5분' },
-  { kind: 'place', no: 3, time: '13:30', name: '우에노 공원', tag: '공원' },
-  { kind: 'move', mode: '전철', text: 'JR 야마노테선 · 우에노 → 아키하바라 4분' },
-  { kind: 'place', no: 4, time: '16:00', name: '아키하바라 전자상가', tag: '쇼핑' },
+  { kind: 'place', no: 1, slot: '오전', name: '센소지', tag: '관광지' },
+  { kind: 'move', mode: '도보', text: '다음까지 도보 약 6분' },
+  { kind: 'place', no: 2, slot: '점심', name: '아사쿠사 규카츠', tag: '식당' },
+  { kind: 'move', mode: '전철', text: '다음까지 전철 · 약 2.2km' },
+  { kind: 'place', no: 3, slot: '오후', name: '우에노 공원', tag: '관광지' },
+  { kind: 'move', mode: '전철', text: '다음까지 전철 · 약 1.9km' },
+  { kind: 'place', no: 4, slot: '저녁', name: '아키하바라 전자상가', tag: '쇼핑' },
 ];
 
-const MODE_STYLE: Record<'도보' | '전철' | '버스', string> = {
-  도보: 'bg-[#ECFDF5] text-[#047857] dark:bg-emerald-500/15 dark:text-emerald-300',
-  전철: 'bg-[#EFF6FF] text-[#1D4ED8] dark:bg-[#2563EB]/20 dark:text-[#93C5FD]',
-  버스: 'bg-[#FFF7ED] text-[#C2410C] dark:bg-orange-500/15 dark:text-orange-300',
-};
+// 실제 일정 카드와 같은 아이콘
+const MODE_ICON: Record<Mode, LucideIcon> = { 도보: Footprints, 전철: TramFront, 버스: Bus };
 
 // 지도 위 핀 위치(%) — DAY의 장소 순서와 같다
 const PINS = [
@@ -33,7 +33,7 @@ const PINS = [
 const PlanPreview = () => (
   <div
     role="img"
-    aria-label="일정 화면 예시: 도쿄 1일차, 센소지에서 아키하바라까지 네 곳을 시간 순서로 정렬하고 구간마다 도보·전철 이동을 표시한 모습"
+    aria-label="일정 화면 예시: 도쿄 Day 1, 센소지에서 아키하바라까지 네 곳을 오전·점심·오후·저녁 순서로 정렬하고 구간마다 도보·전철 이동을 표시한 모습"
     className="relative"
   >
     <div className="rounded-3xl border border-[#DBEAFE] dark:border-white/10 bg-white dark:bg-[#2c2c2e] shadow-xl shadow-[#2563EB]/[0.06] dark:shadow-black/30 overflow-hidden">
@@ -41,12 +41,12 @@ const PlanPreview = () => (
       <div className="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-[#DBEAFE]/60 dark:border-white/8">
         <div className="min-w-0">
           <p className="text-sm font-bold truncate">도쿄 3박 4일</p>
-          <p className="text-xs text-[#0f172a]/45 dark:text-white/40">3월 14일 – 3월 17일</p>
+          <p className="text-xs text-[#0f172a]/65 dark:text-white/55">3월 14일 – 3월 17일</p>
         </div>
         <div className="flex gap-1 text-xs font-semibold shrink-0">
-          <span className="px-2.5 py-1 rounded-lg bg-[#2563EB] text-white">1일차</span>
-          <span className="px-2.5 py-1 rounded-lg text-[#0f172a]/45 dark:text-white/40">2일차</span>
-          <span className="hidden sm:inline px-2.5 py-1 rounded-lg text-[#0f172a]/45 dark:text-white/40">3일차</span>
+          <span className="px-2.5 py-1 rounded-lg bg-[#2563EB] text-white">Day 1</span>
+          <span className="px-2.5 py-1 rounded-lg text-[#0f172a]/65 dark:text-white/55">Day 2</span>
+          <span className="hidden sm:inline px-2.5 py-1 rounded-lg text-[#0f172a]/65 dark:text-white/55">Day 3</span>
         </div>
       </div>
 
@@ -64,15 +64,17 @@ const PlanPreview = () => (
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold truncate">{s.name}</p>
-                  <p className="text-[11px] text-[#0f172a]/45 dark:text-white/40">{s.tag}</p>
+                  <p className="text-[11px] text-[#0f172a]/65 dark:text-white/55">{s.tag}</p>
                 </div>
-                <span className="text-xs font-medium tabular-nums text-[#0f172a]/55 dark:text-white/50">{s.time}</span>
+                <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-[#DBEAFE] text-[#1D4ED8] dark:bg-[#2563EB]/20 dark:text-[#93C5FD]">{s.slot}</span>
               </li>
             ) : (
-              <li key={i} className="flex items-center gap-2 pl-4 py-0.5">
-                <span className="w-px h-4 bg-[#DBEAFE] dark:bg-white/10 mx-[7px]" />
-                <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-md ${MODE_STYLE[s.mode]}`}>{s.mode}</span>
-                <span className="text-[11px] text-[#0f172a]/50 dark:text-white/45 truncate">{s.text}</span>
+              <li key={i} className="flex items-center gap-2 pl-[22px] py-0.5 text-[11px] text-[#0f172a]/60 dark:text-white/55">
+                {(() => {
+                  const Icon = MODE_ICON[s.mode];
+                  return <Icon size={12} aria-hidden />;
+                })()}
+                <span className="truncate">{s.text}</span>
               </li>
             ),
           )}
@@ -113,8 +115,8 @@ const PlanPreview = () => (
     {/* 챗봇 제안 카드 — 넓은 화면에서만 모형 위에 겹친다 */}
     <div className="hidden md:block absolute -bottom-6 -right-4 w-60 rounded-2xl border border-[#DBEAFE] dark:border-white/10 bg-white dark:bg-[#343436] shadow-lg shadow-black/[0.06] p-4">
       <p className="text-xs font-semibold text-[#2563EB] dark:text-[#60A5FA]">AI 챗봇</p>
-      <p className="mt-1 text-sm leading-snug">아키하바라 근처 저녁 식당 3곳을 찾았어요. 동선 끝에 붙일까요?</p>
-      <span className="mt-3 inline-flex px-3 py-1.5 rounded-lg bg-[#2563EB] text-white text-xs font-semibold">3곳 추가</span>
+      <p className="mt-1 text-sm leading-snug">아키하바라 근처 저녁 식당 3곳을 찾았어요. 어느 날에 추가할까요?</p>
+      <span className="mt-3 inline-flex px-3 py-1.5 rounded-lg bg-[#2563EB] text-white text-xs font-semibold">3개 추가</span>
     </div>
   </div>
 );

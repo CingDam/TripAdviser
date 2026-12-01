@@ -18,7 +18,7 @@ export default function AiBubble({ text }: { text: string }) {
           ),
           em: ({ children }) => <em className="italic">{children}</em>,
           del: ({ children }) => (
-            <del className="text-[#0f172a]/45 dark:text-zinc-500">{children}</del>
+            <del className="text-[#0f172a]/65 dark:text-zinc-400">{children}</del>
           ),
           // 헤딩 — 챗봇 맥락이라 큰 차이만 두고 컴팩트하게
           h1: ({ children }) => (

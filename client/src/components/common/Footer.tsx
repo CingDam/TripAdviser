@@ -20,7 +20,7 @@ const FOOTER_LINKS = {
 
 const Footer = () => {
   return (
-    <footer className="bg-[#0f172a] dark:bg-[#1c1c1e] text-[#DBEAFE]/50 dark:text-white/40 border-t border-[#DBEAFE]/10 dark:border-white/6">
+    <footer className="bg-[#0f172a] dark:bg-[#1c1c1e] text-[#DBEAFE]/75 dark:text-white/55 border-t border-[#DBEAFE]/10 dark:border-white/6">
       <div className="max-w-7xl mx-auto px-4 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b border-[#DBEAFE]/10 dark:border-white/6">
 
@@ -34,12 +34,12 @@ const Footer = () => {
                 Plan<span className="bg-gradient-to-r from-[#60A5FA] to-[#38BDF8] bg-clip-text text-transparent">it</span>
               </span>
             </div>
-            <p className="text-sm leading-relaxed text-gray-500 dark:text-white/35">
+            <p className="text-sm leading-relaxed text-[#DBEAFE]/75 dark:text-white/55">
               도시와 날짜를 고르면 날짜별 동선까지<br />정리해 주는 여행 일정 플래너
             </p>
             <div className="flex gap-2 mt-4">
               <Link href="/contact" aria-label="문의하기" className="w-8 h-8 rounded-lg bg-[#DBEAFE]/10 dark:bg-white/6 flex items-center justify-center hover:bg-[#DBEAFE]/20 dark:hover:bg-white/12 transition-colors">
-                <Mail size={14} className="text-[#DBEAFE]/60 dark:text-white/50" />
+                <Mail size={14} className="text-[#DBEAFE]/75 dark:text-white/55" />
               </Link>
             </div>
           </div>
@@ -47,13 +47,13 @@ const Footer = () => {
           {/* 링크 그룹 */}
           {Object.entries(FOOTER_LINKS).map(([title, links]) => (
             <div key={title}>
-              <h4 className="text-sm font-semibold text-[#EFF6FF]/80 dark:text-white/70 mb-3">{title}</h4>
+              <h2 className="text-sm font-semibold text-[#EFF6FF]/80 dark:text-white/70 mb-3">{title}</h2>
               <ul className="flex flex-col gap-2">
                 {links.map(({ label, href }) => (
                   <li key={label}>
                     <Link
                       href={href}
-                      className="text-sm text-[#DBEAFE]/40 dark:text-white/35 hover:text-[#60A5FA] dark:hover:text-[#60A5FA] transition-colors"
+                      className="text-sm text-[#DBEAFE]/75 dark:text-white/55 hover:text-[#60A5FA] dark:hover:text-[#60A5FA] transition-colors"
                     >
                       {label}
                     </Link>
@@ -65,7 +65,7 @@ const Footer = () => {
         </div>
 
         {/* 카피라이트 */}
-        <div className="pt-6 flex flex-col md:flex-row items-center justify-between gap-2 text-xs text-[#DBEAFE]/25 dark:text-white/20">
+        <div className="pt-6 flex flex-col md:flex-row items-center justify-between gap-2 text-xs text-[#DBEAFE]/60 dark:text-white/55">
           <span>© 2026 Planit. All rights reserved.</span>
         </div>
       </div>

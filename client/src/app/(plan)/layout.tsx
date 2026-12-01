@@ -22,7 +22,7 @@ const ExitConfirmModal = ({
       <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-2">
         저장하지 않고 나가시겠습니까?
       </h2>
-      <p className="text-sm text-gray-400 dark:text-white/40 mb-6">
+      <p className="text-sm text-gray-500 dark:text-white/55 mb-6">
         지금까지 추가한 장소가 모두 초기화됩니다.
       </p>
       <div className="flex gap-2">

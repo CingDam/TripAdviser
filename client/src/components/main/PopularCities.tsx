@@ -32,7 +32,7 @@ const PopularCities = async () => {
         <div className="flex items-end justify-between mb-10">
           <div>
             <h2 className="text-3xl font-extrabold text-gray-900 dark:text-white">인기 여행지</h2>
-            <p className="text-gray-500 dark:text-white/40 mt-2">
+            <p className="text-gray-500 dark:text-white/55 mt-2">
               지금 가장 많이 계획되고 있는 도시들이에요
             </p>
           </div>

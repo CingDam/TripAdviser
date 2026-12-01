@@ -257,7 +257,7 @@ export default function CommunityDetailClient({ id }: Props) {
 
   if (isLoading) {
     return (
-      <main className="min-h-screen bg-white dark:bg-[#1c1c1e]">
+      <div className="min-h-screen bg-white dark:bg-[#1c1c1e]">
         <div className="max-w-3xl mx-auto px-4 py-12 flex flex-col gap-6">
           <div className="skeleton h-8 w-24 rounded-xl" />
           <div className="bg-white dark:bg-[#2c2c2e] rounded-3xl p-8 flex flex-col gap-4 border border-[#2563EB]/20 dark:border-white/8">
@@ -270,7 +270,7 @@ export default function CommunityDetailClient({ id }: Props) {
             </div>
           </div>
         </div>
-      </main>
+      </div>
     );
   }
 
@@ -280,13 +280,13 @@ export default function CommunityDetailClient({ id }: Props) {
   const totalComments = comments.reduce((acc, c) => acc + 1 + c.replies.length, 0);
 
   return (
-    <main className="min-h-screen bg-white dark:bg-[#1c1c1e]">
+    <div className="min-h-screen bg-white dark:bg-[#1c1c1e]">
       <div className="max-w-3xl mx-auto px-4 py-12 flex flex-col gap-6">
 
         {/* 뒤로가기 */}
         <button
           onClick={() => router.push('/community')}
-          className="flex items-center gap-1.5 text-sm text-gray-400 dark:text-white/30 hover:text-gray-700 dark:hover:text-white/70 transition-colors w-fit cursor-pointer"
+          className="flex items-center gap-1.5 text-sm text-gray-500 dark:text-white/55 hover:text-gray-700 dark:hover:text-white/70 transition-colors w-fit cursor-pointer"
         >
           <ArrowLeft size={15} />
           목록으로
@@ -309,12 +309,12 @@ export default function CommunityDetailClient({ id }: Props) {
 
           {/* 작성자·날짜·조회수 */}
           <div className="flex items-center justify-between pb-5 border-b border-gray-100 dark:border-white/8">
-            <div className="flex items-center gap-2 text-sm text-gray-400 dark:text-white/35">
+            <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-white/55">
               <span className="font-semibold text-gray-600 dark:text-white/60">{post.user.name}</span>
               <span>·</span>
               <span>{formatDateTime(post.createdAt)}</span>
             </div>
-            <span className="flex items-center gap-1 text-xs text-gray-400 dark:text-white/30">
+            <span className="flex items-center gap-1 text-xs text-gray-500 dark:text-white/55">
               <Eye size={12} />
               {post.viewCount}
             </span>
@@ -344,6 +344,7 @@ export default function CommunityDetailClient({ id }: Props) {
                   key={img.imageNum}
                   src={img.imageUrl}
                   alt="첨부 이미지"
+                  loading="lazy"
                   className="w-full rounded-2xl object-cover border border-[#2563EB]/20 dark:border-white/8"
                 />
               ))}
@@ -358,7 +359,7 @@ export default function CommunityDetailClient({ id }: Props) {
               className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-sm font-semibold transition-all cursor-pointer border
                 ${liked
                   ? 'border-[#2563EB] text-[#2563EB] bg-[#2563EB]/10 dark:border-[#60A5FA]/50 dark:text-[#60A5FA] dark:bg-[#60A5FA]/10'
-                  : 'border-[#DBEAFE] text-[#0f172a]/40 hover:border-[#2563EB] hover:text-[#2563EB] dark:border-white/8 dark:text-white/30 dark:hover:border-[#60A5FA]/40 dark:hover:text-[#60A5FA]'
+                  : 'border-[#DBEAFE] text-[#0f172a]/65 hover:border-[#2563EB] hover:text-[#2563EB] dark:border-white/8 dark:text-white/55 dark:hover:border-[#60A5FA]/40 dark:hover:text-[#60A5FA]'
                 }`}
             >
               <Heart size={14} className={liked ? 'fill-current' : ''} />
@@ -393,7 +394,7 @@ export default function CommunityDetailClient({ id }: Props) {
                 <button
                   type="button"
                   onClick={() => setReportTarget({ type: 'post', id: post.communityNum })}
-                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold text-gray-300 hover:text-red-400 dark:text-white/20 dark:hover:text-red-400 transition-colors cursor-pointer"
+                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold text-gray-500 hover:text-red-400 dark:text-white/55 dark:hover:text-red-400 transition-colors cursor-pointer"
                 >
                   <Flag size={11} />
                   신고
@@ -408,13 +409,13 @@ export default function CommunityDetailClient({ id }: Props) {
           <h2 className="text-sm font-bold text-gray-900 dark:text-white/90 flex items-center gap-2">
             <MessageSquare size={15} />
             댓글
-            <span className="text-gray-400 dark:text-white/30 font-normal">{totalComments}</span>
+            <span className="text-gray-500 dark:text-white/55 font-normal">{totalComments}</span>
           </h2>
 
           {/* 댓글 목록 */}
           <div className="flex flex-col gap-3">
             {comments.length === 0 && (
-              <p className="text-sm text-gray-400 dark:text-white/25 text-center py-8">
+              <p className="text-sm text-gray-500 dark:text-white/55 text-center py-8">
                 첫 번째 댓글을 남겨보세요
               </p>
             )}
@@ -454,7 +455,7 @@ export default function CommunityDetailClient({ id }: Props) {
                 {/* 대댓글 목록 — 펼쳐진 상태에서만 표시 */}
                 {expandedReplies.has(comment.commentNum) && comment.replies.map((reply) => (
                   <div key={reply.commentNum} className="ml-8 flex items-start gap-2">
-                    <ChevronRight size={12} className="text-gray-300 dark:text-white/20 mt-3.5 flex-shrink-0" />
+                    <ChevronRight size={12} className="text-gray-300 dark:text-white/55 mt-3.5 flex-shrink-0" />
                     <div className="flex-1">
                       <CommentItem
                         comment={reply}
@@ -472,7 +473,7 @@ export default function CommunityDetailClient({ id }: Props) {
                 {/* 대댓글 입력창 */}
                 {replyTarget === comment.commentNum && token && (
                   <div className="ml-8 flex items-start gap-2">
-                    <ChevronRight size={12} className="text-gray-300 dark:text-white/20 mt-3.5 flex-shrink-0" />
+                    <ChevronRight size={12} className="text-gray-300 dark:text-white/55 mt-3.5 flex-shrink-0" />
                     <div className="flex-1 flex gap-2">
                       <textarea
                         value={replyText}
@@ -542,7 +543,7 @@ export default function CommunityDetailClient({ id }: Props) {
               </Button>
             </div>
           ) : (
-            <div className="bg-white dark:bg-[#2c2c2e] rounded-2xl border border-[#2563EB]/20 dark:border-white/8 px-5 py-4 text-sm text-gray-400 dark:text-white/30 text-center">
+            <div className="bg-white dark:bg-[#2c2c2e] rounded-2xl border border-[#2563EB]/20 dark:border-white/8 px-5 py-4 text-sm text-gray-500 dark:text-white/55 text-center">
               댓글을 작성하려면{' '}
               <button
                 onClick={() => router.push('/login')}
@@ -576,16 +577,16 @@ export default function CommunityDetailClient({ id }: Props) {
               </div>
               <button
                 onClick={() => { setReportTarget(null); setReportReason(''); }}
-                className="w-8 h-8 rounded-xl flex items-center justify-center text-gray-400 hover:text-gray-700 hover:bg-gray-100 dark:text-white/30 dark:hover:text-white/70 dark:hover:bg-white/8 transition-all cursor-pointer"
+                className="w-8 h-8 rounded-xl flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-gray-100 dark:text-white/55 dark:hover:text-white/70 dark:hover:bg-white/8 transition-all cursor-pointer"
               >
                 <X size={16} />
               </button>
             </div>
-            <p className="text-sm text-gray-500 dark:text-white/40 leading-relaxed">
+            <p className="text-sm text-gray-500 dark:text-white/55 leading-relaxed">
               부적절한 콘텐츠를 신고해 주세요. 검토 후 조치하겠습니다.
             </p>
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold text-gray-500 dark:text-white/40">신고 사유 (선택)</label>
+              <label className="text-xs font-semibold text-gray-500 dark:text-white/55">신고 사유 (선택)</label>
               <textarea
                 value={reportReason}
                 onChange={(e) => setReportReason(e.target.value)}
@@ -625,14 +626,14 @@ export default function CommunityDetailClient({ id }: Props) {
               <h2 className="text-base font-bold text-gray-900 dark:text-white/90">게시글 수정</h2>
               <button
                 onClick={() => setIsEditOpen(false)}
-                className="w-8 h-8 rounded-xl flex items-center justify-center text-gray-400 hover:text-gray-700 hover:bg-gray-100 dark:text-white/30 dark:hover:text-white/70 dark:hover:bg-white/8 transition-all cursor-pointer"
+                className="w-8 h-8 rounded-xl flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-gray-100 dark:text-white/55 dark:hover:text-white/70 dark:hover:bg-white/8 transition-all cursor-pointer"
               >
                 <X size={16} />
               </button>
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold text-gray-500 dark:text-white/40">제목</label>
+              <label className="text-xs font-semibold text-gray-500 dark:text-white/55">제목</label>
               <input
                 type="text"
                 value={editTitle}
@@ -643,7 +644,7 @@ export default function CommunityDetailClient({ id }: Props) {
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold text-gray-500 dark:text-white/40">내용</label>
+              <label className="text-xs font-semibold text-gray-500 dark:text-white/55">내용</label>
               <textarea
                 value={editContent}
                 onChange={(e) => setEditContent(e.target.value)}
@@ -661,6 +662,6 @@ export default function CommunityDetailClient({ id }: Props) {
           </div>
         </div>
       )}
-    </main>
+    </div>
   );
 }

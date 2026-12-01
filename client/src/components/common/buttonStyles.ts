@@ -9,10 +9,10 @@ export type Size = 'sm' | 'md' | 'lg';
 // ghost: 최소 강조 (취소, 닫기)
 // danger: 삭제·초기화
 export const VARIANT_STYLES: Record<Variant, string> = {
-  primary:   'bg-[#2563EB] text-white hover:bg-[#1D4ED8] dark:bg-[#3B82F6] dark:text-white dark:hover:bg-[#60A5FA]',
+  primary:   'bg-[#2563EB] text-white hover:bg-[#1D4ED8] dark:bg-[#2563EB] dark:text-white dark:hover:bg-[#1D4ED8]',
   secondary: 'border border-[#DBEAFE] text-[#0f172a]/70 hover:bg-[#EFF6FF] dark:border-white/10 dark:text-white/50 dark:hover:bg-white/8',
-  ghost:     'text-[#0f172a]/45 hover:text-[#0f172a] hover:bg-[#EFF6FF] dark:text-white/30 dark:hover:text-white/70 dark:hover:bg-white/8',
-  danger:    'border border-[#DBEAFE] text-[#0f172a]/40 hover:border-red-300 hover:text-red-500 dark:border-white/10 dark:text-white/40 dark:hover:border-red-500/40 dark:hover:text-red-400',
+  ghost:     'text-[#0f172a]/65 hover:text-[#0f172a] hover:bg-[#EFF6FF] dark:text-white/55 dark:hover:text-white/70 dark:hover:bg-white/8',
+  danger:    'border border-[#DBEAFE] text-[#0f172a]/65 hover:border-red-300 hover:text-red-500 dark:border-white/10 dark:text-white/55 dark:hover:border-red-500/40 dark:hover:text-red-400',
 };
 
 export const SIZE_STYLES: Record<Size, string> = {

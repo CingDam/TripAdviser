@@ -110,14 +110,14 @@ export default function CommunityWriteModal({ isOpen, onClose, cities, onPosted 
           <button
             type="button"
             onClick={resetAndClose}
-            className="w-8 h-8 rounded-xl flex items-center justify-center text-gray-400 hover:text-gray-700 hover:bg-gray-100 dark:text-white/30 dark:hover:text-white/70 dark:hover:bg-white/8 transition-all cursor-pointer"
+            className="w-8 h-8 rounded-xl flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-gray-100 dark:text-white/55 dark:hover:text-white/70 dark:hover:bg-white/8 transition-all cursor-pointer"
           >
             <X size={16} />
           </button>
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-semibold text-gray-500 dark:text-white/40">제목</label>
+          <label className="text-xs font-semibold text-gray-500 dark:text-white/55">제목</label>
           <input
             type="text"
             value={modalTitle}
@@ -130,11 +130,11 @@ export default function CommunityWriteModal({ isOpen, onClose, cities, onPosted 
 
         {cities.length > 0 && (
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-gray-500 dark:text-white/40">
-              도시 <span className="font-normal text-gray-400 dark:text-white/25">(선택사항)</span>
+            <label className="text-xs font-semibold text-gray-500 dark:text-white/55">
+              도시 <span className="font-normal text-gray-500 dark:text-white/55">(선택사항)</span>
             </label>
             <div className="relative">
-              <MapPin size={13} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 dark:text-white/30 pointer-events-none" />
+              <MapPin size={13} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 dark:text-white/55 pointer-events-none" />
               <select
                 value={modalCityNum ?? ''}
                 onChange={(e) => setModalCityNum(e.target.value ? Number(e.target.value) : null)}
@@ -147,18 +147,18 @@ export default function CommunityWriteModal({ isOpen, onClose, cities, onPosted 
                   </option>
                 ))}
               </select>
-              <ChevronDown size={13} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-white/30 pointer-events-none" />
+              <ChevronDown size={13} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-white/55 pointer-events-none" />
             </div>
           </div>
         )}
 
         {myPlans.length > 0 && (
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-gray-500 dark:text-white/40">
-              내 일정 첨부 <span className="font-normal text-gray-400 dark:text-white/25">(선택사항 · 1개)</span>
+            <label className="text-xs font-semibold text-gray-500 dark:text-white/55">
+              내 일정 첨부 <span className="font-normal text-gray-500 dark:text-white/55">(선택사항 · 1개)</span>
             </label>
             <div className="relative">
-              <CalendarDays size={13} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 dark:text-white/30 pointer-events-none" />
+              <CalendarDays size={13} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 dark:text-white/55 pointer-events-none" />
               <select
                 value={modalPlanNum ?? ''}
                 onChange={(e) => setModalPlanNum(e.target.value ? Number(e.target.value) : null)}
@@ -174,13 +174,13 @@ export default function CommunityWriteModal({ isOpen, onClose, cities, onPosted 
                   );
                 })}
               </select>
-              <ChevronDown size={13} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-white/30 pointer-events-none" />
+              <ChevronDown size={13} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-white/55 pointer-events-none" />
             </div>
           </div>
         )}
 
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-semibold text-gray-500 dark:text-white/40">내용</label>
+          <label className="text-xs font-semibold text-gray-500 dark:text-white/55">내용</label>
           <textarea
             value={modalContent}
             onChange={(e) => setModalContent(e.target.value)}
@@ -191,8 +191,8 @@ export default function CommunityWriteModal({ isOpen, onClose, cities, onPosted 
         </div>
 
         <div className="flex flex-col gap-2">
-          <label className="text-xs font-semibold text-gray-500 dark:text-white/40">
-            이미지 <span className="font-normal text-gray-400 dark:text-white/25">(선택사항 · 최대 5장 · 각 5MB 이하)</span>
+          <label className="text-xs font-semibold text-gray-500 dark:text-white/55">
+            이미지 <span className="font-normal text-gray-500 dark:text-white/55">(선택사항 · 최대 5장 · 각 5MB 이하)</span>
           </label>
 
           {modalImages.length > 0 && (
@@ -218,7 +218,7 @@ export default function CommunityWriteModal({ isOpen, onClose, cities, onPosted 
           )}
 
           {modalImages.length < 5 && (
-            <label className="flex items-center gap-2 w-fit px-3 py-2 rounded-xl border border-dashed border-[#DBEAFE] dark:border-white/15 text-xs text-[#0f172a]/45 dark:text-white/35 hover:border-[#2563EB] hover:text-[#2563EB] dark:hover:border-[#60A5FA]/40 dark:hover:text-[#60A5FA] transition-all cursor-pointer">
+            <label className="flex items-center gap-2 w-fit px-3 py-2 rounded-xl border border-dashed border-[#DBEAFE] dark:border-white/15 text-xs text-[#0f172a]/65 dark:text-white/55 hover:border-[#2563EB] hover:text-[#2563EB] dark:hover:border-[#60A5FA]/40 dark:hover:text-[#60A5FA] transition-all cursor-pointer">
               <ImagePlus size={14} />
               사진 추가
               <input

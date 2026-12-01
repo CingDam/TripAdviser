@@ -127,16 +127,16 @@ const CommunityPostCard = memo(function CommunityPostCard({
         <h3 className="text-sm font-bold text-[#0f172a] dark:text-white/90 group-hover:text-[#2563EB] dark:group-hover:text-[#60A5FA] transition-colors line-clamp-1">
           {post.title}
         </h3>
-        <p className="text-sm text-[#0f172a]/50 dark:text-white/40 line-clamp-2 leading-relaxed">
+        <p className="text-sm text-[#0f172a]/65 dark:text-white/55 line-clamp-2 leading-relaxed">
           {post.content}
         </p>
         <div className="flex items-center justify-between mt-1">
-          <div className="flex items-center gap-2 text-xs text-gray-400 dark:text-white/30">
+          <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-white/55">
             <span className="font-medium text-gray-600 dark:text-white/50">{post.user.name}</span>
             <span>·</span>
             <span>{formatRelativeDate(post.createdAt)}</span>
           </div>
-          <div className="flex items-center gap-3 text-xs text-gray-400 dark:text-white/30">
+          <div className="flex items-center gap-3 text-xs text-gray-500 dark:text-white/55">
             <span className="flex items-center gap-1"><Eye size={12} />{post.viewCount}</span>
             <span className="flex items-center gap-1"><Heart size={12} />{post.likeCount}</span>
           </div>
@@ -290,13 +290,13 @@ export default function CommunityListClient({ initialPosts, initialCities }: Pro
   );
 
   return (
-    <main className="min-h-screen bg-white dark:bg-[#1c1c1e]">
+    <div className="min-h-screen bg-white dark:bg-[#1c1c1e]">
       <div className="max-w-7xl mx-auto px-6 py-10 flex flex-col gap-8">
 
         <div className="flex items-end justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white/90">커뮤니티</h1>
-            <p className="text-sm text-gray-400 dark:text-white/35 mt-1">여행자들의 이야기를 나눠보세요</p>
+            <p className="text-sm text-gray-500 dark:text-white/55 mt-1">여행자들의 이야기를 나눠보세요</p>
           </div>
           {token && (
             <Button variant="primary" onClick={() => setIsModalOpen(true)} className="flex items-center gap-1.5 flex-shrink-0">
@@ -335,7 +335,7 @@ export default function CommunityListClient({ initialPosts, initialCities }: Pro
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer
                   ${sort === 'latest'
                     ? 'bg-white dark:bg-[#3a3a3c] text-[#2563EB] dark:text-[#60A5FA] shadow-sm'
-                    : 'text-gray-400 dark:text-white/30 hover:text-gray-600 dark:hover:text-white/50'
+                    : 'text-gray-500 dark:text-white/55 hover:text-gray-700 dark:hover:text-white/75'
                   }`}
               >
                 <Clock size={12} />
@@ -347,7 +347,7 @@ export default function CommunityListClient({ initialPosts, initialCities }: Pro
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer
                   ${sort === 'popular'
                     ? 'bg-white dark:bg-[#3a3a3c] text-[#2563EB] dark:text-[#60A5FA] shadow-sm'
-                    : 'text-gray-400 dark:text-white/30 hover:text-gray-600 dark:hover:text-white/50'
+                    : 'text-gray-500 dark:text-white/55 hover:text-gray-700 dark:hover:text-white/75'
                   }`}
               >
                 <TrendingUp size={12} />
@@ -357,7 +357,7 @@ export default function CommunityListClient({ initialPosts, initialCities }: Pro
           </div>
 
           <div className="relative max-w-md">
-            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 dark:text-white/30 pointer-events-none" />
+            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 dark:text-white/55 pointer-events-none" />
             <input
               type="text"
               value={searchInput}
@@ -375,7 +375,7 @@ export default function CommunityListClient({ initialPosts, initialCities }: Pro
                 className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border
                   ${selectedCity === null
                     ? 'bg-[#2563EB] text-[#0f172a] border-[#2563EB] dark:bg-[#60A5FA] dark:border-[#60A5FA] dark:text-[#0f172a]'
-                    : 'bg-white text-[#0f172a]/50 border-[#DBEAFE] hover:border-[#2563EB] dark:bg-[#2c2c2e] dark:text-white/40 dark:border-white/8 dark:hover:border-white/20'
+                    : 'bg-white text-[#0f172a]/65 border-[#DBEAFE] hover:border-[#2563EB] dark:bg-[#2c2c2e] dark:text-white/55 dark:border-white/8 dark:hover:border-white/20'
                   }`}
               >
                 전체
@@ -388,7 +388,7 @@ export default function CommunityListClient({ initialPosts, initialCities }: Pro
                   className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border
                     ${selectedCity === city.cityName
                       ? 'bg-[#2563EB] text-[#0f172a] border-[#2563EB] dark:bg-[#60A5FA] dark:border-[#60A5FA] dark:text-[#0f172a]'
-                      : 'bg-white text-[#0f172a]/50 border-[#DBEAFE] hover:border-[#2563EB] hover:text-[#2563EB] dark:bg-[#2c2c2e] dark:text-white/40 dark:border-white/8 dark:hover:border-[#60A5FA]/40 dark:hover:text-[#60A5FA]'
+                      : 'bg-white text-[#0f172a]/65 border-[#DBEAFE] hover:border-[#2563EB] hover:text-[#2563EB] dark:bg-[#2c2c2e] dark:text-white/55 dark:border-white/8 dark:hover:border-[#60A5FA]/40 dark:hover:text-[#60A5FA]'
                     }`}
                 >
                   <MapPin size={10} />
@@ -409,7 +409,7 @@ export default function CommunityListClient({ initialPosts, initialCities }: Pro
             )}
 
             {!isLoading && filteredPosts.length === 0 && (
-              <div className="lg:col-span-2 bg-white dark:bg-[#2c2c2e] rounded-2xl border border-[#2563EB]/20 dark:border-white/8 p-16 flex flex-col items-center gap-3 text-[#0f172a]/20 dark:text-white/20">
+              <div className="lg:col-span-2 bg-white dark:bg-[#2c2c2e] rounded-2xl border border-[#2563EB]/20 dark:border-white/8 p-16 flex flex-col items-center gap-3 text-[#0f172a]/65 dark:text-white/55">
                 <MessageSquare size={40} strokeWidth={1.5} />
                 <span className="text-sm">
                   {searchInput ? '검색 결과가 없습니다' : '아직 게시글이 없습니다'}
@@ -429,7 +429,7 @@ export default function CommunityListClient({ initialPosts, initialCities }: Pro
           )}
           {isLoadingMore && (
             <div className="flex justify-center py-4">
-              <div className="flex items-center gap-2 text-sm text-gray-400 dark:text-white/30">
+              <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-white/55">
                 <div className="w-4 h-4 border-2 border-[#2563EB]/30 border-t-[#2563EB] rounded-full animate-spin" />
                 불러오는 중...
               </div>
@@ -444,6 +444,6 @@ export default function CommunityListClient({ initialPosts, initialCities }: Pro
         cities={cities}
         onPosted={loadPosts}
       />
-    </main>
+    </div>
   );
 }

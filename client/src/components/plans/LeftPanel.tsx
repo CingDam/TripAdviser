@@ -53,7 +53,7 @@ const LeftPanel = ({ initialQuery, city, isEdit, isDesktop, onDatesConfirmed }: 
         {tripLabel ? (
           <span className="text-sm font-semibold text-gray-900 dark:text-white/90 truncate">{tripLabel}</span>
         ) : (
-          <span className="text-sm text-gray-400 dark:text-white/30">여행지 미설정 — 검색으로 시작하세요</span>
+          <span className="text-sm text-gray-500 dark:text-white/55">여행지 미설정 — 검색으로 시작하세요</span>
         )}
       </div>
 
@@ -87,7 +87,7 @@ const LeftPanel = ({ initialQuery, city, isEdit, isDesktop, onDatesConfirmed }: 
             className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-xs font-semibold transition-colors cursor-pointer
               ${tab === id
                 ? 'text-[#2563EB] dark:text-[#60A5FA] border-b-2 border-[#2563EB] dark:border-[#60A5FA]'
-                : 'text-gray-400 dark:text-white/30 hover:text-gray-600 dark:hover:text-white/50'
+                : 'text-gray-500 dark:text-white/55 hover:text-gray-600 dark:hover:text-white/50'
               }`}
           >
             {icon}

@@ -10,12 +10,12 @@ export default function NoticePage() {
   return (
     <InfoPage title="공지사항">
       {NOTICES.length === 0 ? (
-        <p className="py-16 text-center text-gray-400 dark:text-white/30">등록된 공지사항이 없어요.</p>
+        <p className="py-16 text-center text-gray-500 dark:text-white/55">등록된 공지사항이 없어요.</p>
       ) : (
         <ul className="flex flex-col divide-y divide-gray-100 dark:divide-white/8 border-y border-gray-100 dark:border-white/8">
           {NOTICES.map((n) => (
             <li key={n.date + n.title} className="py-4">
-              <p className="text-xs text-gray-400 dark:text-white/30">{n.date}</p>
+              <p className="text-xs text-gray-500 dark:text-white/55">{n.date}</p>
               <p className="font-semibold text-gray-900 dark:text-white mt-1">{n.title}</p>
               <p className="mt-2 text-gray-600 dark:text-white/60 whitespace-pre-line">{n.body}</p>
             </li>

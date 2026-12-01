@@ -58,6 +58,8 @@ export default function PlanPageClient({ initialQuery, initialCenter, editPlanNu
 
   return (
     <div className="flex flex-col lg:flex-row w-full h-full bg-gray-50 dark:bg-[#252527]">
+      {/* 화면에는 패널 제목들이 있지만 페이지 전체 제목이 없어 화면낭독기용 h1만 둔다 */}
+      <h1 className="sr-only">{editPlanNum ? '여행 일정 수정' : '여행 일정 만들기'}</h1>
       {editPlanNum && <PlanEditLoader planNum={editPlanNum} />}
 
       {/* 3패널 영역 — 모바일은 absolute로 겹쳐 두고 visibility 토글, 데스크톱은 static으로 나란히 배치 */}
@@ -97,7 +99,7 @@ export default function PlanPageClient({ initialQuery, initialCenter, editPlanNu
               className={`flex-1 flex flex-col items-center justify-center gap-1 py-3 text-xs font-medium transition-colors cursor-pointer
                 ${isActive
                   ? 'text-gray-900 dark:text-[#60A5FA]'
-                  : 'text-gray-400 dark:text-white/30'
+                  : 'text-gray-500 dark:text-white/55'
                 }`}
             >
               {icon}

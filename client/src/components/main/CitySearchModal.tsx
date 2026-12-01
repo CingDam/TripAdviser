@@ -120,7 +120,7 @@ export const CitySearchModalContent = ({ isOpen, onClose }: Props) => {
           <h2 className="text-base font-bold text-gray-900 dark:text-white">어디로 떠나시나요?</h2>
           <button
             onClick={onClose}
-            className="text-gray-400 dark:text-white/30 hover:text-gray-700 dark:hover:text-white/70 transition-colors cursor-pointer"
+            className="text-gray-500 dark:text-white/55 hover:text-gray-700 dark:hover:text-white/70 transition-colors cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -129,7 +129,7 @@ export const CitySearchModalContent = ({ isOpen, onClose }: Props) => {
         {/* 검색 입력 */}
         <div className="p-4">
           <div className="flex items-center gap-3 px-4 py-3 rounded-xl border border-[#DBEAFE] dark:border-white/10 bg-[#EFF6FF]/40 dark:bg-white/5 focus-within:border-[#2563EB] focus-within:ring-2 focus-within:ring-[#2563EB]/20 dark:focus-within:ring-[#60A5FA]/20 transition-all">
-            <Search size={16} className="text-gray-400 dark:text-white/30 flex-shrink-0" />
+            <Search size={16} className="text-gray-500 dark:text-white/55 flex-shrink-0" />
             <input
               autoFocus
               value={input}
@@ -138,7 +138,7 @@ export const CitySearchModalContent = ({ isOpen, onClose }: Props) => {
               className="flex-1 bg-transparent text-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-white/25 outline-none"
             />
             {isLoading && (
-              <Loader2 size={14} className="animate-spin text-gray-400 dark:text-white/30 flex-shrink-0" />
+              <Loader2 size={14} className="animate-spin text-gray-500 dark:text-white/55 flex-shrink-0" />
             )}
           </div>
         </div>
@@ -161,7 +161,7 @@ export const CitySearchModalContent = ({ isOpen, onClose }: Props) => {
                       {s.placePrediction.structuredFormat.mainText.text}
                     </div>
                     {s.placePrediction.structuredFormat.secondaryText && (
-                      <div className="text-xs text-gray-400 dark:text-white/30">
+                      <div className="text-xs text-gray-500 dark:text-white/55">
                         {s.placePrediction.structuredFormat.secondaryText.text}
                       </div>
                     )}
@@ -174,7 +174,7 @@ export const CitySearchModalContent = ({ isOpen, onClose }: Props) => {
 
         {/* 입력했으나 결과 없을 때 */}
         {input.trim() && !isLoading && suggestions.length === 0 && (
-          <p className="px-5 pb-5 text-sm text-gray-400 dark:text-white/30 text-center">
+          <p className="px-5 pb-5 text-sm text-gray-500 dark:text-white/55 text-center">
             검색 결과가 없어요
           </p>
         )}

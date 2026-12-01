@@ -86,11 +86,11 @@ const TripSetupModal = ({ onClose }: TripSetupModalProps) => {
       <div className="flex-1 min-w-0">
         <p className="text-[10px] text-[#2563EB] dark:text-[#60A5FA] font-semibold">{label}</p>
         <p className="text-xs font-semibold text-gray-800 dark:text-white/80 truncate">{place.name}</p>
-        <p className="text-[10px] text-gray-400 dark:text-white/30 truncate">{place.formatted_address}</p>
+        <p className="text-[10px] text-gray-500 dark:text-white/55 truncate">{place.formatted_address}</p>
       </div>
       <button
         onClick={onRemove}
-        className="text-gray-300 dark:text-white/20 hover:text-red-400 transition-colors cursor-pointer"
+        className="text-gray-300 dark:text-white/55 hover:text-red-400 transition-colors cursor-pointer"
       >
         <X size={12} />
       </button>
@@ -105,7 +105,7 @@ const TripSetupModal = ({ onClose }: TripSetupModalProps) => {
         {/* 날짜 직후 자동 진입을 고려해 '왜 떴는지 + 선택사항'임을 함께 안내 */}
         <div className="flex-shrink-0 px-5 py-4 border-b border-gray-100 dark:border-white/8">
           <h2 className="text-sm font-bold text-gray-900 dark:text-white/90">교통편 · 숙소 먼저 정하기</h2>
-          <p className="text-xs text-gray-400 dark:text-white/30 mt-1 leading-relaxed">
+          <p className="text-xs text-gray-500 dark:text-white/55 mt-1 leading-relaxed">
             공항·역과 호텔을 먼저 정하면 일정 앞뒤에 자동 배치돼 동선이 깔끔해져요. 나중에 정해도 괜찮아요.
           </p>
         </div>
@@ -119,7 +119,7 @@ const TripSetupModal = ({ onClose }: TripSetupModalProps) => {
               className={`flex-1 flex items-center justify-center gap-1.5 py-3 text-xs font-semibold transition-colors cursor-pointer
                 ${step === s
                   ? 'text-[#2563EB] dark:text-[#60A5FA] border-b-2 border-[#2563EB] dark:border-[#60A5FA]'
-                  : 'text-gray-400 dark:text-white/30 hover:text-gray-600 dark:hover:text-white/50'
+                  : 'text-gray-500 dark:text-white/55 hover:text-gray-600 dark:hover:text-white/50'
                 }`}
             >
               {s === 'airport' ? <Plane size={13} /> : <Hotel size={13} />}
@@ -131,7 +131,7 @@ const TripSetupModal = ({ onClose }: TripSetupModalProps) => {
         <div className="p-5 flex flex-col gap-4 overflow-y-auto flex-1 min-h-0">
           {step === 'airport' && (
             <>
-              <p className="text-xs text-gray-400 dark:text-white/30 leading-relaxed">
+              <p className="text-xs text-gray-500 dark:text-white/55 leading-relaxed">
                 출발지(집)와 도착지(여행지)를 고르면 가는 편·오는 편에 자동으로 배치돼요. 공항·역·터미널 모두 가능합니다.
               </p>
 
@@ -144,7 +144,7 @@ const TripSetupModal = ({ onClose }: TripSetupModalProps) => {
                     className={`flex-1 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer border
                       ${activeField === field
                         ? 'bg-[#EFF6FF] dark:bg-[#2563EB]/20 border-[#2563EB] dark:border-[#3B82F6] text-[#2563EB] dark:text-[#60A5FA]'
-                        : 'border-gray-200 dark:border-white/10 text-gray-500 dark:text-white/40 hover:border-gray-400'
+                        : 'border-gray-200 dark:border-white/10 text-gray-500 dark:text-white/55 hover:border-gray-400'
                       }`}
                   >
                     {label}
@@ -171,7 +171,7 @@ const TripSetupModal = ({ onClose }: TripSetupModalProps) => {
               {/* 항공편 시각 (선택) — 첫날·마지막날 가용시간 판단용. 자동생성 시 장소 수 차등에 사용 */}
               {!isDayTrip && (
                 <div className="flex flex-col gap-2 pt-1 border-t border-gray-100 dark:border-white/8">
-                  <p className="text-[10px] text-gray-400 dark:text-white/30 leading-relaxed">
+                  <p className="text-[10px] text-gray-500 dark:text-white/55 leading-relaxed">
                     항공편 시각을 넣으면 첫날·마지막날을 반나절로 알아서 채워요. (선택)
                   </p>
                   <div className="flex flex-col gap-2.5">
@@ -192,8 +192,8 @@ const TripSetupModal = ({ onClose }: TripSetupModalProps) => {
               {/* 차량 이용 여부 — off면 AI 이동수단 추정에서 '차량'을 빼고 대중교통으로만 안내 */}
               <div className="flex items-center gap-2 pt-1 border-t border-gray-100 dark:border-white/8">
                 <div className="flex-1 min-w-0">
-                  <p className="text-[11px] font-semibold text-gray-500 dark:text-white/40">현지 차량 이용</p>
-                  <p className="text-[10px] text-gray-400 dark:text-white/30 leading-relaxed">
+                  <p className="text-[11px] font-semibold text-gray-500 dark:text-white/55">현지 차량 이용</p>
+                  <p className="text-[10px] text-gray-500 dark:text-white/55 leading-relaxed">
                     끄면 렌터카·자가용 없이 대중교통·도보 기준으로 이동을 안내해요.
                   </p>
                 </div>
@@ -203,7 +203,7 @@ const TripSetupModal = ({ onClose }: TripSetupModalProps) => {
                   aria-checked={draft.useCar}
                   onClick={() => setDraft((prev) => ({ ...prev, useCar: !prev.useCar }))}
                   className={`relative w-10 h-6 rounded-full flex-shrink-0 transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-[#2563EB]
-                    ${draft.useCar ? 'bg-[#2563EB] dark:bg-[#3B82F6]' : 'bg-gray-200 dark:bg-white/10'}`}
+                    ${draft.useCar ? 'bg-[#2563EB] dark:bg-[#2563EB]' : 'bg-gray-200 dark:bg-white/10'}`}
                 >
                   <span
                     className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow-sm transition-all
@@ -214,7 +214,7 @@ const TripSetupModal = ({ onClose }: TripSetupModalProps) => {
 
               {/* 예산 — 자동생성 시 ai-server가 이 금액에 맞춰 장소 등급·수를 조절(가성비 코스) */}
               <div className="flex flex-col gap-2 pt-1 border-t border-gray-100 dark:border-white/8">
-                <p className="text-[10px] text-gray-400 dark:text-white/30 leading-relaxed">
+                <p className="text-[10px] text-gray-500 dark:text-white/55 leading-relaxed">
                   1인 예산을 넣으면 그 안에 맞춰 일정을 짜드려요. 항공·숙박 제외, 현지 경비 기준. (선택)
                 </p>
                 <div className="flex gap-1.5">
@@ -227,7 +227,7 @@ const TripSetupModal = ({ onClose }: TripSetupModalProps) => {
                         className={`flex-1 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer border
                           ${isActive
                             ? 'bg-[#EFF6FF] dark:bg-[#2563EB]/20 border-[#2563EB] dark:border-[#3B82F6] text-[#2563EB] dark:text-[#60A5FA]'
-                            : 'border-gray-200 dark:border-white/10 text-gray-500 dark:text-white/40 hover:border-gray-400'
+                            : 'border-gray-200 dark:border-white/10 text-gray-500 dark:text-white/55 hover:border-gray-400'
                           }`}
                       >
                         {man}만
@@ -249,7 +249,7 @@ const TripSetupModal = ({ onClose }: TripSetupModalProps) => {
                     placeholder="직접 입력"
                     className="w-full px-3 py-2 pr-12 rounded-xl text-xs bg-white dark:bg-[#252527] border border-[#DBEAFE] dark:border-white/10 text-gray-800 dark:text-white/80 placeholder:text-gray-300 dark:placeholder:text-white/20 focus-visible:ring-2 focus-visible:ring-[#2563EB] focus:outline-none"
                   />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400 dark:text-white/30 pointer-events-none">만원</span>
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-500 dark:text-white/55 pointer-events-none">만원</span>
                 </div>
               </div>
             </>
@@ -257,7 +257,7 @@ const TripSetupModal = ({ onClose }: TripSetupModalProps) => {
 
           {step === 'hotel' && (
             <>
-              <p className="text-xs text-gray-400 dark:text-white/30 leading-relaxed">
+              <p className="text-xs text-gray-500 dark:text-white/55 leading-relaxed">
                 {isDayTrip
                   ? '당일치기는 호텔 설정이 필요하지 않습니다.'
                   : '호텔은 각 날짜의 시작과 끝에 자동 배치됩니다. 날짜별로 변경하려면 일정 패널에서 슬롯을 클릭하세요.'}
@@ -271,11 +271,11 @@ const TripSetupModal = ({ onClose }: TripSetupModalProps) => {
                       <Hotel size={13} className="text-[#2563EB] dark:text-[#60A5FA] flex-shrink-0" />
                       <div className="flex-1 min-w-0">
                         <p className="text-xs font-semibold text-gray-800 dark:text-white/80 truncate">{draft.hotel.name}</p>
-                        <p className="text-[10px] text-gray-400 dark:text-white/30 truncate">{draft.hotel.formatted_address}</p>
+                        <p className="text-[10px] text-gray-500 dark:text-white/55 truncate">{draft.hotel.formatted_address}</p>
                       </div>
                       <button
                         onClick={() => setDraft((prev) => ({ ...prev, hotel: null }))}
-                        className="text-gray-300 dark:text-white/20 hover:text-red-400 transition-colors cursor-pointer"
+                        className="text-gray-300 dark:text-white/55 hover:text-red-400 transition-colors cursor-pointer"
                       >
                         <X size={12} />
                       </button>

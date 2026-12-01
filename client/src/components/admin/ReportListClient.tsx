@@ -134,7 +134,7 @@ export default function ReportListClient() {
         <h1 className="text-xl font-bold tracking-tight text-[#0f172a] dark:text-white/90">
           신고 처리
         </h1>
-        <span className="text-sm text-[#0f172a]/45 dark:text-white/30">
+        <span className="text-sm text-[#0f172a]/65 dark:text-white/55">
           미처리 {total.toLocaleString('ko-KR')}건 · 오래된 순
         </span>
       </div>
@@ -161,7 +161,7 @@ export default function ReportListClient() {
           {/* 데스크탑 — 대상·내용·신고자를 정렬된 컬럼으로 훑는다 */}
           <table className="hidden w-full text-sm md:table">
             <thead>
-              <tr className="border-b border-[#DBEAFE]/60 text-left text-xs font-semibold text-[#0f172a]/45 dark:border-white/8 dark:text-white/30">
+              <tr className="border-b border-[#DBEAFE]/60 text-left text-xs font-semibold text-[#0f172a]/65 dark:border-white/8 dark:text-white/55">
                 <th className="w-32 px-4 py-2.5 font-semibold">대상</th>
                 <th className="px-4 py-2.5 font-semibold">내용</th>
                 <th className="w-44 px-4 py-2.5 font-semibold">신고자 · 사유</th>
@@ -184,11 +184,11 @@ export default function ReportListClient() {
                       {r.targetContent ?? '(원본이 삭제되어 내용을 볼 수 없습니다)'}
                     </p>
                   </td>
-                  <td className="px-4 py-3 align-top text-xs text-[#0f172a]/50 dark:text-white/30">
+                  <td className="px-4 py-3 align-top text-xs text-[#0f172a]/65 dark:text-white/55">
                     {r.reporterName}
                     {r.reason && <span className="block truncate">{r.reason}</span>}
                   </td>
-                  <td className="px-4 py-3 align-top text-xs tabular-nums text-[#0f172a]/45 dark:text-white/30">
+                  <td className="px-4 py-3 align-top text-xs tabular-nums text-[#0f172a]/65 dark:text-white/55">
                     {new Date(r.createdAt).toLocaleString('ko-KR')}
                   </td>
                   <td className="px-4 py-3 align-top whitespace-nowrap">{actions(r)}</td>
@@ -203,14 +203,14 @@ export default function ReportListClient() {
               <li key={r.reportNum} className="p-4">
                 <div className="mb-2 flex flex-wrap items-center gap-1.5">
                   {typeBadge(r)}
-                  <span className="text-xs text-[#0f172a]/40 dark:text-white/25">
+                  <span className="text-xs text-[#0f172a]/65 dark:text-white/55">
                     {new Date(r.createdAt).toLocaleString('ko-KR')}
                   </span>
                 </div>
                 <p className="line-clamp-3 max-w-prose text-sm leading-relaxed text-[#0f172a] dark:text-white/90">
                   {r.targetContent ?? '(원본이 삭제되어 내용을 볼 수 없습니다)'}
                 </p>
-                <p className="mt-2 text-xs text-[#0f172a]/50 dark:text-white/30">
+                <p className="mt-2 text-xs text-[#0f172a]/65 dark:text-white/55">
                   신고자 {r.reporterName}
                   {r.reason && ` · 사유: ${r.reason}`}
                 </p>
@@ -232,7 +232,7 @@ export default function ReportListClient() {
             <ChevronLeft size={14} />
             이전
           </Button>
-          <span className="text-sm tabular-nums text-[#0f172a]/50 dark:text-white/30">
+          <span className="text-sm tabular-nums text-[#0f172a]/65 dark:text-white/55">
             {page} / {totalPages}
           </span>
           <Button

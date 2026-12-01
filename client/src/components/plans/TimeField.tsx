@@ -117,7 +117,7 @@ const TimeField = ({ value, onChange, label }: TimeFieldProps) => {
     <div ref={rootRef} className="flex flex-col gap-1">
       {/* 라벨 + 입력칸 한 줄 — 라벨을 왼쪽에 둬 입력칸이 과하게 넓어 보이지 않게 한다 */}
       <div className="flex items-center gap-2">
-        <span className="w-24 flex-shrink-0 text-[11px] font-semibold text-gray-500 dark:text-white/40">{label}</span>
+        <span className="w-24 flex-shrink-0 text-[11px] font-semibold text-gray-500 dark:text-white/55">{label}</span>
         <div
           className={`flex-1 min-w-0 flex items-center gap-2 px-3 py-2 rounded-xl border bg-white dark:bg-[#252527] transition-all
             ${open
@@ -162,7 +162,7 @@ const TimeField = ({ value, onChange, label }: TimeFieldProps) => {
                   onClick={() => pick({ hour: h })}
                   className={`py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer
                     ${parsed?.hour === h
-                      ? 'bg-[#2563EB] dark:bg-[#3B82F6] text-white'
+                      ? 'bg-[#2563EB] dark:bg-[#2563EB] text-white'
                       : 'text-gray-600 dark:text-white/50 hover:bg-[#EFF6FF] dark:hover:bg-white/5'
                     }`}
                 >
@@ -180,7 +180,7 @@ const TimeField = ({ value, onChange, label }: TimeFieldProps) => {
                   onClick={() => pick({ minute: m })}
                   className={`py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer
                     ${parsed?.minute === m
-                      ? 'bg-[#2563EB] dark:bg-[#3B82F6] text-white'
+                      ? 'bg-[#2563EB] dark:bg-[#2563EB] text-white'
                       : 'text-gray-600 dark:text-white/50 hover:bg-[#EFF6FF] dark:hover:bg-white/5'
                     }`}
                 >

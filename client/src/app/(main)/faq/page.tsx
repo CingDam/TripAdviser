@@ -38,7 +38,7 @@ export default function FaqPage() {
           <details key={q} className="group py-4">
             <summary className="cursor-pointer list-none flex items-center justify-between gap-4 font-semibold text-gray-900 dark:text-white">
               {q}
-              <span className="text-gray-400 transition-transform group-open:rotate-45 text-xl leading-none">+</span>
+              <span className="text-gray-500 transition-transform group-open:rotate-45 text-xl leading-none">+</span>
             </summary>
             <p className="mt-3 text-gray-600 dark:text-white/60">{a}</p>
           </details>

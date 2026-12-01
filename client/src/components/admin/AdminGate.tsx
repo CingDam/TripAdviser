@@ -43,12 +43,12 @@ export default function AdminGate({ children }: { children: React.ReactNode }) {
         <ShieldOff
           size={48}
           aria-hidden="true"
-          className="mx-auto mb-4 text-[#0f172a]/25 dark:text-white/20"
+          className="mx-auto mb-4 text-[#0f172a]/25 dark:text-white/55"
         />
         <h1 className="text-2xl font-bold tracking-tight text-[#0f172a] dark:text-white/90">
           접근 권한이 없습니다
         </h1>
-        <p className="mt-2 text-sm text-[#0f172a]/50 dark:text-white/30">
+        <p className="mt-2 text-sm text-[#0f172a]/65 dark:text-white/55">
           관리자만 볼 수 있는 페이지입니다.
         </p>
       </div>

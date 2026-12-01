@@ -71,14 +71,14 @@ const SlotEditModal = ({ date, slotType, isBeforeSlot, onClose }: SlotEditModalP
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-gray-400 dark:text-white/30 hover:text-gray-700 dark:hover:text-white/70 hover:bg-gray-100 dark:hover:bg-white/8 transition-colors cursor-pointer"
+            className="p-1 rounded-lg text-gray-500 dark:text-white/55 hover:text-gray-700 dark:hover:text-white/70 hover:bg-gray-100 dark:hover:bg-white/8 transition-colors cursor-pointer"
           >
             <X size={16} />
           </button>
         </div>
 
         <div className="p-5 flex flex-col gap-4">
-          <p className="text-[11px] text-gray-400 dark:text-white/30">{date} · 이 날짜의 {label}만 변경됩니다.</p>
+          <p className="text-[11px] text-gray-500 dark:text-white/55">{date} · 이 날짜의 {label}만 변경됩니다.</p>
 
           {/* 현재 선택 */}
           {currentSlot && (
@@ -89,7 +89,7 @@ const SlotEditModal = ({ date, slotType, isBeforeSlot, onClose }: SlotEditModalP
               }
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-semibold text-gray-800 dark:text-white/80 truncate">{currentSlot.name}</p>
-                <p className="text-[10px] text-gray-400 dark:text-white/30 truncate">{currentSlot.formatted_address}</p>
+                <p className="text-[10px] text-gray-500 dark:text-white/55 truncate">{currentSlot.formatted_address}</p>
               </div>
             </div>
           )}
