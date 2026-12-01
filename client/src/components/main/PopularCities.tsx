@@ -29,10 +29,10 @@ const PopularCities = ({ cities }: { cities: CityDto[] }) => {
           </Link>
         </div>
 
-        {/* 천천히 흐르는 가로 목록 — 멈춤·손으로 넘기기·동작 줄이기는 AutoRail이 처리 */}
+        {/* 한 장씩 넘어가는 가로 목록 — 멈춤·손으로 넘기기·동작 줄이기는 AutoRail이 처리 */}
         <AutoRail label="일정이 많이 만들어진 도시 목록">
           {preview.map((city, i) => (
-            <li key={city.cityNum} className="shrink-0 w-[240px] sm:w-[270px] lg:w-[296px]">
+            <li key={city.cityNum} className="snap-start shrink-0 w-[240px] sm:w-[270px] lg:w-[296px]">
               <CityPhotoCard
                 city={city}
                 href={cityPlanHref(city)}

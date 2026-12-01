@@ -1,92 +1,96 @@
 'use client';
 
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { prefersReducedMotion } from '@/utils/motion';
 
-// 천천히 흐르는 가로 목록 — 한 장씩 '휙' 넘어가는 자동 슬라이드 대신 일정한 속도로 흐른다.
-// - 마우스를 올리거나, 손가락을 대거나, 키보드 포커스가 들어오면 멈춘다
-// - 손으로 넘기는 가로 스크롤은 그대로 — 손을 뗀 뒤 RESUME_MS가 지나면 다시 흐른다
-// - 끝없이 이어지도록 목록을 한 번 더 붙이고(복사본은 inert), 절반을 지나면 처음으로 되감는다
-// - '동작 줄이기' 사용자와 목록이 화면보다 짧을 때는 흐르지 않는다
-const SPEED_PX_PER_SEC = 28;
-const RESUME_MS = 2500;
+// 한 장씩 넘어가는 가로 목록 — 손으로 스와이프하듯 INTERVAL_MS마다 카드 한 장만큼 넘기고, 끝에 닿으면 처음으로 돌아간다.
+// - 마우스를 올리거나, 손가락을 대거나, 키보드 포커스가 들어오면 그동안 멈춘다
+// - 손으로 넘기기·이전/다음 버튼은 그대로, 카드는 scroll-snap으로 한 장 단위로 멈춘다
+// - 정지 버튼으로 자동 넘김을 끌 수 있다(움직이는 콘텐츠는 멈출 수단이 있어야 한다 — WCAG 2.2.2)
+// - '동작 줄이기' 사용자는 처음부터 꺼져 있고, 넘길 때도 부드러운 스크롤 없이 바로 이동한다
+const INTERVAL_MS = 3500;
+// 카드 사이 간격(gap-4) — 한 장 너비 계산에 더한다
+const GAP_PX = 16;
+// 스크롤 끝 판정 여유 — 소수점 픽셀 때문에 정확히 같지 않을 수 있다
+const EDGE_PX = 4;
 
 export default function AutoRail({ children, label }: { children: ReactNode; label: string }) {
-  const scrollerRef = useRef<HTMLDivElement>(null);
-  const firstRef = useRef<HTMLUListElement>(null);
-  const pausedRef = useRef(false);
-  const resumeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const scrollerRef = useRef<HTMLUListElement>(null);
+  const holdRef = useRef(false);
+  // 사용자가 정지 버튼을 눌렀는지 — 호버 정지와 달리 다시 누를 때까지 유지
+  const [stopped, setStopped] = useState(false);
+  const [reduced, setReduced] = useState(false);
+
+  useEffect(() => setReduced(prefersReducedMotion()), []);
+
+  const step = (dir: 1 | -1) => {
+    const el = scrollerRef.current;
+    const card = el?.querySelector('li');
+    if (!el || !card) return;
+    const behavior: ScrollBehavior = prefersReducedMotion() ? 'auto' : 'smooth';
+    const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - EDGE_PX;
+    const atStart = el.scrollLeft <= EDGE_PX;
+    if (dir === 1 && atEnd) el.scrollTo({ left: 0, behavior });
+    else if (dir === -1 && atStart) el.scrollTo({ left: el.scrollWidth, behavior });
+    else el.scrollBy({ left: dir * (card.offsetWidth + GAP_PX), behavior });
+  };
 
   useEffect(() => {
-    const scroller = scrollerRef.current;
-    const first = firstRef.current;
-    if (!scroller || !first || prefersReducedMotion()) return;
+    if (stopped || reduced) return;
+    const id = setInterval(() => {
+      const el = scrollerRef.current;
+      // 호버·터치·포커스 중이거나 탭이 숨겨졌거나 넘길 게 없으면 이번 차례는 건너뛴다
+      if (!el || holdRef.current || document.hidden || el.scrollWidth <= el.clientWidth) return;
+      step(1);
+    }, INTERVAL_MS);
+    return () => clearInterval(id);
+  }, [stopped, reduced]);
 
-    let raf = 0;
-    let last = performance.now();
-    // scrollLeft는 정수로 반올림되므로 소수 이동량을 따로 모은다
-    let carry = 0;
-
-    const tick = (now: number) => {
-      const dt = now - last;
-      last = now;
-      const loopWidth = first.offsetWidth;
-      const overflowing = loopWidth > scroller.clientWidth;
-      if (!pausedRef.current && overflowing && !document.hidden) {
-        carry += (SPEED_PX_PER_SEC * dt) / 1000;
-        const step = Math.floor(carry);
-        if (step > 0) {
-          carry -= step;
-          scroller.scrollLeft += step;
-          // 복사본이 첫 목록 자리에 왔으면 같은 화면인 처음으로 되감는다
-          if (scroller.scrollLeft >= loopWidth) scroller.scrollLeft -= loopWidth;
-        }
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, []);
-
-  const pause = () => {
-    pausedRef.current = true;
-    if (resumeTimer.current) clearTimeout(resumeTimer.current);
+  const hold = () => {
+    holdRef.current = true;
   };
-  // 손으로 넘긴 직후 바로 흐르면 보던 카드가 밀려나므로 잠깐 기다렸다가 다시 흐른다 — 의도된 지연
-  const resumeLater = () => {
-    if (resumeTimer.current) clearTimeout(resumeTimer.current);
-    resumeTimer.current = setTimeout(() => {
-      pausedRef.current = false;
-    }, RESUME_MS);
+  const release = () => {
+    holdRef.current = false;
   };
-  useEffect(() => () => {
-    if (resumeTimer.current) clearTimeout(resumeTimer.current);
-  }, []);
+
+  const btn =
+    'w-10 h-10 rounded-full flex items-center justify-center border border-[#0f172a]/15 dark:border-white/15 text-[#0f172a]/70 dark:text-white/70 hover:text-[#2563EB] hover:border-[#2563EB]/40 dark:hover:text-[#93C5FD] transition-colors cursor-pointer';
 
   return (
-    <div
-      ref={scrollerRef}
-      role="region"
-      aria-label={label}
-      className="-mx-4 pl-4 flex overflow-x-auto pb-2 [scrollbar-width:thin]"
-      onPointerEnter={pause}
-      onPointerLeave={resumeLater}
-      onTouchStart={pause}
-      onTouchEnd={resumeLater}
-      onFocus={pause}
-      onBlur={resumeLater}
-      onWheel={() => {
-        pause();
-        resumeLater();
-      }}
-    >
-      <ul ref={firstRef} className="flex gap-4 shrink-0 pr-4">
+    <div>
+      <ul
+        ref={scrollerRef}
+        aria-label={label}
+        className="-mx-4 px-4 flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        onPointerEnter={hold}
+        onPointerLeave={release}
+        onTouchStart={hold}
+        onTouchEnd={release}
+        onFocus={hold}
+        onBlur={release}
+      >
         {children}
       </ul>
-      {/* 끝없이 이어 보이게 붙인 복사본 — 화면낭독기·탭 이동에서는 빠진다 */}
-      <ul className="flex gap-4 shrink-0 pr-4" aria-hidden inert>
-        {children}
-      </ul>
+
+      <div className="mt-5 flex items-center justify-end gap-2">
+        {!reduced && (
+          <button
+            type="button"
+            className={btn}
+            onClick={() => setStopped((v) => !v)}
+            aria-label={stopped ? '자동 넘김 켜기' : '자동 넘김 멈추기'}
+          >
+            {stopped ? <Play size={15} /> : <Pause size={15} />}
+          </button>
+        )}
+        <button type="button" className={btn} onClick={() => step(-1)} aria-label="이전 도시">
+          <ChevronLeft size={18} />
+        </button>
+        <button type="button" className={btn} onClick={() => step(1)} aria-label="다음 도시">
+          <ChevronRight size={18} />
+        </button>
+      </div>
     </div>
   );
 }
