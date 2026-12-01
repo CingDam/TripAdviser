@@ -1,4 +1,5 @@
 'use client';
+import CategoryIcon from '../CategoryIcon';
 import { useState, useRef, useEffect } from 'react';
 import { sortDayPlaces } from '@/utils/aiSort';
 import { arrangeWithSlots } from '@/utils/slotLayout';
@@ -6,7 +7,7 @@ import { X, Plus, Loader2, ArrowLeftRight, MapPin, RefreshCw } from 'lucide-reac
 import { nestApi } from '@/config/api.config';
 import usePlanStore, { GooglePlace } from '@/store/usePlanStore';
 import { useSnackbar } from '@/components/common/SnackbarProvider';
-import { ChatAction, ChatActionPlace, CATEGORY_EMOJI, getActionPlaceName, getActionPlaceCategory } from './types';
+import { ChatAction, ChatActionPlace, getActionPlaceName, getActionPlaceCategory } from './types';
 
 export default function ActionCard({ action, city, onDone }: { action: ChatAction; city: string; onDone: () => void }) {
   const [selectedDate, setSelectedDate] = useState(action.target_date ?? '');
@@ -321,7 +322,6 @@ export default function ActionCard({ action, city, onDone }: { action: ChatActio
         {places.map((place, i) => {
           const name = getActionPlaceName(place);
           const category = getActionPlaceCategory(place);
-          const emoji = category ? (CATEGORY_EMOJI[category] ?? '📍') : '📍';
           const isSelected = selectedPlaces.has(i);
           const isSwapping = swappingIdx === i;
           return (
@@ -344,7 +344,7 @@ export default function ActionCard({ action, city, onDone }: { action: ChatActio
                 }`}>
                   {isSelected && <span className="text-white text-[10px] font-bold leading-none">✓</span>}
                 </div>
-                <span className="text-base leading-none">{emoji}</span>
+                <CategoryIcon category={category} size={15} className="text-[#2563EB] dark:text-[#60A5FA] shrink-0" />
                 <span className="font-medium text-[#0f172a] dark:text-zinc-100 flex-1 truncate tracking-tight">{name}</span>
               </button>
               {category && (

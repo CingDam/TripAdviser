@@ -360,33 +360,44 @@ function CityHubContent({ cityNum }: { cityNum: number }) {
   const [modalImages, setModalImages] = useState<File[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // 도시 정보 + 날씨 로드
+  // 날씨 — 도시 정보와 따로 불러온다. 날씨만 실패해도 도시 화면은 그대로 쓰고, 날씨 칸에서 다시 시도한다
+  const [weatherFailed, setWeatherFailed] = useState(false);
+  const loadWeather = async (lat: number, lng: number) => {
+    setWeatherFailed(false);
+    try {
+      // Open-Meteo — API 키 불필요, 완전 무료
+      // current_weather: 현재 기온·풍속·낮밤 / daily: 7일 예보
+      const wRes = await fetch(
+        `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current_weather=true&daily=temperature_2m_max,temperature_2m_min,weathercode&timezone=auto&forecast_days=7`,
+      );
+      if (!wRes.ok) throw new Error(`날씨 응답 ${wRes.status}`);
+      const wData = (await wRes.json()) as OpenMeteoResponse;
+      setWeather({
+        current: {
+          temperature: Math.round(wData.current_weather.temperature),
+          windspeed: Math.round(wData.current_weather.windspeed),
+          weatherCode: wData.current_weather.weathercode,
+          isDay: wData.current_weather.is_day === 1,
+        },
+        daily: wData.daily.time.map((date, i) => ({
+          date,
+          max: Math.round(wData.daily.temperature_2m_max[i]),
+          min: Math.round(wData.daily.temperature_2m_min[i]),
+          weatherCode: wData.daily.weathercode[i],
+        })),
+      });
+    } catch {
+      setWeatherFailed(true);
+    }
+  };
+
+  // 도시 정보 로드 → 성공하면 날씨
   useEffect(() => {
     void (async () => {
       try {
         const cityRes = await nestApi.get<CityDetail>(`/city/${cityNum}`);
         setCity(cityRes.data);
-
-        // Open-Meteo — API 키 불필요, 완전 무료
-        // current_weather: 현재 기온·풍속·낮밤 / daily: 7일 예보
-        const wRes = await fetch(
-          `https://api.open-meteo.com/v1/forecast?latitude=${cityRes.data.lat}&longitude=${cityRes.data.lng}&current_weather=true&daily=temperature_2m_max,temperature_2m_min,weathercode&timezone=auto&forecast_days=7`,
-        );
-        const wData = (await wRes.json()) as OpenMeteoResponse;
-        setWeather({
-          current: {
-            temperature: Math.round(wData.current_weather.temperature),
-            windspeed: Math.round(wData.current_weather.windspeed),
-            weatherCode: wData.current_weather.weathercode,
-            isDay: wData.current_weather.is_day === 1,
-          },
-          daily: wData.daily.time.map((date, i) => ({
-            date,
-            max: Math.round(wData.daily.temperature_2m_max[i]),
-            min: Math.round(wData.daily.temperature_2m_min[i]),
-            weatherCode: wData.daily.weathercode[i],
-          })),
-        });
+        void loadWeather(cityRes.data.lat, cityRes.data.lng);
       } catch {
         show('도시 정보를 불러오지 못했습니다', 'error');
       } finally {
@@ -546,7 +557,7 @@ function CityHubContent({ cityNum }: { cityNum: number }) {
             <MapPin size={12} />
             {city.country}
           </p>
-          <h1 className="text-4xl font-bold text-white tracking-tight">{city.cityName}</h1>
+          <h1 className="text-5xl md:text-6xl font-extrabold text-white tracking-[-0.03em]">{city.cityName}</h1>
           <p className="text-white/50 text-sm mt-1.5">{city.planCount.toLocaleString()}개의 여행 일정</p>
         </div>
       </div>
@@ -566,7 +577,7 @@ function CityHubContent({ cityNum }: { cityNum: number }) {
                 className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition-surface cursor-pointer ${
                   activeTab === 'posts'
                     ? 'bg-white dark:bg-[#2c2c2e] text-gray-900 dark:text-white/90 shadow-sm'
-                    : 'text-gray-500 dark:text-white/55 hover:text-gray-700 dark:hover:text-white/60'
+                    : 'text-gray-600 dark:text-white/60 hover:text-gray-800 dark:hover:text-white/80'
                 }`}
               >
                 <MessageSquare size={14} />
@@ -580,7 +591,7 @@ function CityHubContent({ cityNum }: { cityNum: number }) {
                 className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition-surface cursor-pointer ${
                   activeTab === 'chat'
                     ? 'bg-white dark:bg-[#2c2c2e] text-gray-900 dark:text-white/90 shadow-sm'
-                    : 'text-gray-500 dark:text-white/55 hover:text-gray-700 dark:hover:text-white/60'
+                    : 'text-gray-600 dark:text-white/60 hover:text-gray-800 dark:hover:text-white/80'
                 }`}
               >
                 <MessagesSquare size={14} />
@@ -628,9 +639,9 @@ function CityHubContent({ cityNum }: { cityNum: number }) {
                   className="bg-white dark:bg-[#2c2c2e] rounded-2xl p-5 border border-gray-100 dark:border-white/8 shadow-sm hover:shadow-md dark:hover:border-white/12 transition-surface cursor-pointer group"
                 >
                   <div className="flex flex-col gap-2">
-                    <h3 className="text-sm font-bold text-gray-900 dark:text-white/90 group-hover:text-[#2563EB] dark:group-hover:text-[#60A5FA] transition-colors line-clamp-1">
+                    <h2 className="text-sm font-bold text-gray-900 dark:text-white/90 group-hover:text-[#2563EB] dark:group-hover:text-[#60A5FA] transition-colors line-clamp-1">
                       {post.title}
-                    </h3>
+                    </h2>
                     <p className="text-sm text-gray-500 dark:text-white/55 line-clamp-2 leading-relaxed">
                       {post.content}
                     </p>
@@ -658,8 +669,17 @@ function CityHubContent({ cityNum }: { cityNum: number }) {
 
         {/* 오른쪽: 사이드바 (스크롤 시 고정) */}
         <div className="flex flex-col gap-6 lg:sticky lg:top-6">
+          {/* 날씨를 못 불러왔으면 스켈레톤 대신 다시 시도 */}
+          {!weather && weatherFailed && (
+            <div className="bg-white dark:bg-[#2c2c2e] rounded-3xl border border-gray-100 dark:border-white/8 p-5 flex items-center justify-between gap-4">
+              <p className="text-sm text-[#0f172a]/70 dark:text-white/60">날씨를 불러오지 못했어요</p>
+              <Button variant="secondary" size="sm" onClick={() => void loadWeather(city.lat, city.lng)}>
+                다시 시도
+              </Button>
+            </div>
+          )}
           {/* 날씨 스켈레톤 — 로드 전 */}
-          {!weather && (
+          {!weather && !weatherFailed && (
             <div className="bg-white dark:bg-[#2c2c2e] rounded-3xl overflow-hidden border border-gray-100 dark:border-white/8">
               <div className="flex flex-col items-center px-5 pt-6 pb-5">
                 <div className="skeleton h-3 w-20 rounded-full" />

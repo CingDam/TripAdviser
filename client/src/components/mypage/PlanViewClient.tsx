@@ -235,8 +235,8 @@ const PlanViewClient = ({ planNum }: { planNum: number }) => {
         <div className="max-w-7xl mx-auto px-4 py-6 flex flex-col gap-6">
 
           {/* 헤더 */}
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex items-center gap-3">
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+            <div className="flex items-start gap-3 min-w-0">
               <button
                 type="button"
                 onClick={() => router.back()}
@@ -245,9 +245,9 @@ const PlanViewClient = ({ planNum }: { planNum: number }) => {
               >
                 <ArrowLeft size={16} />
               </button>
-              <div>
-                <h1 className="text-xl font-bold text-gray-900 dark:text-white/90">{plan.planName}</h1>
-                <div className="flex items-center gap-3 mt-1 text-xs text-gray-500 dark:text-white/55">
+              <div className="min-w-0">
+                <h1 className="text-2xl font-extrabold tracking-tight text-[#0f172a] dark:text-white break-keep [overflow-wrap:anywhere]">{plan.planName}</h1>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-xs text-[#0f172a]/65 dark:text-white/55 [&>span]:whitespace-nowrap">
                   {plan.city && (
                     <span className="flex items-center gap-1">
                       <MapPin size={11} />
@@ -310,14 +310,16 @@ const PlanViewClient = ({ planNum }: { planNum: number }) => {
                       key={date}
                       type="button"
                       onClick={() => setSelectedDate(date)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-surface cursor-pointer border
+                      aria-pressed={selectedDate === date}
+                      className={`inline-flex items-center gap-1.5 min-h-9 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer border
                         ${selectedDate === date
-                          ? 'text-white border-transparent shadow-sm'
+                          ? 'bg-[#0f172a] text-white border-[#0f172a] dark:bg-white dark:text-[#0f172a] dark:border-white'
                           : 'bg-white dark:bg-[#2c2c2e] text-gray-500 dark:text-white/55 border-gray-200 dark:border-white/8 hover:border-gray-300'
                         }`}
-                      style={selectedDate === date ? { background: DAY_COLORS[i % DAY_COLORS.length] } : {}}
                     >
-                      {i + 1}일차 <span className="font-normal opacity-70">{date}</span>
+                      {/* 일자 색은 지도 핀과 맞추는 정보 — 점으로만 보여 글자 대비를 해치지 않는다 */}
+                      <span className="w-2 h-2 rounded-full" style={{ background: DAY_COLORS[i % DAY_COLORS.length] }} aria-hidden />
+                      Day {i + 1} <span className="font-normal tabular-nums">{date.slice(5).replace('-', '.')}</span>
                     </button>
                   ))}
                 </div>
@@ -335,10 +337,13 @@ const PlanViewClient = ({ planNum }: { planNum: number }) => {
                   const dateIdx = dates.indexOf(place.planDate);
                   const color = DAY_COLORS[dateIdx % DAY_COLORS.length];
                   return (
-                    <div
+                    <button
+                      type="button"
                       key={place.dayPlanNum}
-                      onClick={() => place.lat && place.lng && setFocusedDayPlanNum(place.dayPlanNum)}
-                      className={`flex gap-3 bg-white dark:bg-[#2c2c2e] rounded-2xl p-3.5 border shadow-sm transition-surface
+                      disabled={!(place.lat && place.lng)}
+                      aria-pressed={focusedDayPlanNum === place.dayPlanNum}
+                      onClick={() => setFocusedDayPlanNum(place.dayPlanNum)}
+                      className={`w-full text-left flex gap-3 bg-white dark:bg-[#2c2c2e] rounded-2xl p-3.5 border shadow-sm transition-surface
                         ${place.lat && place.lng ? 'cursor-pointer hover:shadow-md' : ''}
                       `}
                       style={{
@@ -362,7 +367,7 @@ const PlanViewClient = ({ planNum }: { planNum: number }) => {
                           </p>
                         )}
                       </div>
-                    </div>
+                    </button>
                   );
                 })}
               </div>

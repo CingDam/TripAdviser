@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import Link from 'next/link';
 import { ChevronDown } from 'lucide-react';
 
 const FAQS = [
@@ -13,7 +14,7 @@ const FAQS = [
   },
   {
     q: 'AI 자동 정렬은 어떻게 작동하나요?',
-    a: '해당 날짜에 담은 장소들의 좌표를 분석해 이동 거리가 최소가 되는 순서로 재배치합니다. 장소 사이 거리가 멀면 중간 이동 거점(역)을 자동으로 넣어주고, 숙소는 하루의 시작과 끝에 배치돼요.',
+    a: '그날 담은 장소의 위치와 종류를 보고 오전·점심·오후·저녁 시간대를 정한 뒤, 이동이 짧아지는 순서로 다시 배치해요. 장소 사이는 걸어갈지 전철·버스를 탈지 함께 표시하고, 숙소는 하루의 시작과 끝에 둬요. \'AI로 채우기\'나 챗봇으로 일정을 만들면 먼 구간에 내릴 역도 넣어 줘요.',
   },
   {
     q: '일정을 저장하고 공유할 수 있나요?',
@@ -42,52 +43,54 @@ const FAQ = () => {
 
   return (
     <section className="py-20 bg-white dark:bg-[#1c1c1e]">
-      <div className="max-w-3xl mx-auto px-4">
-
-        {/* 섹션 헤더 */}
-        <div className="text-center mb-12">
-          <h2 className="text-3xl font-extrabold text-gray-900 dark:text-white">자주 묻는 질문</h2>
-          <p className="text-gray-500 dark:text-white/55 mt-2">궁금한 점이 있으시면 아래에서 확인해보세요</p>
+      <div className="max-w-7xl mx-auto px-4 grid lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] gap-10 lg:gap-16">
+        <div className="lg:sticky lg:top-28 self-start">
+          <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-[#0f172a] dark:text-white">자주 묻는 질문</h2>
+          <p className="mt-3 text-[#0f172a]/65 dark:text-white/55 break-keep">
+            찾는 답이 없으면{' '}
+            <Link href="/contact" className="font-semibold text-[#2563EB] dark:text-[#60A5FA] underline-offset-4 hover:underline">문의하기</Link>
+            로 알려주세요.
+          </p>
         </div>
 
-        {/* 아코디언 */}
-        <div className="flex flex-col gap-2.5">
+        {/* 아코디언 — 줄 단위 구분선 */}
+        <ul className="divide-y divide-[#0f172a]/10 dark:divide-white/10 border-y border-[#0f172a]/10 dark:border-white/10">
           {FAQS.map((faq, i) => {
             const isOpen = openIndex === i;
+            const panelId = `faq-panel-${i}`;
             return (
-              <div key={i}>
-              <div
-                className={`rounded-2xl border transition-colors overflow-hidden
-                  ${isOpen
-                    ? 'border-[#DBEAFE] bg-[#EFF6FF] dark:border-[#3B82F6]/25 dark:bg-[#1e3a5f]/20'
-                    : 'border-gray-100 bg-white dark:border-white/8 dark:bg-[#2c2c2e] hover:border-[#DBEAFE] dark:hover:border-white/14'
-                  }`}
-              >
+              <li key={i}>
                 <button
+                  type="button"
                   onClick={() => setOpenIndex(isOpen ? null : i)}
-                  className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left cursor-pointer"
+                  aria-expanded={isOpen}
+                  aria-controls={panelId}
+                  className="w-full flex items-center justify-between gap-6 py-5 text-left cursor-pointer group"
                 >
-                  <span className={`text-sm font-semibold ${isOpen ? 'text-[#2563EB] dark:text-white' : 'text-gray-800 dark:text-white/70'}`}>
+                  <span className={`text-base md:text-lg font-semibold transition-colors ${isOpen ? 'text-[#2563EB] dark:text-[#93C5FD]' : 'text-[#0f172a] dark:text-white/90 group-hover:text-[#2563EB] dark:group-hover:text-[#93C5FD]'}`}>
                     {faq.q}
                   </span>
                   <ChevronDown
-                    size={18}
-                    className={`flex-shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 text-[#2563EB] dark:text-[#60A5FA]' : 'text-gray-300 dark:text-white/55'}`}
+                    size={20}
+                    aria-hidden
+                    className={`flex-shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 text-[#2563EB] dark:text-[#60A5FA]' : 'text-[#0f172a]/45 dark:text-white/45'}`}
                   />
                 </button>
 
                 {/* 답변 — 높이 애니메이션 */}
                 <div
-                  className={`px-5 text-sm text-gray-600 dark:text-white/55 leading-relaxed transition-[max-height,padding,opacity] motion-reduce:transition-opacity duration-200 ease-in-out overflow-hidden
-                    ${isOpen ? 'max-h-60 pb-4 opacity-100' : 'max-h-0 opacity-0'}`}
+                  id={panelId}
+                  role="region"
+                  aria-hidden={!isOpen}
+                  className={`select-text max-w-[65ch] text-[15px] text-[#0f172a]/70 dark:text-white/60 leading-relaxed break-keep transition-[max-height,padding,opacity] motion-reduce:transition-opacity duration-200 ease-in-out overflow-hidden
+                    ${isOpen ? 'max-h-72 pb-6 opacity-100' : 'max-h-0 opacity-0'}`}
                 >
                   {faq.a}
                 </div>
-              </div>
-              </div>
+              </li>
             );
           })}
-        </div>
+        </ul>
       </div>
     </section>
   );

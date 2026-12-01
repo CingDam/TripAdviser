@@ -49,25 +49,15 @@ export interface Message {
   progress?: { current: number; total: number };
 }
 
-export const CATEGORY_EMOJI: Record<string, string> = {
-  관광지: '🏛',
-  식당: '🍜',
-  카페: '☕',
-  쇼핑: '🛍',
-  자연: '🌿',
-  문화: '🎭',
-  호텔: '🏨',
-  바: '🍻',
-  교통: '🚆',
-};
 
 export const STYLE_CHIPS = [
-  { emoji: '🍜', label: '맛집 위주', value: '맛집 위주' },
-  { emoji: '🏛', label: '문화·관광', value: '문화·역사·관광지 위주' },
-  { emoji: '🛍', label: '쇼핑', value: '쇼핑 위주' },
-  { emoji: '🌿', label: '자연·힐링', value: '자연·힐링 위주' },
-  { emoji: '🎉', label: '액티비티', value: '액티비티·체험 위주' },
-  { emoji: '☕', label: '카페 투어', value: '카페 투어 위주' },
+  // category — CategoryIcon 아이콘 키
+  { category: '식당', label: '맛집 위주', value: '맛집 위주' },
+  { category: '관광지', label: '문화·관광', value: '문화·역사·관광지 위주' },
+  { category: '쇼핑', label: '쇼핑', value: '쇼핑 위주' },
+  { category: '자연', label: '자연·힐링', value: '자연·힐링 위주' },
+  { category: '액티비티', label: '액티비티', value: '액티비티·체험 위주' },
+  { category: '카페', label: '카페 투어', value: '카페 투어 위주' },
 ];
 
 // 챗봇 대화 sessionStorage 키 — 일정 단위로 분리한다.

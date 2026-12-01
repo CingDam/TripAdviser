@@ -13,7 +13,7 @@ export const InfoPage = ({
   <div className="min-h-screen bg-white dark:bg-[#1c1c1e]">
     <div className="select-text max-w-3xl mx-auto px-4 py-16">
       <div className="mb-10">
-        <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 dark:text-white">{title}</h1>
+        <h1 className="text-4xl md:text-5xl font-extrabold tracking-[-0.03em] text-[#0f172a] dark:text-white">{title}</h1>
         {description && <p className="text-gray-500 dark:text-white/55 mt-2">{description}</p>}
       </div>
       <div className="flex flex-col gap-8 text-[15px] leading-relaxed text-gray-700 dark:text-white/70">{children}</div>

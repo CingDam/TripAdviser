@@ -4,16 +4,23 @@ import PopularCities from '@/components/main/PopularCities';
 import ExchangeRate from '@/components/main/ExchangeRate';
 import Community from '@/components/main/Community';
 import FAQ from '@/components/main/FAQ';
+import { getCities } from '@/lib/cities';
 
-export default function Home() {
+// 첫 화면 사진은 일정 모형과 같은 도시(도쿄) — 목록에 없으면 사진 없이 모형만
+const HERO_PHOTO_CITY = '도쿄';
+
+export default async function Home() {
+  const cities = await getCities();
+  const photoCity = cities.find((c) => c.cityName === HERO_PHOTO_CITY && c.imageUrl) ?? null;
+
   return (
-    <div>
-      <HeroBanner />
+    <>
+      <HeroBanner photoCity={photoCity} />
       <HowItWorks />
-      <PopularCities />
+      <PopularCities cities={cities} />
       <Community />
-      <ExchangeRate />
       <FAQ />
-    </div>
+      <ExchangeRate />
+    </>
   );
 }

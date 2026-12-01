@@ -69,25 +69,25 @@ const CityCard = memo(function CityCard({
     <button
       type="button"
       onClick={() => onSelect(city.cityNum)}
-      className="relative overflow-hidden rounded-2xl cursor-pointer group h-28 w-full text-left"
+      className="relative overflow-hidden rounded-2xl cursor-pointer group aspect-[4/3] w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2"
     >
       {city.imageUrl ? (
         <Image
           src={city.imageUrl}
           alt={city.cityName}
           fill
-          // grid: base 4cols(50vw), sm 6cols, md 8cols, lg 10cols, xl 12cols(max-w-7xl 기준 ~205px)
-          // col-span-2이므로 중간 브레이크포인트에서 ~220px로 충분 — next/image가 webp + 적정 해상도로 자동 변환
-          sizes="(min-width: 640px) 220px, 50vw"
+          // 가로 목록 카드 폭 176px 고정 — next/image가 그 폭에 맞춰 webp로 내려준다
+          sizes="176px"
           className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
         />
       ) : (
-        <div className="w-full h-full bg-slate-500" />
+        // 사진 없는 도시 — 그라데이션으로 꾸미지 않고 중립 배경 + 본문색 글자
+        <div className="absolute inset-0 bg-[#EEF3F8] dark:bg-[#2c2c2e]" />
       )}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-      <div className="absolute bottom-0 left-0 p-2.5">
-        <p className="text-white font-bold text-xs leading-tight">{city.cityName}</p>
-        <p className="text-white/60 text-[10px]">{city.country}</p>
+      {city.imageUrl && <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />}
+      <div className={`absolute bottom-0 left-0 p-3 ${city.imageUrl ? 'text-white' : 'text-[#0f172a] dark:text-white'}`}>
+        <p className="font-bold text-sm leading-tight">{city.cityName}</p>
+        <p className={`text-[11px] ${city.imageUrl ? 'text-white/80' : 'text-[#0f172a]/65 dark:text-white/60'}`}>{city.country}</p>
       </div>
     </button>
   );
@@ -295,8 +295,8 @@ export default function CommunityListClient({ initialPosts, initialCities }: Pro
 
         <div className="flex items-end justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white/90">커뮤니티</h1>
-            <p className="text-sm text-gray-500 dark:text-white/55 mt-1">여행자들의 이야기를 나눠보세요</p>
+            <h1 className="text-4xl md:text-5xl font-extrabold tracking-[-0.03em] text-[#0f172a] dark:text-white">커뮤니티</h1>
+            <p className="text-[#0f172a]/65 dark:text-white/55 mt-2">여행자들이 남긴 일정과 후기</p>
           </div>
           {token && (
             <Button variant="primary" onClick={() => setIsModalOpen(true)} className="flex items-center gap-1.5 flex-shrink-0">
@@ -308,14 +308,15 @@ export default function CommunityListClient({ initialPosts, initialCities }: Pro
 
         {cities.length > 0 && (
           <section className="flex flex-col gap-3">
-            <h2 className="text-base font-semibold text-gray-900 dark:text-white/80">목적지별 가이드</h2>
-            <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 xl:grid-cols-12 gap-3">
+            <h2 className="text-xl font-bold text-[#0f172a] dark:text-white">도시별 이야기</h2>
+            {/* 가로 스크롤 — 도시가 많아도 한 줄로, 한쪽 끝이 잘려 보여 넘길 수 있음을 알린다 */}
+            <ul className="-mx-6 px-6 flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-px-6 pb-2 [scrollbar-width:thin]">
               {cities.map((city) => (
-                <div key={city.cityNum} className="col-span-2">
+                <li key={city.cityNum} className="snap-start shrink-0 w-44">
                   <CityCard city={city} onSelect={handleCityNavigate} />
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
           </section>
         )}
 
@@ -325,7 +326,7 @@ export default function CommunityListClient({ initialPosts, initialCities }: Pro
 
         <section className="flex flex-col gap-5">
           <div className="flex items-center justify-between gap-4">
-            <h2 className="text-base font-semibold text-gray-900 dark:text-white/80">
+            <h2 className="text-xl font-bold text-[#0f172a] dark:text-white">
               {searchQuery ? `"${searchQuery}" 검색 결과 · ${total}건` : '여행 이야기'}
             </h2>
             <div className="flex items-center gap-1 bg-gray-100 dark:bg-[#2c2c2e] rounded-xl p-1">
@@ -334,8 +335,8 @@ export default function CommunityListClient({ initialPosts, initialCities }: Pro
                 onClick={() => handleSortChange('latest')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-surface cursor-pointer
                   ${sort === 'latest'
-                    ? 'bg-white dark:bg-[#3a3a3c] text-[#2563EB] dark:text-[#60A5FA] shadow-sm'
-                    : 'text-gray-500 dark:text-white/55 hover:text-gray-700 dark:hover:text-white/75'
+                    ? 'bg-white dark:bg-[#3a3a3c] text-[#2563EB] dark:text-[#93C5FD] shadow-sm'
+                    : 'text-gray-600 dark:text-white/60 hover:text-gray-800 dark:hover:text-white/80'
                   }`}
               >
                 <Clock size={12} />
@@ -346,8 +347,8 @@ export default function CommunityListClient({ initialPosts, initialCities }: Pro
                 onClick={() => handleSortChange('popular')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-surface cursor-pointer
                   ${sort === 'popular'
-                    ? 'bg-white dark:bg-[#3a3a3c] text-[#2563EB] dark:text-[#60A5FA] shadow-sm'
-                    : 'text-gray-500 dark:text-white/55 hover:text-gray-700 dark:hover:text-white/75'
+                    ? 'bg-white dark:bg-[#3a3a3c] text-[#2563EB] dark:text-[#93C5FD] shadow-sm'
+                    : 'text-gray-600 dark:text-white/60 hover:text-gray-800 dark:hover:text-white/80'
                   }`}
               >
                 <TrendingUp size={12} />

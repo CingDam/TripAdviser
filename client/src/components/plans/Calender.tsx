@@ -36,7 +36,8 @@ const Calendar = ({ onDatesConfirmed }: { onDatesConfirmed?: () => void }) => {
   const [range, setRange] = useState<Range | null>(null);
   const [hovered, setHovered] = useState<Date | null>(null);
   const [month, setMonth] = useState(new Date());
-  const [showCalendar, setShowCalendar] = useState(false);
+  // 날짜가 없는 새 일정이면 달력을 펼친 채 시작한다 — 일정 화면에서 가장 먼저 할 일이 날짜 고르기라서
+  const [showCalendar, setShowCalendar] = useState(() => !usePlanStore.getState().currentStartDate);
   const [showMonthPicker, setShowMonthPicker] = useState(false);
   // 다음 클릭이 정할 끝점 — 출발일 버튼은 'from', 도착일 버튼은 'to'
   const [pickTarget, setPickTarget] = useState<PickTarget>('from');
@@ -46,6 +47,8 @@ const Calendar = ({ onDatesConfirmed }: { onDatesConfirmed?: () => void }) => {
   useEffect(() => {
     if (currentStartDate && currentEndDate) {
       setRange({ from: new Date(currentStartDate), to: new Date(currentEndDate) });
+      // 수정 모드에서 날짜가 늦게 들어오면 처음에 펼쳐 둔 달력을 닫는다
+      setShowCalendar(false);
     }
   }, [currentStartDate, currentEndDate]);
 

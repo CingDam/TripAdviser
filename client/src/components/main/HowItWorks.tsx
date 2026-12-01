@@ -95,16 +95,16 @@ const STEPS: { icon: ReactNode; title: string; body: string; fragment: ReactNode
 ];
 
 const HowItWorks = () => (
-  <section className="py-20 bg-white dark:bg-[#1c1c1e]">
+  <section className="py-20 bg-[#F6F8FB] dark:bg-[#252527]">
     <div className="max-w-7xl mx-auto px-4">
-      <h2 className="text-3xl font-extrabold text-[#0f172a] dark:text-white">일정은 이렇게 만들어져요</h2>
+      <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-[#0f172a] dark:text-white">일정은 이렇게 만들어져요</h2>
       <p className="text-[#0f172a]/65 dark:text-white/55 mt-2">추가하고, 정렬하고, 부탁하면 끝이에요</p>
 
       <ol className="mt-10 grid md:grid-cols-3 gap-4">
         {STEPS.map((s, i) => (
           <li
             key={s.title}
-            className="rounded-2xl border border-[#DBEAFE]/60 dark:border-white/8 bg-white dark:bg-[#2c2c2e] p-5 flex flex-col gap-4"
+            className="rounded-3xl bg-white dark:bg-[#2c2c2e] p-6 flex flex-col gap-5"
           >
             {/* 화면 조각은 그림 역할 — 설명은 아래 제목·본문이 맡는다 */}
             <div className="min-h-[172px]" aria-hidden>{s.fragment}</div>

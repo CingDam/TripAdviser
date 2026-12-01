@@ -304,7 +304,7 @@ export default function CommunityDetailClient({ id }: Props) {
           )}
 
           {/* 제목 */}
-          <h1 className="select-text text-xl font-bold text-gray-900 dark:text-white/90 leading-snug">
+          <h1 className="select-text text-2xl md:text-3xl font-extrabold tracking-tight text-[#0f172a] dark:text-white leading-snug break-keep [overflow-wrap:anywhere]">
             {post.title}
           </h1>
 

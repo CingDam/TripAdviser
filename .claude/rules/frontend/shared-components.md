@@ -45,6 +45,7 @@
 | `Header.tsx` | 전역 헤더 | 레이아웃에서 자동 포함 |
 | `Footer.tsx` | 전역 푸터 | `(main)` 레이아웃에서만 포함 |
 | `buttonStyles.ts` | 버튼 스타일 단일 출처 | `buttonClass(variant, size)` — 버튼 모양 링크용 |
+| `CityPhotoCard.tsx` | 도시 사진 카드(메인 가로 목록·여행지 목록) | 사진(DB `imageUrl`, Pexels)이 있으면 아래만 어둡게 깔고 흰 글자, 없으면 중립 배경 + 본문색. `cityPlanHref(city)`로 일정 만들기 링크 |
 | `ModalOverlay.tsx` | 화면 전체 모달(body 포탈, Esc, 포커스 이동·가두기·복귀) | **모든 모달**은 이걸로 감싼다(헤더의 모바일 메뉴는 모달이 아니라 예외). `label` 필수. `onClose`는 바깥 클릭과 Esc, `onEscape`만 주면 Esc로만 닫힌다. 모달 안의 목록·팝업은 Esc에서 `preventDefault()`를 불러야 그것만 닫힌다 |
 
 그 밖의 공용 모듈:
@@ -52,6 +53,8 @@
 | 경로 | 역할 |
 |---|---|
 | `components/info/InfoPage.tsx` | 약관·처리방침·FAQ·공지·문의 페이지 레이아웃(`InfoPage`·`Section`·`Bullets`), 문의 URL·시행일 상수 |
+| `lib/cities.ts` | `getCities()` — 서버 컴포넌트용 도시 목록(메인·여행지 목록 공용). 실패하면 빈 배열 |
+| `components/plans/CategoryIcon.tsx` | 장소 종류 → lucide 아이콘(관광지·식당·카페…). 이모지 대신 쓴다 |
 | `utils/slotLayout.ts` | `arrangeWithSlots(dayPlaces, normals, dayIndex, totalDays)` — 일반 장소 순서를 바꾸는 모든 경로(정렬·드래그·자동생성·챗봇 제안)는 이걸로 슬롯을 다시 붙인다. 슬롯 위치 규칙은 여기에만 둔다 |
 | `utils/aiSort.ts` | `sortDayPlaces(places, date, signal?)` — `/ai/sort` 호출 + 응답 변환 |
 | `utils/transitStops.ts` | 일정 구간 하차역 넣기(`insertTransitStops`) — 챗봇 생성·AI로 채우기 공용. 기준은 ai-server `transit_service`와 같다(0.8km / 2.5km / 도보 15분) |

@@ -1,4 +1,5 @@
 "use client"
+import CategoryIcon from './CategoryIcon';
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import { ClipboardList, Sparkles, ChevronLeft, ChevronRight, Settings2 } from 'lucide-react'
@@ -34,9 +35,6 @@ import {
 
 // AI 자동생성 카테고리 표시 순서 및 라벨
 const CATEGORY_ORDER = ['관광지', '자연', '문화', '식당', '카페', '쇼핑'];
-const CATEGORY_EMOJI: Record<string, string> = {
-  관광지: '🗺️', 자연: '🌿', 문화: '🏛️', 식당: '🍽️', 카페: '☕', 쇼핑: '🛍️',
-};
 
 interface PlanContainerProps {
   isCollapsed: boolean;
@@ -211,11 +209,16 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
       <div className="flex-1 overflow-y-auto px-3 pt-3">
         {/* 빈 상태 */}
         {currentPlaces.length === 0 && (
-          <div className="flex flex-col items-center justify-center h-full text-gray-500 dark:text-white/55 gap-2">
-            <ClipboardList size={40} strokeWidth={1.5} />
-            <span className="text-sm">
-              {dayPlans.length === 0 ? '날짜를 먼저 선택해주세요' : '장소를 추가해보세요'}
-            </span>
+          <div className="flex flex-col items-center justify-center h-full gap-2 px-6 text-center break-keep">
+            <ClipboardList size={36} strokeWidth={1.5} className="text-[#0f172a]/40 dark:text-white/40" aria-hidden />
+            <p className="text-sm font-semibold text-[#0f172a] dark:text-white/90">
+              {dayPlans.length === 0 ? '출발일과 도착일을 먼저 골라 주세요' : '아직 담은 장소가 없어요'}
+            </p>
+            <p className="text-xs leading-relaxed text-[#0f172a]/65 dark:text-white/55">
+              {dayPlans.length === 0
+                ? '날짜를 고르면 Day별 일정 칸이 생겨요.'
+                : '검색 탭에서 일정추가를 누르거나, AI 탭에서 챗봇에게 부탁해 보세요.'}
+            </p>
           </div>
         )}
 
@@ -343,7 +346,7 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
                     return (
                       <div key={cat} className="mb-2">
                         <div className="flex items-center gap-1.5 px-1 py-1.5 mb-1">
-                          <span className="text-sm">{CATEGORY_EMOJI[cat] ?? '📍'}</span>
+                          <CategoryIcon category={cat} size={13} className="text-[#0f172a]/65 dark:text-white/55" />
                           <span className="text-xs font-bold text-[#0f172a]/65 dark:text-white/55">{cat}</span>
                           <span className="text-[10px] text-[#0f172a]/65 dark:text-white/55">· {places.length}곳</span>
                         </div>
@@ -501,7 +504,8 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
         </ModalOverlay>
       )}
 
-      {/* 하단 버튼 */}
+      {/* 하단 버튼 — 날짜가 없으면 누를 게 없으므로 통째로 숨긴다 */}
+      {dayPlans.length > 0 && (
       <div className="flex gap-2 p-3 border-t border-gray-100 dark:border-white/8">
         {/* 여행 설정 버튼 — 날짜가 설정된 경우에만 표시 */}
         {dayPlans.length > 0 && (
@@ -513,13 +517,16 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
             <Settings2 size={16} />
           </button>
         )}
-        <Button
-          variant="danger"
-          onClick={() => setShowClearConfirm(true)}
-          className="flex-1"
-        >
-          {isAllView ? '전체 초기화' : '오늘 초기화'}
-        </Button>
+        {/* 지울 장소가 있을 때만 초기화 */}
+        {currentPlaces.length > 0 && (
+          <Button
+            variant="danger"
+            onClick={() => setShowClearConfirm(true)}
+            className="flex-1"
+          >
+            {isAllView ? '전체 초기화' : '오늘 초기화'}
+          </Button>
+        )}
         {/* 장소가 하나라도 있을 때만 저장 버튼 표시 */}
         {dayPlans.some((d) => d.places.length > 0) && (
           <Button
@@ -531,6 +538,7 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
           </Button>
         )}
       </div>
+      )}
 
       {/* 장소 상세 패널 */}
       {detailPlace && <PlaceDetailContainer />}

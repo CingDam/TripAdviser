@@ -87,7 +87,7 @@ export default function PublicPlanSlider({ cityNum, title = '공유된 일정' }
   return (
     <section className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold text-gray-900 dark:text-white/80">{title}</h2>
+        <h2 className="text-xl font-bold text-[#0f172a] dark:text-white">{title}</h2>
         <div className="flex items-center gap-1 bg-gray-100 dark:bg-white/6 rounded-xl p-1">
           {(['latest', 'places'] as const).map((s) => (
             <button

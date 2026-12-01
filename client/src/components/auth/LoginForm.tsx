@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Globe, Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import axios from 'axios';
 import { nestApi } from '@/config/api.config';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -48,18 +48,11 @@ export default function LoginForm() {
   return (
     <div className="min-h-[calc(100vh-180px)] flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-sm">
-        <div className="bg-white dark:bg-[#2c2c2e] border border-[#DBEAFE]/60 dark:border-white/8 rounded-3xl p-8 shadow-xl shadow-[#DBEAFE]/40 dark:shadow-black/40">
-          {/* 로고 */}
-          <div className="flex flex-col items-center gap-3 mb-8">
-            <div className="w-12 h-12 rounded-2xl bg-[#2563EB] flex items-center justify-center">
-              <Globe size={22} className="text-white" strokeWidth={2.5} />
-            </div>
-            <div className="text-center">
-              <h1 className="text-xl font-black tracking-tight text-gray-900 dark:text-white">
-                Plan<span className="text-[#2563EB] dark:text-[#60A5FA]">it</span>
-              </h1>
-              <p className="text-sm text-gray-500 dark:text-white/55 mt-0.5">다시 만나서 반가워요</p>
-            </div>
+        <div className="bg-white dark:bg-[#2c2c2e] border border-[#DBEAFE]/60 dark:border-white/8 rounded-3xl p-8 shadow-sm">
+          {/* 제목 — 로고는 헤더에 이미 있으니 카드에서는 할 일을 적는다 */}
+          <div className="mb-8">
+            <h1 className="text-2xl font-extrabold tracking-tight text-[#0f172a] dark:text-white">로그인</h1>
+            <p className="mt-1.5 text-sm text-[#0f172a]/65 dark:text-white/55 break-keep">저장한 일정을 이어서 짜려면 로그인해 주세요.</p>
           </div>
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">

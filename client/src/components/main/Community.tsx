@@ -1,13 +1,12 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ThumbsUp, Eye, ArrowRight, MapPin } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, MapPin } from 'lucide-react';
 import { nestApi } from '@/config/api.config';
 
 interface Post {
   communityNum: number;
   title: string;
-  content: string;
   viewCount: number;
   createdAt: string;
   user: { name: string };
@@ -17,17 +16,12 @@ interface Post {
 // viewCount 기준 상위 3개 — 메인 랜딩용이므로 likeCount 별도 조회 생략
 const TOP_COUNT = 3;
 
-// 스켈레톤 카드
-const SkeletonCard = () => (
-  <div className="bg-white dark:bg-[#2c2c2e] rounded-2xl border border-[#DBEAFE]/20 dark:border-white/8 p-5 flex flex-col gap-3">
-    <div className="skeleton h-4 w-16 rounded-full" />
+// 불러오는 동안 보여줄 줄 — 실제 줄과 같은 높이
+const SkeletonRow = () => (
+  <div className="flex flex-col gap-2.5">
+    <div className="skeleton h-3 w-16 rounded-full" />
     <div className="skeleton h-5 w-3/4 rounded-full" />
-    <div className="skeleton h-4 w-full rounded-full" />
-    <div className="skeleton h-4 w-2/3 rounded-full" />
-    <div className="flex justify-between mt-auto pt-3">
-      <div className="skeleton h-3 w-20 rounded-full" />
-      <div className="skeleton h-3 w-24 rounded-full" />
-    </div>
+    <div className="skeleton h-3 w-32 rounded-full" />
   </div>
 );
 
@@ -53,78 +47,48 @@ const Community = () => {
   if (!isLoading && posts.length === 0) return null;
 
   return (
-    <section id="community" className="py-20 bg-white dark:bg-[#252527]">
-      <div className="max-w-7xl mx-auto px-4">
-
-        {/* 섹션 헤더 */}
-        <div className="flex items-end justify-between mb-10">
-          <div>
-            <h2 className="text-3xl font-extrabold text-[#0f172a] dark:text-white">인기 게시글</h2>
-            <p className="text-[#0f172a]/65 dark:text-white/55 mt-2">다른 여행자들의 생생한 후기와 일정을 참고해보세요</p>
-          </div>
+    <section id="community" className="py-20 bg-[#F6F8FB] dark:bg-[#252527]">
+      <div className="max-w-7xl mx-auto px-4 grid lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] gap-10 lg:gap-16">
+        {/* 왼쪽: 제목 — 넓은 화면에선 스크롤해도 따라온다 */}
+        <div className="lg:sticky lg:top-28 self-start">
+          <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-[#0f172a] dark:text-white">
+            여행자들이 남긴<br className="hidden lg:block" /> 일정과 후기
+          </h2>
           <Link
             href="/community"
-            className="hidden md:flex items-center gap-1.5 text-sm font-semibold text-[#2563EB] dark:text-white/80 hover:text-[#1D4ED8] dark:hover:text-white transition-colors"
+            className="mt-4 inline-flex items-center gap-1 min-h-11 text-sm font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:text-[#1D4ED8] dark:hover:text-[#93C5FD] transition-colors"
           >
-            전체 보기 <ArrowRight size={15} />
+            커뮤니티 전체 보기 <ArrowRight size={15} />
           </Link>
         </div>
 
-        {/* 게시글 카드 */}
-        <div className="grid md:grid-cols-3 gap-4">
-          {isLoading && (
-            <>
-              <SkeletonCard />
-              <SkeletonCard />
-              <SkeletonCard />
-            </>
-          )}
+        {/* 오른쪽: 글 목록 — 카드 대신 줄 단위로 읽히게 */}
+        <ol className="divide-y divide-[#0f172a]/10 dark:divide-white/10 border-y border-[#0f172a]/10 dark:border-white/10">
+          {isLoading &&
+            Array.from({ length: TOP_COUNT }).map((_, i) => (
+              <li key={i} className="py-6"><SkeletonRow /></li>
+            ))}
 
           {posts.map((post) => (
-            <div key={post.communityNum}>
+            <li key={post.communityNum}>
               <Link
                 href={`/community/${post.communityNum}`}
-                className="group bg-white dark:bg-[#2c2c2e] rounded-2xl border border-[#DBEAFE]/20 dark:border-white/8 hover:border-[#DBEAFE]/50 dark:hover:border-white/15 hover:shadow-md dark:hover:bg-[#343436] transition-surface p-5 flex flex-col gap-3 h-full"
+                className="group grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 gap-y-2 py-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded-lg"
               >
-                {/* 도시 태그 */}
-                {post.city ? (
-                  <span className="flex items-center gap-1 text-xs font-bold text-[#2563EB] dark:text-[#60A5FA] w-fit">
-                    <MapPin size={10} />
-                    {post.city.cityName}
-                  </span>
-                ) : (
-                  <span className="text-xs font-bold text-[#0f172a]/65 dark:text-white/55 w-fit">자유</span>
-                )}
-
-                <div>
-                  <h3 className="font-bold text-[#0f172a] dark:text-white/90 leading-snug group-hover:text-[#2563EB] dark:group-hover:text-white transition-colors line-clamp-2">
-                    {post.title}
-                  </h3>
-                  <p className="text-sm text-[#0f172a]/65 dark:text-white/55 mt-2 leading-relaxed line-clamp-2">
-                    {post.content}
-                  </p>
-                </div>
-
-                <div className="mt-auto pt-3 border-t border-[#DBEAFE]/15 dark:border-white/6 flex items-center justify-between text-xs text-[#0f172a]/65 dark:text-white/55">
-                  <span className="font-medium text-[#0f172a]/65 dark:text-white/55">{post.user.name}</span>
-                  <div className="flex items-center gap-3">
-                    <span className="flex items-center gap-1"><ThumbsUp size={11} />0</span>
-                    <span className="flex items-center gap-1"><Eye size={11} />{post.viewCount.toLocaleString()}</span>
-                  </div>
-                </div>
+                <p className="col-span-2 flex items-center gap-1 text-xs font-semibold text-[#2563EB] dark:text-[#60A5FA]">
+                  {post.city ? (<><MapPin size={11} />{post.city.cityName}</>) : '자유 글'}
+                </p>
+                <h3 className="text-lg md:text-xl font-bold leading-snug text-[#0f172a] dark:text-white group-hover:text-[#2563EB] dark:group-hover:text-[#93C5FD] transition-colors line-clamp-2">
+                  {post.title}
+                </h3>
+                <ArrowUpRight size={20} className="row-span-2 self-center text-[#0f172a]/40 dark:text-white/40 group-hover:text-[#2563EB] dark:group-hover:text-[#93C5FD] transition-colors" aria-hidden />
+                <p className="text-sm text-[#0f172a]/65 dark:text-white/55 line-clamp-1">
+                  {post.user.name} · 조회 {post.viewCount.toLocaleString()}
+                </p>
               </Link>
-            </div>
+            </li>
           ))}
-        </div>
-
-        <div className="mt-6 flex justify-center md:hidden">
-          <Link
-            href="/community"
-            className="flex items-center gap-1.5 text-sm font-semibold text-[#2563EB] dark:text-white/80 border border-[#DBEAFE]/40 dark:border-white/20 px-5 py-2.5 rounded-xl hover:border-[#2563EB] dark:hover:border-white/40 hover:text-[#1D4ED8] dark:hover:text-white transition-colors"
-          >
-            전체 보기 <ArrowRight size={15} />
-          </Link>
-        </div>
+        </ol>
       </div>
     </section>
   );

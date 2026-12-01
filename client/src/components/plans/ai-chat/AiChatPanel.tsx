@@ -1,4 +1,5 @@
 'use client';
+import CategoryIcon from '../CategoryIcon';
 import { useState, useRef, useEffect } from 'react';
 import { X, Send, Sparkles, RotateCcw, History, Wand2 } from 'lucide-react';
 import usePlanStore from '@/store/usePlanStore';
@@ -372,16 +373,16 @@ export default function AiChatPanel({ city }: Props) {
                     if (dayPlans.length === 0) {
                       setMessages((prev) => [
                         ...prev,
-                        { role: 'user', text: `${chip.emoji} ${chip.label} 스타일로 여행할 거야. 추천해줘!` },
+                        { role: 'user', text: `${chip.label} 스타일로 여행할 거야. 추천해줘!` },
                         { role: 'ai', text: `**${chip.label}** 스타일이라면 취향에 맞는 곳을 잘 안내해 드릴 수 있어요.\n여행 날짜를 먼저 설정해 주시면 그 스타일에 맞는 코스를 바로 구성해 드리겠습니다.` },
                       ]);
                     } else {
-                      void sendMessage(`${chip.emoji} ${chip.label} 스타일로 여행할 거야. 추천해줘!`);
+                      void sendMessage(`${chip.label} 스타일로 여행할 거야. 추천해줘!`);
                     }
                   }}
                   className="text-[12px] px-3 py-1.5 rounded-lg border border-[#DBEAFE] dark:border-white/[0.08] bg-white dark:bg-white/[0.03] text-[#2563EB] dark:text-zinc-300 hover:bg-[#EFF6FF] hover:border-[#2563EB]/30 dark:hover:bg-white/[0.04] dark:hover:border-white/[0.14] transition-colors cursor-pointer font-medium tracking-tight"
                 >
-                  <span className="mr-1">{chip.emoji}</span>{chip.label}
+                  <CategoryIcon category={chip.category} size={13} className="mr-1.5 inline -mt-0.5" />{chip.label}
                 </button>
               ))}
             </div>

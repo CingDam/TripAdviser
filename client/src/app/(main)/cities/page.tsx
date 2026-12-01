@@ -1,25 +1,18 @@
 import CitiesClient from '@/components/main/CitiesClient';
-import { type CityDto } from '@/constants/cities';
+import { getCities } from '@/lib/cities';
 
 const CitiesPage = async () => {
-  const nestUrl = process.env.NEXT_PUBLIC_NEST_URL ?? 'http://localhost:3001';
-  let cities: CityDto[] = [];
-
-  try {
-    const res = await fetch(`${nestUrl}/api/city`, { cache: 'no-store' });
-    if (res.ok) cities = (await res.json()) as CityDto[];
-  } catch {
-    // 서버 미응답 시 빈 목록으로 폴백
-  }
+  const cities = await getCities();
 
   return (
     <div className="min-h-screen bg-white dark:bg-[#1c1c1e]">
-      <div className="max-w-7xl mx-auto px-4 py-16">
-        {/* 페이지 헤더 */}
-        <div className="mb-10">
-          <h1 className="text-4xl font-extrabold text-gray-900 dark:text-white">여행지 전체보기</h1>
-          <p className="text-gray-500 dark:text-white/55 mt-2">
-            Planit이 지원하는 모든 도시를 탐색해보세요
+      <div className="max-w-7xl mx-auto px-4 pt-12 pb-20">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+          <h1 className="text-4xl md:text-5xl font-extrabold tracking-[-0.03em] text-[#0f172a] dark:text-white">
+            여행지 {cities.length > 0 && <span className="text-[#2563EB] dark:text-[#60A5FA]">{cities.length}곳</span>}
+          </h1>
+          <p className="text-[#0f172a]/65 dark:text-white/55 break-keep">
+            도시를 누르면 바로 그 도시의 일정 만들기로 이어져요.
           </p>
         </div>
 

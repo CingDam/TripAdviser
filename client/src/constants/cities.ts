@@ -27,18 +27,6 @@ export const CITY_TAGS: Record<string, string> = {
   바르셀로나: '해변·건축',
 };
 
-// 도시명 → 로컬 이미지 경로 매핑 (DB imageUrl이 null일 때 폴백)
-export const LOCAL_IMAGES: Record<string, string> = {
-  도쿄: '/cities/tokyo.jpg',
-  오사카: '/cities/osaka.jpg',
-  방콕: '/cities/bangkok.jpg',
-  싱가포르: '/cities/singapore.jpg',
-  파리: '/cities/paris.jpg',
-  바르셀로나: '/cities/barcelona.jpg',
-  발리: '/cities/bali.jpg',
-  제주: '/cities/jeju.jpg',
-};
-
 // 지역 필터 탭 — country 값과 매핑
 export const REGION_FILTERS: { label: string; countries: string[] | null }[] = [
   { label: '전체', countries: null },

@@ -317,7 +317,7 @@ export function useChatMessages(city: string, cityKeywords: string[]) {
     const initial: Message = {
       role: 'ai',
       text: city
-        ? `안녕하세요. **${city}** 여행을 준비하고 계시는군요.\n맛집, 관광지, 교통 팁까지 무엇이든 물어보세요. 직접 다녀온 경험을 바탕으로 도와드리겠습니다.`
+        ? `안녕하세요. **${city}** 여행을 준비하고 계시는군요.\n가고 싶은 곳을 말하면 장소를 찾아 일정에 넣을 수 있게 제안하고, 날씨·이동 시간·예산도 알려드려요.`
         : '안녕하세요. 여행지를 먼저 선택해 주세요.\n도시가 정해지면 맞춤 일정과 실용적인 팁을 바로 안내해 드릴 수 있습니다.',
       timestamp: nowHHMM(),
     };

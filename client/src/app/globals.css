@@ -50,6 +50,15 @@ body {
 }
 
 @layer base {
+  /* Tailwind v4는 색을 안 준 border의 기본색이 currentColor(글자색)라 남색·흰 테두리가 굵게 보인다.
+     v3처럼 옅은 회색을 기본으로 두고, 필요한 곳만 border-[색]으로 덮는다 */
+  *, ::before, ::after, ::backdrop {
+    border-color: var(--color-gray-200, #e5e7eb);
+  }
+  .dark *, .dark ::before, .dark ::after {
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+
   /* 한글 제목이 단어 중간에서 끊기지 않게 — 띄어쓰기 없는 긴 제목은 overflow-wrap으로 넘침을 막는다 */
   h1, h2, h3 {
     word-break: keep-all;
