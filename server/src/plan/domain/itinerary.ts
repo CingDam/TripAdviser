@@ -11,6 +11,7 @@ const LIMIT = {
   locationName: 50,
   address: 100,
   tel: 20,
+  memo: 200,
 } as const;
 
 export interface StopInput {
@@ -22,6 +23,7 @@ export interface StopInput {
   lat?: number | null;
   lng?: number | null;
   tel?: string | null;
+  memo?: string | null;
 }
 
 // 저장 가능한 상태로 정규화된 장소 한 곳
@@ -34,6 +36,7 @@ export interface Stop {
   lat: number | null;
   lng: number | null;
   tel: string | null;
+  memo: string | null;
 }
 
 const clip = (v: string | null | undefined, max: number): string | null =>
@@ -45,6 +48,7 @@ const clip = (v: string | null | undefined, max: number): string | null =>
  * - 좌표는 위도·경도가 함께 있고 유효 범위다
  * - 날짜마다 순서가 0부터 빈틈·중복 없이 매겨진다 (보낸 순서를 유지)
  * - 텍스트는 DB 컬럼 길이에 맞게 잘린다 (장소 ID는 자르면 다른 장소가 되므로 거부)
+ * - 같은 장소(placeId)가 하루에 여러 번 나와도 된다 (점심·저녁 같은 식당, 들렀다 돌아오는 역)
  * 클라이언트가 같은 정리를 해서 보내더라도, 규칙의 주인은 여기다.
  */
 export class Itinerary {
@@ -96,6 +100,8 @@ export class Itinerary {
             lat: item.lat ?? null,
             lng: item.lng ?? null,
             tel: clip(item.tel, LIMIT.tel),
+            // 공백뿐인 메모는 없는 것으로 — 빈 메모 칸이 화면에 남지 않게
+            memo: clip(item.memo?.trim() || null, LIMIT.memo),
           });
         });
     }

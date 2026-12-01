@@ -18,6 +18,7 @@ import { useAutoFill } from './hooks/useAutoFill'
 import SlotEditModal from './SlotEditModal'
 import SlotItem from './SlotItem'
 import PlaceItem, { SortablePlaceItem } from './PlaceItem'
+import { placeKey } from '@/utils/placeKey'
 import { DAY_COLORS, getDayColor } from '@/constants/dayColors'
 import Button from '@/components/common/Button'
 import {
@@ -51,6 +52,7 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
   const setSelectedDate      = usePlanStore((s) => s.setSelectedDate);
   const searchParams         = usePlanStore((s) => s.searchParams);
   const removePlaceFromDayPlan = usePlanStore((s) => s.removePlaceFromDayPlan);
+  const updatePlaceMemo = usePlanStore((s) => s.updatePlaceMemo);
   const clearDayPlans        = usePlanStore((s) => s.clearDayPlans);
   const reorderDayPlan       = usePlanStore((s) => s.reorderDayPlan);
   const fullReset            = usePlanStore((s) => s.fullReset);
@@ -109,7 +111,8 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
     for (const d of visibleDays)
       for (const p of d.places) {
         const msg = hoursConflict(hoursById[p.place_id], d.date, p.timeSlot);
-        if (msg && !out[p.place_id]) out[p.place_id] = msg;
+        // 같은 장소가 두 번 있어도 시간대가 다를 수 있어 항목별로 둔다
+        if (msg) out[placeKey(p)] = msg;
       }
     return out;
   }, [visibleDays, hoursById]);
@@ -134,7 +137,7 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
     const prev = prevPlacesLengthRef.current;
     if (!isAllView && currentPlaces.length > prev) {
       const added = currentPlaces[currentPlaces.length - 1];
-      setNewPlaceId(added.place_id);
+      setNewPlaceId(placeKey(added));
       const timer = setTimeout(() => setNewPlaceId(null), 300);
       prevPlacesLengthRef.current = currentPlaces.length;
       return () => clearTimeout(timer);
@@ -146,8 +149,8 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     if (!over || active.id === over.id || isAllView) return;
-    const oldIndex = normalPlaces.findIndex((p) => p.place_id === active.id);
-    const newIndex = normalPlaces.findIndex((p) => p.place_id === over.id);
+    const oldIndex = normalPlaces.findIndex((p) => placeKey(p) === active.id);
+    const newIndex = normalPlaces.findIndex((p) => placeKey(p) === over.id);
     if (oldIndex === -1 || newIndex === -1) return;
     const reordered = arrayMove(normalPlaces, oldIndex, newIndex);
 
@@ -302,12 +305,13 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
                     const num = normalIdx++;
                     return (
                       <PlaceItem
-                        key={place.place_id}
+                        key={placeKey(place)}
                         place={place}
                         index={num}
                         isLast={isLast}
                         color={dayColor}
-                        onRemove={() => removePlaceFromDayPlan(day.date, place.place_id)}
+                        onRemove={() => removePlaceFromDayPlan(day.date, placeKey(place))}
+                        onMemoChange={(memo) => updatePlaceMemo(day.date, placeKey(place), memo)}
                         setDetailPlace={setDetailPlace}
                         nextPlace={day.places[index + 1]}
                       />
@@ -322,7 +326,7 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
             // 동일 ID 노드를 정리 못 해 다른 날 항목이 현재 탭 상단에 잔존하는 문제 방지
             <DndContext key={selectedDate} sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
               <SortableContext
-                items={normalPlaces.map((p) => p.place_id)}
+                items={normalPlaces.map(placeKey)}
                 strategy={verticalListSortingStrategy}
               >
                 {/* 슬롯(공항·호텔) 중 일반 장소 앞에 위치한 것들 */}
@@ -354,14 +358,15 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
                       const isLast = globalIndex === currentPlaces.length - 1;
                       return (
                         <SortablePlaceItem
-                          key={place.place_id}
+                          key={placeKey(place)}
                           place={place}
                           index={normalIndex}
                           isLast={isLast}
                           color={currentDayColor}
-                          onRemove={() => removePlaceFromDayPlan(selectedDate, place.place_id)}
+                          onRemove={() => removePlaceFromDayPlan(selectedDate, placeKey(place))}
+                          onMemoChange={(memo) => updatePlaceMemo(selectedDate, placeKey(place), memo)}
                           setDetailPlace={setDetailPlace}
-                          isNew={place.place_id === newPlaceId}
+                          isNew={placeKey(place) === newPlaceId}
                           nextPlace={currentPlaces[globalIndex + 1]}
                         />
                       );
@@ -400,14 +405,15 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
                           const isLast = normalIndex === places.length - 1;
                           return (
                             <SortablePlaceItem
-                              key={place.place_id}
+                              key={placeKey(place)}
                               place={place}
                               index={normalPlaces.indexOf(place)}
                               isLast={isLast}
                               color={currentDayColor}
-                              onRemove={() => removePlaceFromDayPlan(selectedDate, place.place_id)}
+                              onRemove={() => removePlaceFromDayPlan(selectedDate, placeKey(place))}
+                              onMemoChange={(memo) => updatePlaceMemo(selectedDate, placeKey(place), memo)}
                               setDetailPlace={setDetailPlace}
-                              isNew={place.place_id === newPlaceId}
+                              isNew={placeKey(place) === newPlaceId}
                             />
                           );
                         })}
@@ -426,14 +432,15 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
                   const renderTransit = (items: typeof transitWithIdx) =>
                     items.map(({ place }) => (
                       <SortablePlaceItem
-                        key={place.place_id}
+                        key={placeKey(place)}
                         place={place}
                         index={normalPlaces.indexOf(place)}
                         isLast={false}
                         color={currentDayColor}
-                        onRemove={() => removePlaceFromDayPlan(selectedDate, place.place_id)}
+                        onRemove={() => removePlaceFromDayPlan(selectedDate, placeKey(place))}
+                        onMemoChange={(memo) => updatePlaceMemo(selectedDate, placeKey(place), memo)}
                         setDetailPlace={setDetailPlace}
-                        isNew={place.place_id === newPlaceId}
+                        isNew={placeKey(place) === newPlaceId}
                       />
                     ));
 

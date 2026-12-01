@@ -49,6 +49,10 @@ export class DayPlan {
   @Column({ type: 'varchar', length: 20, nullable: true })
   tel: string | null;
 
+  // 작성자만 보는 메모 — 공개 일정·게시글·복제에는 내보내지 않는다(domain/private-memo)
+  @Column({ type: 'varchar', length: 200, nullable: true })
+  memo: string | null;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 }

@@ -14,6 +14,7 @@ import { UpdatePlanDto } from './dto/update-plan.dto';
 import { SavePlanDto } from './dto/save-plan.dto';
 import { PexelsService } from '../city/pexels.service';
 import { PlaceSearchService } from '../place-search/place-search.service';
+import { withoutMemos } from './domain/private-memo';
 import { Itinerary } from './domain/itinerary';
 import { TripPeriod } from './domain/trip-period';
 import { copiedPlanName } from './domain/plan-name';
@@ -144,6 +145,7 @@ export class PlanService {
       where: { planNum: In(ids) },
       relations: ['city', 'user', 'dayPlans'],
     });
+    plans.forEach((p) => withoutMemos(p.dayPlans));
     // IN 조회는 순서를 보장하지 않는다 — ①의 정렬 순서로 되돌린다
     const order = new Map(ids.map((id, i) => [id, i]));
     return plans.sort(
@@ -159,6 +161,8 @@ export class PlanService {
     });
     if (!plan) throw new NotFoundException('일정을 찾을 수 없습니다');
     if (!plan.isPublic) throw new ForbiddenException('비공개 일정입니다');
+    // 공개 화면은 작성자 본인이 봐도 메모를 싣지 않는다 — 서비스 워커가 이 응답을 기기에 보관한다
+    withoutMemos(plan.dayPlans);
 
     // dayPlans 날짜·순서 정렬
     plan.dayPlans.sort((a, b) => {
@@ -175,8 +179,9 @@ export class PlanService {
       relations: ['user', 'city', 'dayPlans'],
     });
     if (!plan) throw new NotFoundException('일정을 찾을 수 없습니다');
-    if (plan.user.userNum !== userNum && !plan.isPublic) {
-      throw new ForbiddenException('접근 권한이 없습니다');
+    if (plan.user.userNum !== userNum) {
+      if (!plan.isPublic) throw new ForbiddenException('접근 권한이 없습니다');
+      withoutMemos(plan.dayPlans);
     }
     return plan;
   }
@@ -283,6 +288,8 @@ export class PlanService {
     });
     if (!source) throw new NotFoundException('일정을 찾을 수 없습니다');
     if (!source.isPublic) throw new ForbiddenException('비공개 일정입니다');
+    // 남의 메모는 가져가지 않는다
+    withoutMemos(source.dayPlans);
 
     return this.planRepo.manager.transaction(async (em) => {
       const newPlan = em.create(Plan, {

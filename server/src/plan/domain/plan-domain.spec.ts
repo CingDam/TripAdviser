@@ -46,6 +46,39 @@ describe('TripPeriod', () => {
 describe('Itinerary', () => {
   const period = TripPeriod.of('2026-12-01', '2026-12-02');
 
+  it('같은 장소를 하루에 여러 번 넣어도 모두 저장한다', () => {
+    const same = { placeId: 'ChIJsamePlace01' };
+    const it = Itinerary.from(
+      [
+        stop('2026-12-01', 0, same),
+        stop('2026-12-01', 1),
+        stop('2026-12-01', 2, same),
+      ],
+      period,
+    );
+    expect(it.stops.map((s) => s.placeId)).toEqual([
+      'ChIJsamePlace01',
+      'ChIJ2026-12-011',
+      'ChIJsamePlace01',
+    ]);
+  });
+
+  it('메모는 앞뒤 공백을 지우고 200자로 자르며, 공백뿐이면 null', () => {
+    const it = Itinerary.from(
+      [
+        stop('2026-12-01', 0, { memo: '  예약 1234  ' }),
+        stop('2026-12-01', 1, { memo: 'ㄱ'.repeat(201) }),
+        stop('2026-12-01', 2, { memo: '   ' }),
+      ],
+      period,
+    );
+    expect(it.stops.map((s) => s.memo)).toEqual([
+      '예약 1234',
+      'ㄱ'.repeat(200),
+      null,
+    ]);
+  });
+
   it('날짜별 순서를 보낸 순서대로 0부터 다시 매긴다', () => {
     const it = Itinerary.from(
       [

@@ -116,6 +116,29 @@ describe('PlanService', () => {
       planRepo.findOne.mockResolvedValue(plan);
       await expect(service.findOne(1, OTHER_USER)).resolves.toBe(plan);
     });
+
+    // 메모에는 예약 번호 같은 개인 정보가 들어간다 — 공개 일정이라도 남에게 내보내면 안 된다
+    it('타인이 공개 일정을 보면 장소 메모를 지운다', async () => {
+      planRepo.findOne.mockResolvedValue({
+        planNum: 1,
+        user: { userNum: OWNER },
+        isPublic: 1,
+        dayPlans: [{ planDate: '2026-01-01', sortOrder: 0, memo: '예약 1234' }],
+      });
+      const plan = await service.findOne(1, OTHER_USER);
+      expect(plan.dayPlans[0].memo).toBeNull();
+    });
+
+    it('작성자 본인에게는 장소 메모를 그대로 준다', async () => {
+      planRepo.findOne.mockResolvedValue({
+        planNum: 1,
+        user: { userNum: OWNER },
+        isPublic: 1,
+        dayPlans: [{ planDate: '2026-01-01', sortOrder: 0, memo: '예약 1234' }],
+      });
+      const plan = await service.findOne(1, OWNER);
+      expect(plan.dayPlans[0].memo).toBe('예약 1234');
+    });
   });
 
   describe('update', () => {
@@ -451,6 +474,26 @@ describe('PlanService', () => {
         (c) => c[0] === DayPlan,
       )?.[1] as unknown[];
       expect(clonedDayPlans).toHaveLength(2);
+    });
+
+    it('원본 작성자의 장소 메모는 복사하지 않는다', async () => {
+      planRepo.findOne.mockResolvedValue({
+        planNum: 1,
+        isPublic: 1,
+        planName: '도쿄 여행',
+        city: null,
+        dayPlans: [
+          { planDate: '2026-01-01', sortOrder: 0, placeId: 'a', memo: '비밀' },
+        ],
+      });
+
+      await service.clone(1, OTHER_USER);
+
+      const created = em.create.mock.calls
+        .filter((c) => c[0] === DayPlan)
+        .map((c) => c[1] as { memo: string | null });
+      expect(created).toHaveLength(1);
+      expect(created[0].memo).toBeNull();
     });
   });
 });

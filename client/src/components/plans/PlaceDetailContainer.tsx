@@ -275,7 +275,8 @@ const PlaceDetailContainer = () => {
         <button
           onClick={() => {
             if (!selectedDate) { show('날짜를 먼저 선택해주세요!', 'warning'); return; }
-            addPlaceToDayPlan(selectedDate, detailPlace);
+            // 사용자가 직접 누른 추가 — 이미 있는 장소도 한 번 더 넣는다
+            addPlaceToDayPlan(selectedDate, detailPlace, { allowDuplicate: true });
             handleClose();
           }}
           className="flex flex-col items-center gap-1.5 bg-transparent border-none cursor-pointer p-2 group"

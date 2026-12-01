@@ -1,5 +1,6 @@
-import { GripVertical, MapPin, Star, Footprints, Car, TrainFront, Bus, TramFront, Clock } from 'lucide-react';
-import { useContext } from 'react';
+import { GripVertical, MapPin, Star, Footprints, Car, TrainFront, Bus, TramFront, Clock, StickyNote } from 'lucide-react';
+import { useContext, useState, type SyntheticEvent } from 'react';
+import { placeKey } from '@/utils/placeKey';
 import { HoursWarningContext } from './hoursWarningContext';
 import type { LucideIcon } from 'lucide-react';
 import usePlanStore, { GooglePlace, TransitMode } from '@/store/usePlanStore';
@@ -9,6 +10,52 @@ import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 
 // AI가 부여한 이동수단(transitMode) → 배지 아이콘. 전철·기차·버스는 walkEstimate가 못 구분하는 정보다
+// tb_day_plan.memo VARCHAR(200) — 서버 DTO 상한과 같다
+export const PLACE_MEMO_MAX = 200;
+
+// 장소 메모 인라인 편집 — 카드 전체가 드래그 대상이라, 편집 영역에서 시작한 누름은 드래그로 넘기지 않는다
+function MemoEditor({ initial, onSave, onClose }: { initial: string; onSave: (memo: string) => void; onClose: () => void }) {
+  const [draft, setDraft] = useState(initial);
+  const save = () => {
+    onSave(draft.trim());
+    onClose();
+  };
+  const stop = (e: SyntheticEvent) => e.stopPropagation();
+  return (
+    <div className="mt-1.5" onPointerDown={stop} onMouseDown={stop} onTouchStart={stop} onKeyDown={stop} onClick={stop}>
+      <textarea
+        autoFocus
+        value={draft}
+        maxLength={PLACE_MEMO_MAX}
+        rows={2}
+        onChange={(e) => setDraft(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') onClose();
+          // 한글 조합 중 Enter는 확정 keydown이 한 번 더 온다 — 조합이 끝난 Enter만 저장
+          if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+            e.preventDefault();
+            save();
+          }
+        }}
+        placeholder="예약 번호, 꼭 먹을 메뉴, 준비물…"
+        aria-label="장소 메모"
+        className="w-full resize-none rounded-xl border border-[#DBEAFE] dark:border-white/10 bg-white dark:bg-white/5 px-2.5 py-2 text-xs leading-relaxed text-[#0f172a] dark:text-white/90 placeholder:text-gray-500 dark:placeholder:text-white/55 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40"
+      />
+      <div className="mt-1 flex items-center justify-between gap-2">
+        <span className="text-[10px] tabular-nums text-gray-500 dark:text-white/55">{draft.length}/{PLACE_MEMO_MAX}</span>
+        <div className="flex gap-1">
+          <button type="button" onClick={onClose} className="min-h-8 px-2.5 rounded-lg text-[11px] text-gray-500 dark:text-white/55 hover:text-[#0f172a] dark:hover:text-white/80 transition-colors cursor-pointer">
+            취소
+          </button>
+          <button type="button" onClick={save} className="min-h-8 px-2.5 rounded-lg text-[11px] font-semibold bg-[#2563EB] text-white hover:bg-[#1D4ED8] transition-colors cursor-pointer">
+            저장
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const TRANSIT_ICONS: Record<TransitMode, LucideIcon> = {
   도보: Footprints,
   전철: TramFront,
@@ -19,7 +66,7 @@ const TRANSIT_ICONS: Record<TransitMode, LucideIcon> = {
 
 // 타임라인 장소 카드 — 번호 원 + 세로 연결선 + 썸네일 + 정보
 const PlaceItem = ({
-  place, index, isLast, color, onRemove, setDetailPlace, isNew, nextPlace,
+  place, index, isLast, color, onRemove, setDetailPlace, isNew, nextPlace, onMemoChange,
 }: {
   place: GooglePlace;
   index: number;
@@ -30,7 +77,10 @@ const PlaceItem = ({
   isNew?: boolean;
   // 다음 장소 — 둘 사이 이동시간 배지 계산용. 마지막 항목이면 undefined
   nextPlace?: GooglePlace;
+  // 메모 저장 — 없으면 메모 버튼을 숨긴다
+  onMemoChange?: (memo: string) => void;
 }) => {
+  const [editingMemo, setEditingMemo] = useState(false);
   const tag = getTag(place.types ?? []);
   // 좌표가 유효한 두 장소 사이만 추정 — 0,0(복원분)이면 null로 배지 생략
   const walk = !isLast && nextPlace ? estimateWalk(place.location, nextPlace.location) : null;
@@ -41,7 +91,7 @@ const PlaceItem = ({
   // 차량 미사용 여행이면 거리 폴백 배지도 '차로 이동' 대신 대중교통으로 안내
   const useCar = usePlanStore((s) => s.tripConfig.useCar);
   // 이 장소의 시간대에 영업하지 않으면 안내 문구 — PlanContainer가 영업시간을 조회해 채운다
-  const hoursWarning = useContext(HoursWarningContext)[place.place_id];
+  const hoursWarning = useContext(HoursWarningContext)[placeKey(place)];
   return (
     <div className={`flex gap-3 ${isNew ? 'animate-place-card-in' : ''}`}>
       {/* 왼쪽: 드래그 핸들 + 번호 원 + 연결선 */}
@@ -131,13 +181,40 @@ const PlaceItem = ({
           </div>
         </div>
 
-        {/* 삭제 버튼 */}
-        <button
-          onClick={onRemove}
-          className="mt-1.5 text-[11px] px-2 py-0.5 rounded-lg border border-gray-200 dark:border-white/10 text-gray-500 dark:text-white/55 hover:border-red-200 dark:hover:border-red-500/40 hover:text-red-400 transition-colors cursor-pointer"
-        >
-          삭제
-        </button>
+        {/* 메모 — 저장된 메모는 카드 아래에 보이고, 누르면 그 자리에서 고친다 */}
+        {place.memo && !editingMemo && (
+          <button
+            type="button"
+            onClick={() => onMemoChange && setEditingMemo(true)}
+            className="mt-1.5 w-full flex items-start gap-1.5 rounded-xl bg-amber-50 dark:bg-amber-400/10 px-2.5 py-1.5 text-left text-xs leading-relaxed text-amber-900 dark:text-amber-100 cursor-pointer"
+          >
+            <StickyNote size={12} className="mt-[3px] shrink-0" aria-hidden />
+            <span className="whitespace-pre-wrap wrap-anywhere select-text">{place.memo}</span>
+          </button>
+        )}
+        {editingMemo && onMemoChange && (
+          <MemoEditor initial={place.memo ?? ''} onSave={onMemoChange} onClose={() => setEditingMemo(false)} />
+        )}
+
+        {/* 삭제 · 메모 버튼 */}
+        <div className="mt-1.5 flex gap-1.5">
+          <button
+            onClick={onRemove}
+            className="text-[11px] px-2 py-0.5 rounded-lg border border-gray-200 dark:border-white/10 text-gray-500 dark:text-white/55 hover:border-red-200 dark:hover:border-red-500/40 hover:text-red-400 transition-colors cursor-pointer"
+          >
+            삭제
+          </button>
+          {onMemoChange && !editingMemo && (
+            <button
+              type="button"
+              onClick={() => setEditingMemo(true)}
+              className="flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-lg border border-gray-200 dark:border-white/10 text-gray-500 dark:text-white/55 hover:border-[#93C5FD] hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors cursor-pointer"
+            >
+              <StickyNote size={11} aria-hidden />
+              {place.memo ? '메모 수정' : '메모'}
+            </button>
+          )}
+        </div>
 
         {/* 다음 장소까지 이동 배지.
             AI 정렬이 부여한 수단(transitMode)이 있으면 전철·기차·버스까지 표시(추정값),
@@ -171,7 +248,7 @@ const PlaceItem = ({
 // 드래그 가능한 PlaceItem 래퍼 — useSortable 훅으로 DnD 바인딩
 export const SortablePlaceItem = (props: Parameters<typeof PlaceItem>[0]) => {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-    id: props.place.place_id,
+    id: placeKey(props.place),
   });
 
   return (

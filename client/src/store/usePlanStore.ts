@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { SearchType } from "@/hook/usePlaceSearch";
+import { placeKey, withUid } from "@/utils/placeKey";
 
 // AI 자동정렬이 부여하는 이동수단 — ai-server VALID_TRANSIT_MODES와 동기화
 export type TransitMode = '도보' | '전철' | '버스' | '기차' | '차량';
@@ -33,6 +34,10 @@ export interface GooglePlace {
   priceLevel?: number | null;
   // 자동배치 슬롯 구분 — 일반 장소와 분리해 항상 첫/마지막에 고정
   slotType?: 'hotel' | 'airport_depart' | 'airport_arrive' | null;
+  // 일정 안 항목 구분용(화면 전용, 저장 안 함) — 같은 장소를 두 번 넣어도 따로 지우고 옮길 수 있게. utils/placeKey 참조
+  uid?: string;
+  // 사용자가 장소에 남긴 메모 — tb_day_plan.memo
+  memo?: string | null;
 }
 
 export interface DayPlan {
@@ -49,6 +54,7 @@ export interface SavedDayPlanItem {
   lng: number | null;
   planDate: string;
   sortOrder: number;
+  memo?: string | null;
 }
 
 // 여행 설정 — 날짜 범위 확정 후 공항/호텔 선택에 사용
@@ -103,8 +109,11 @@ interface PlanState {
   setSelectedDate: (date: string) => void;
   addDayPlan: (date: string) => void;
   removeDayPlan: (date: string) => void;
-  addPlaceToDayPlan: (date: string, place: GooglePlace) => void;
-  removePlaceFromDayPlan: (date: string, place_id: string) => void;
+  // allowDuplicate — 사용자가 직접 누른 추가만 true. AI 경로(자동생성·챗봇)는 같은 장소를 두 번 넣지 않는다
+  addPlaceToDayPlan: (date: string, place: GooglePlace, opts?: { allowDuplicate?: boolean }) => void;
+  // key — placeKey(place). 같은 장소가 여러 개면 그 항목 하나만 지운다
+  removePlaceFromDayPlan: (date: string, key: string) => void;
+  updatePlaceMemo: (date: string, key: string, memo: string) => void;
   // 카테고리 필터: 선택된 타입 목록 (빈 배열 = 전체)
   searchTypes: SearchType[];
   setSearchTypes: (types: SearchType[]) => void;
@@ -205,10 +214,10 @@ const usePlanStore = create<PlanState>((set) => ({
   removeDayPlan: (date) => set((state) => ({
     dayPlans: state.dayPlans.filter((d) => d.date !== date)
   })),
-  addPlaceToDayPlan: (date, place) => set((state) => ({
+  addPlaceToDayPlan: (date, place, opts) => set((state) => ({
     dayPlans: state.dayPlans.map((d) => {
       if (d.date !== date) return d;
-      if (d.places.some((p) => p.place_id === place.place_id)) return d;
+      if (!opts?.allowDuplicate && d.places.some((p) => p.place_id === place.place_id)) return d;
 
       // 일반 장소가 들어갈 범위: 앞쪽 before 슬롯 블록 뒤 ~ 뒤쪽 after 슬롯 블록 앞
       const firstNormal = d.places.findIndex((p) => !p.slotType);
@@ -229,16 +238,24 @@ const usePlanStore = create<PlanState>((set) => ({
       }
 
       const next = [...d.places];
-      next.splice(spliceIdx, 0, place);
+      // 새 항목으로 복사 — 일정 속 카드(상세 보기)에서 다시 추가하면 그 카드의 uid·메모가 따라오기 때문
+      next.splice(spliceIdx, 0, withUid({ ...place, uid: undefined, memo: null }));
       return { ...d, places: next };
     })
   })),
-  removePlaceFromDayPlan: (date, place_id) => set((state) => ({
+  removePlaceFromDayPlan: (date, key) => set((state) => ({
     dayPlans: state.dayPlans.map((d) =>
       d.date === date
-        ? { ...d, places: d.places.filter((p) => p.place_id !== place_id) }
+        ? { ...d, places: d.places.filter((p) => placeKey(p) !== key) }
         : d
     )
+  })),
+  updatePlaceMemo: (date, key, memo) => set((state) => ({
+    dayPlans: state.dayPlans.map((d) =>
+      d.date === date
+        ? { ...d, places: d.places.map((p) => (placeKey(p) === key ? { ...p, memo: memo || null } : p)) }
+        : d
+    ),
   })),
   clearDayPlans: () => set((state) => ({
     dayPlans: state.dayPlans.map((d) => ({ ...d, places: [] })),
@@ -257,7 +274,8 @@ const usePlanStore = create<PlanState>((set) => ({
   }),
   reorderDayPlan: (date, places) => set((state) => ({
     dayPlans: state.dayPlans.map((d) =>
-      d.date === date ? { ...d, places } : d
+      // 정렬·하차역 삽입 결과는 uid 없는 새 객체일 수 있다 — 없는 것만 새로 붙인다
+      d.date === date ? { ...d, places: places.map(withUid) } : d
     ),
   })),
   dayCities: {},
@@ -366,14 +384,15 @@ const usePlanStore = create<PlanState>((set) => ({
     for (const item of sorted) {
       if (!map.has(item.planDate)) map.set(item.planDate, []);
       // GooglePlace 부분 복원 — types·rating 등 저장 안 된 필드는 기본값
-      map.get(item.planDate)!.push({
+      map.get(item.planDate)!.push(withUid({
         place_id: item.placeId!,
         name: item.locationName ?? '',
         formatted_address: item.address ?? '',
         location: { lat: item.lat ?? 0, lng: item.lng ?? 0 },
         types: [],
         rating: null,
-      });
+        memo: item.memo ?? null,
+      }));
     }
 
     const dayPlans = Array.from(map.entries()).map(([date, places]) => ({ date, places }));

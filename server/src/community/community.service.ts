@@ -14,6 +14,7 @@ import { CommunityImage } from './entities/community-image.entity';
 import { Report } from './entities/report.entity';
 import { Plan } from '../plan/entities/plan.entity';
 import { DayPlan } from '../plan/entities/day-plan.entity';
+import { withoutMemos } from '../plan/domain/private-memo';
 import { CreateCommunityDto } from './dto/create-community.dto';
 import { UpdateCommunityDto } from './dto/update-community.dto';
 import { CreateCommentDto } from './dto/create-comment.dto';
@@ -178,6 +179,9 @@ export class CommunityService {
       ],
     });
     if (!post) throw new NotFoundException('게시글을 찾을 수 없습니다');
+
+    // 게시글을 읽는 사람에게 작성자의 장소 메모는 보이지 않는다
+    withoutMemos(post.plan?.dayPlans);
 
     // dayPlans는 planDate→sortOrder 순으로 정렬해 반환 — 클라이언트가 그대로 렌더 가능하게
     if (post.plan?.dayPlans?.length) {

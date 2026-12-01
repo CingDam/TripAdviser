@@ -96,6 +96,7 @@ CREATE TABLE IF NOT EXISTS `tripit`.`tb_day_plan` (
   `lat` DOUBLE NULL,
   `lng` DOUBLE NULL,
   `tel` VARCHAR(20) NULL,
+  `memo` VARCHAR(200) NULL,
   `created_at` DATETIME NULL DEFAULT NOW(),
   PRIMARY KEY (`day_plan_num`),
   INDEX `fk_tb_day_plan_tb_plan1_idx` (`plan_num` ASC) VISIBLE,

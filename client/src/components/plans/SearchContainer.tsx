@@ -8,6 +8,7 @@ import Button from '@/components/common/Button';
 import { SearchType } from '@/hook/usePlaceSearch';
 import { getTag, getPriceLabel } from '@/utils/placeUtils';
 import { nestApi } from '@/config/api.config';
+import { placeKey } from '@/utils/placeKey';
 
 // SearchType → Google 공식 장소 타입 매핑
 // place.types 배열에 이 중 하나라도 포함되면 해당 카테고리로 분류
@@ -82,12 +83,14 @@ const SearchContainer = ({ initialQuery }: { initialQuery?: string | null }) => 
     placeholderData: (prev) => prev,
   });
 
-  // 현재 선택된 날짜의 place_id 집합 — 렌더마다 순회 대신 Set으로 O(1) 조회
-  const addedPlaceIds = new Set(
-    selectedDate && selectedDate !== 'all'
-      ? (dayPlans.find((d) => d.date === selectedDate)?.places ?? []).map((p) => p.place_id)
-      : []
-  );
+  // 현재 선택된 날짜에 들어간 항목 — place_id → 항목 키 목록(같은 장소를 여러 번 넣을 수 있다)
+  const addedKeysById = new Map<string, string[]>();
+  if (selectedDate && selectedDate !== 'all') {
+    for (const p of dayPlans.find((d) => d.date === selectedDate)?.places ?? []) {
+      if (p.slotType) continue;
+      addedKeysById.set(p.place_id, [...(addedKeysById.get(p.place_id) ?? []), placeKey(p)]);
+    }
+  }
 
   // 진입 자동검색 제거 — AI-first 흐름에선 검색 결과를 미리 채울 필요가 줄고, 검색 탭을 안 여는
   // 사용자에게도 Places 호출이 나가던 낭비를 막는다. 입력창에 도시명(initialQuery)만 채워 둬
@@ -351,7 +354,7 @@ const SearchContainer = ({ initialQuery }: { initialQuery?: string | null }) => 
               </p>
 
               {/* 버튼 */}
-              <div className="flex gap-2 mt-2">
+              <div className="flex flex-wrap gap-2 mt-2">
                 <button
                   onClick={(e) => { e.stopPropagation(); setDetailPlace(result); }}
                   className="flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg border border-gray-200 dark:border-white/10 text-gray-500 dark:text-white/55 hover:border-gray-400 hover:text-gray-800 dark:hover:border-white/30 dark:hover:text-white/70 transition-colors cursor-pointer"
@@ -359,17 +362,36 @@ const SearchContainer = ({ initialQuery }: { initialQuery?: string | null }) => 
                   <Info size={11} />
                   자세히
                 </button>
-                {addedPlaceIds.has(result.place_id) ? (
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      removePlaceFromDayPlan(selectedDate!, result.place_id);
-                    }}
-                    className="flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg border border-red-200 dark:border-red-500/30 text-red-400 dark:text-red-400/80 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors cursor-pointer font-medium"
-                  >
-                    <Trash2 size={11} />
-                    삭제하기
-                  </button>
+                {addedKeysById.has(result.place_id) ? (
+                  <>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        // 여러 번 넣었으면 마지막에 넣은 것 하나만 뺀다
+                        removePlaceFromDayPlan(selectedDate!, addedKeysById.get(result.place_id)!.at(-1)!);
+                      }}
+                      className="flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg border border-red-200 dark:border-red-500/30 text-red-400 dark:text-red-400/80 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors cursor-pointer font-medium"
+                    >
+                      <Trash2 size={11} />
+                      삭제하기
+                    </button>
+                    {/* 같은 장소를 하루에 두 번(점심·저녁 같은 식당, 들렀다 돌아오는 역) 넣을 수 있다 */}
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        addPlaceToDayPlan(selectedDate!, result, { allowDuplicate: true });
+                        show(`${result.name}을(를) 한 번 더 추가했어요`, 'success');
+                      }}
+                      title="같은 장소를 한 번 더 추가"
+                      className="flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg border border-[#DBEAFE] dark:border-white/10 text-[#2563EB] dark:text-[#60A5FA] hover:bg-[#EFF6FF] dark:hover:bg-white/8 transition-colors cursor-pointer font-medium"
+                    >
+                      <Plus size={11} />
+                      한 번 더
+                      {addedKeysById.get(result.place_id)!.length > 1 && (
+                        <span className="tabular-nums">({addedKeysById.get(result.place_id)!.length})</span>
+                      )}
+                    </button>
+                  </>
                 ) : (() => {
                   const noDate = dayPlans.length === 0;
                   const isAllView = selectedDate === 'all';
@@ -389,7 +411,7 @@ const SearchContainer = ({ initialQuery }: { initialQuery?: string | null }) => 
                         if (noDate) { show('여행 날짜를 먼저 선택해주세요.', 'warning'); return; }
                         if (isAllView) { show('일정 패널의 Day 탭에서 날짜를 선택해주세요.', 'warning'); return; }
                         if (noDay) { show('추가할 날짜(Day)를 탭에서 선택해주세요.', 'warning'); return; }
-                        addPlaceToDayPlan(selectedDate, result);
+                        addPlaceToDayPlan(selectedDate, result, { allowDuplicate: true });
                       }}
                       className={`flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg border transition-colors font-medium
                         ${isDisabled

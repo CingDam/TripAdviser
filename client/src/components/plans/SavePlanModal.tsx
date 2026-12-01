@@ -35,6 +35,7 @@ function buildDayPlanItems(dayPlans: DayPlan[]) {
       lng: place.location.lng,
       // DB varchar(20) 제한
       tel: place.phone?.slice(0, 20) ?? null,
+      memo: place.memo || null,
     })),
   );
 }

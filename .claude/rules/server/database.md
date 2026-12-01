@@ -103,7 +103,10 @@
 | `lat` | DOUBLE NULL | 위도 |
 | `lng` | DOUBLE NULL | 경도 |
 | `tel` | VARCHAR(20) NULL | 전화번호 |
+| `memo` | VARCHAR(200) NULL | 장소 메모 — **작성자만 본다**. 공개 일정·게시글 첨부·복제 응답에선 `withoutMemos`로 지운다 |
 | `created_at` | DATETIME DEFAULT NOW() | 추가일 |
+
+같은 `place_id`가 하루에 여러 번 들어갈 수 있다(점심·저녁 같은 식당). 클라이언트는 항목을 `placeKey`(화면 전용 uid)로 구분한다.
 
 ---
 

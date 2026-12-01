@@ -10,7 +10,7 @@ import {
   useMapsLibrary,
 } from '@vis.gl/react-google-maps';
 import {
-  ArrowLeft, CalendarDays, MapPin, Globe, Lock, Pencil,
+  ArrowLeft, CalendarDays, MapPin, Globe, Lock, Pencil, StickyNote,
 } from 'lucide-react';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useSnackbar } from '@/components/common/SnackbarProvider';
@@ -29,6 +29,7 @@ interface DayPlanItem {
   lat: number | null;
   lng: number | null;
   tel: string | null;
+  memo?: string | null;
 }
 
 interface PlanDetail {
@@ -368,6 +369,12 @@ const PlanViewClient = ({ planNum }: { planNum: number }) => {
                         {place.address && (
                           <p className="select-text text-xs text-gray-500 dark:text-white/55 line-clamp-1 mt-0.5">
                             {place.address}
+                          </p>
+                        )}
+                        {place.memo && (
+                          <p className="select-text mt-1.5 flex items-start gap-1 rounded-lg bg-amber-50 dark:bg-amber-400/10 px-2 py-1 text-xs leading-relaxed text-amber-900 dark:text-amber-100 whitespace-pre-wrap wrap-anywhere">
+                            <StickyNote size={11} className="mt-[3px] shrink-0" aria-hidden />
+                            {place.memo}
                           </p>
                         )}
                       </div>

@@ -41,6 +41,11 @@ export class SaveDayPlanItemDto {
   @IsOptional()
   @IsString()
   tel?: string | null;
+
+  // 길이는 도메인(Itinerary)이 DB 컬럼에 맞춰 자른다
+  @IsOptional()
+  @IsString()
+  memo?: string | null;
 }
 
 export class SavePlanDto {

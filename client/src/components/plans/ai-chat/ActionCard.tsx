@@ -8,6 +8,7 @@ import { nestApi } from '@/config/api.config';
 import usePlanStore, { GooglePlace } from '@/store/usePlanStore';
 import { useSnackbar } from '@/components/common/SnackbarProvider';
 import { ChatAction, ChatActionPlace, getActionPlaceName, getActionPlaceCategory } from './types';
+import { placeKey } from '@/utils/placeKey';
 
 export default function ActionCard({ action, city, onDone }: { action: ChatAction; city: string; onDone: () => void }) {
   const [selectedDate, setSelectedDate] = useState(action.target_date ?? '');
@@ -174,7 +175,7 @@ export default function ActionCard({ action, city, onDone }: { action: ChatActio
         });
       });
       for (const p of toRemove) {
-        removePlaceFromDayPlan(selectedDate, p.place_id);
+        removePlaceFromDayPlan(selectedDate, placeKey(p));
       }
       removed = toRemove.length;
       currentPlaces = currentPlaces.filter((p) => !toRemove.includes(p));

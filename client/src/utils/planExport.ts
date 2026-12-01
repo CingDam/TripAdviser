@@ -6,6 +6,8 @@ export interface ExportablePlace {
   sortOrder: number;
   locationName: string | null;
   address: string | null;
+  // 본인 일정에만 온다 — 공개 일정 응답에는 메모가 없다
+  memo?: string | null;
 }
 
 export interface ExportablePlan {
@@ -67,7 +69,7 @@ export function buildIcs(plan: ExportablePlan, pageUrl: string, now = new Date()
   days.forEach(({ date, places }, i) => {
     const names = places.map((p) => p.locationName ?? '장소').filter(Boolean);
     const detail = places
-      .map((p, n) => `${n + 1}. ${p.locationName ?? '장소'}${p.address ? ` (${p.address})` : ''}`)
+      .map((p, n) => `${n + 1}. ${p.locationName ?? '장소'}${p.address ? ` (${p.address})` : ''}${p.memo ? `\n   메모: ${p.memo}` : ''}`)
       .join('\n');
     lines.push(
       'BEGIN:VEVENT',
