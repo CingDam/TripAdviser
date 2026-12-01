@@ -260,7 +260,7 @@ const PlanViewClient = ({ planNum }: { planNum: number }) => {
                   <span
                     className={`flex items-center gap-1 font-semibold
                       ${plan.isPublic
-                        ? 'text-rose-400 dark:text-rose-400'
+                        ? 'text-[#2563EB] dark:text-[#60A5FA]'
                         : 'text-gray-500 dark:text-white/55'
                       }`}
                   >

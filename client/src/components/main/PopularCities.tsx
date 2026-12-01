@@ -69,8 +69,8 @@ const PopularCities = async () => {
                       className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                     />
                   ) : (
-                    // imageUrl도 로컬 이미지도 없는 도시 — 그라디언트 플레이스홀더
-                    <div className="absolute inset-0 bg-gradient-to-br from-rose-400 to-pink-500" />
+                    // imageUrl도 로컬 이미지도 없는 도시 — 중립 배경 위에 도시 이름만 보여준다
+                    <div className="absolute inset-0 bg-slate-500" />
                   )}
 
                   {/* 하단 그라데이션 오버레이 */}
@@ -79,7 +79,7 @@ const PopularCities = async () => {
                   {/* 텍스트 정보 */}
                   <div className="absolute inset-0 flex flex-col justify-end p-4 text-white">
                     {tag && (
-                      <span className="text-[10px] font-bold bg-white/10 backdrop-blur-sm border border-white/15 px-2 py-0.5 rounded-full w-fit mb-2 uppercase tracking-wider text-white/80">
+                      <span className="text-[11px] font-semibold bg-black/60 px-2 py-0.5 rounded-full w-fit mb-2 text-white">
                         {tag}
                       </span>
                     )}

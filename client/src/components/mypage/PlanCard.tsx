@@ -34,7 +34,7 @@ export default function PlanCard({ plan, isConfirming, isDeleting, onView, onEdi
             <span
               className={`flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full font-bold flex-shrink-0
                 ${plan.isPublic
-                  ? 'bg-rose-50 dark:bg-rose-500/10 text-rose-500 dark:text-rose-400'
+                  ? 'bg-[#EFF6FF] dark:bg-[#60A5FA]/10 text-[#2563EB] dark:text-[#60A5FA]'
                   : 'bg-gray-100 dark:bg-white/8 text-gray-500 dark:text-white/55'
                 }`}
             >

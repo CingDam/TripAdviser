@@ -82,7 +82,7 @@ const CityCard = memo(function CityCard({
           className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
         />
       ) : (
-        <div className="w-full h-full bg-gradient-to-br from-rose-400 to-pink-600" />
+        <div className="w-full h-full bg-slate-500" />
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
       <div className="absolute bottom-0 left-0 p-2.5">

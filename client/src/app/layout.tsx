@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono } from "next/font/google";
+// 한글 글꼴 — 글자 범위별로 나뉜 파일이라 화면에 나온 글자에 필요한 조각만 내려받는다 (전체 파일은 2MB)
+import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./globals.css";
 import { ThemeProvider } from "@/components/common/ThemeProvider";
 import { SnackbarProvider } from "@/components/common/SnackbarProvider";
 import QueryProvider from "@/components/common/QueryProvider";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
@@ -17,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Planit — AI 여행 일정 플래너",
-  description: "AI와 함께하는 스마트한 여행 일정 플래너",
+  description: "도시와 날짜를 고르면 날짜별 동선까지 정리해 주는 여행 일정 플래너",
 };
 
 export default function RootLayout({
@@ -27,7 +24,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ko">
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased bg-white dark:bg-[#1c1c1e]`}>
+      <body className={`${geistMono.variable} antialiased bg-white dark:bg-[#1c1c1e]`}>
         <QueryProvider>
           <ThemeProvider>
             <SnackbarProvider>

@@ -71,14 +71,14 @@ const CitiesClient = ({ cities }: { cities: CityDto[] }) => {
                     className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                   />
                 ) : (
-                  <div className="absolute inset-0 bg-gradient-to-br from-rose-400 to-pink-500" />
+                  <div className="absolute inset-0 bg-slate-500" />
                 )}
 
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
 
                 <div className="absolute inset-0 flex flex-col justify-end p-3 text-white">
                   {tag && (
-                    <span className="text-[10px] font-bold bg-white/10 backdrop-blur-sm border border-white/15 px-2 py-0.5 rounded-full w-fit mb-1.5 uppercase tracking-wider text-white/80">
+                    <span className="text-[11px] font-semibold bg-black/60 px-2 py-0.5 rounded-full w-fit mb-1.5 text-white">
                       {tag}
                     </span>
                   )}

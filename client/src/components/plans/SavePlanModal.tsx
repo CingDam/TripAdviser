@@ -177,8 +177,8 @@ const SavePlanModal = ({ onClose, onSaved }: SavePlanModalProps) => {
               </button>
             </div>
             <div className="flex flex-col items-center gap-3 py-4">
-              <div className="w-12 h-12 rounded-full bg-rose-50 dark:bg-rose-500/10 flex items-center justify-center">
-                <LogIn size={22} className="text-rose-500 dark:text-rose-400" />
+              <div className="w-12 h-12 rounded-full bg-[#EFF6FF] dark:bg-[#60A5FA]/10 flex items-center justify-center">
+                <LogIn size={22} className="text-[#2563EB] dark:text-[#60A5FA]" />
               </div>
               <p className="text-sm text-center text-gray-600 dark:text-white/60 leading-relaxed">
                 일정을 저장하려면 로그인이 필요합니다.<br />
@@ -234,7 +234,7 @@ const SavePlanModal = ({ onClose, onSaved }: SavePlanModalProps) => {
             placeholder="예: 도쿄 3박 4일 여행"
             maxLength={45}
             autoFocus
-            className="px-3 py-2 text-sm border border-gray-200 dark:border-white/10 rounded-xl outline-none focus:border-rose-400 focus:ring-2 focus:ring-rose-100 dark:focus:ring-rose-900/30 transition-all bg-white dark:bg-white/5 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-white/25"
+            className="px-3 py-2 text-sm border border-gray-200 dark:border-white/10 rounded-xl outline-none focus:border-[#2563EB] dark:focus:border-[#60A5FA] focus:ring-2 focus:ring-[#DBEAFE] dark:focus:ring-[#2563EB]/20 transition-all bg-white dark:bg-white/5 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-white/25"
           />
         </div>
 
@@ -250,7 +250,7 @@ const SavePlanModal = ({ onClose, onSaved }: SavePlanModalProps) => {
               onClick={handleToggleCustomCity}
               className={`flex items-center gap-1 text-xs px-2 py-0.5 rounded-lg transition-colors cursor-pointer
                 ${isCustomCity
-                  ? 'bg-rose-50 dark:bg-rose-500/10 text-rose-500 dark:text-rose-400'
+                  ? 'bg-[#EFF6FF] dark:bg-[#60A5FA]/10 text-[#2563EB] dark:text-[#60A5FA]'
                   : 'text-gray-500 dark:text-white/55 hover:text-gray-600 dark:hover:text-white/50'
                 }`}
             >
@@ -267,14 +267,14 @@ const SavePlanModal = ({ onClose, onSaved }: SavePlanModalProps) => {
                 onChange={(e) => setCustomCityName(e.target.value)}
                 placeholder="도시명 (예: 나고야)"
                 maxLength={50}
-                className="px-3 py-2 text-sm border border-gray-200 dark:border-white/10 rounded-xl outline-none focus:border-rose-400 focus:ring-2 focus:ring-rose-100 dark:focus:ring-rose-900/30 transition-all bg-white dark:bg-white/5 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-white/25"
+                className="px-3 py-2 text-sm border border-gray-200 dark:border-white/10 rounded-xl outline-none focus:border-[#2563EB] dark:focus:border-[#60A5FA] focus:ring-2 focus:ring-[#DBEAFE] dark:focus:ring-[#2563EB]/20 transition-all bg-white dark:bg-white/5 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-white/25"
               />
               <input
                 value={customCountry}
                 onChange={(e) => setCustomCountry(e.target.value)}
                 placeholder="국가명 (예: 일본)"
                 maxLength={50}
-                className="px-3 py-2 text-sm border border-gray-200 dark:border-white/10 rounded-xl outline-none focus:border-rose-400 focus:ring-2 focus:ring-rose-100 dark:focus:ring-rose-900/30 transition-all bg-white dark:bg-white/5 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-white/25"
+                className="px-3 py-2 text-sm border border-gray-200 dark:border-white/10 rounded-xl outline-none focus:border-[#2563EB] dark:focus:border-[#60A5FA] focus:ring-2 focus:ring-[#DBEAFE] dark:focus:ring-[#2563EB]/20 transition-all bg-white dark:bg-white/5 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-white/25"
               />
             </div>
           ) : (
@@ -283,7 +283,7 @@ const SavePlanModal = ({ onClose, onSaved }: SavePlanModalProps) => {
               <button
                 type="button"
                 onClick={() => setCityDropdownOpen((v) => !v)}
-                className="w-full flex items-center justify-between gap-2 px-3 py-2 text-sm border border-gray-200 dark:border-white/10 rounded-xl outline-none focus:border-rose-400 focus:ring-2 focus:ring-rose-100 dark:focus:ring-rose-900/30 transition-all bg-white dark:bg-[#1c1c1e] cursor-pointer"
+                className="w-full flex items-center justify-between gap-2 px-3 py-2 text-sm border border-gray-200 dark:border-white/10 rounded-xl outline-none focus:border-[#2563EB] dark:focus:border-[#60A5FA] focus:ring-2 focus:ring-[#DBEAFE] dark:focus:ring-[#2563EB]/20 transition-all bg-white dark:bg-[#1c1c1e] cursor-pointer"
               >
                 <span className={selectedCity ? 'text-gray-900 dark:text-white' : 'text-gray-500 dark:text-white/55'}>
                   {selectedCity ? `${selectedCity.cityName} · ${selectedCity.country}` : '선택 안 함'}
@@ -318,7 +318,7 @@ const SavePlanModal = ({ onClose, onSaved }: SavePlanModalProps) => {
                         className="w-full flex items-center justify-between px-3 py-2 text-sm text-gray-500 dark:text-white/55 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors cursor-pointer"
                       >
                         선택 안 함
-                        {cityNum === null && <Check size={14} className="text-rose-500" />}
+                        {cityNum === null && <Check size={14} className="text-[#2563EB] dark:text-[#60A5FA]" />}
                       </button>
                     </li>
                     {filteredCities.map((city) => (
@@ -331,7 +331,7 @@ const SavePlanModal = ({ onClose, onSaved }: SavePlanModalProps) => {
                           <span className="truncate">
                             {city.cityName} <span className="text-gray-500 dark:text-white/55">· {city.country}</span>
                           </span>
-                          {cityNum === city.cityNum && <Check size={14} className="text-rose-500 flex-shrink-0" />}
+                          {cityNum === city.cityNum && <Check size={14} className="text-[#2563EB] dark:text-[#60A5FA] flex-shrink-0" />}
                         </button>
                       </li>
                     ))}
@@ -352,7 +352,7 @@ const SavePlanModal = ({ onClose, onSaved }: SavePlanModalProps) => {
           onClick={() => setIsPublic((v) => !v)}
           className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl border transition-all cursor-pointer text-sm
             ${isPublic
-              ? 'border-rose-300 dark:border-rose-500/50 bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400'
+              ? 'border-[#2563EB]/40 dark:border-[#60A5FA]/50 bg-[#EFF6FF] dark:bg-[#60A5FA]/10 text-[#2563EB] dark:text-[#60A5FA]'
               : 'border-gray-200 dark:border-white/10 bg-white dark:bg-white/5 text-gray-500 dark:text-white/55'
             }`}
         >

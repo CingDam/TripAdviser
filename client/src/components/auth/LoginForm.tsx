@@ -51,12 +51,12 @@ export default function LoginForm() {
         <div className="bg-white dark:bg-[#2c2c2e] border border-[#DBEAFE]/60 dark:border-white/8 rounded-3xl p-8 shadow-xl shadow-[#DBEAFE]/40 dark:shadow-black/40">
           {/* 로고 */}
           <div className="flex flex-col items-center gap-3 mb-8">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#2563EB] to-[#0EA5E9] flex items-center justify-center shadow-lg shadow-[#2563EB]/30">
+            <div className="w-12 h-12 rounded-2xl bg-[#2563EB] flex items-center justify-center">
               <Globe size={22} className="text-white" strokeWidth={2.5} />
             </div>
             <div className="text-center">
               <h1 className="text-xl font-black tracking-tight text-gray-900 dark:text-white">
-                Plan<span className="bg-gradient-to-r from-[#2563EB] to-[#0EA5E9] dark:from-[#60A5FA] dark:to-[#38BDF8] bg-clip-text text-transparent">it</span>
+                Plan<span className="text-[#2563EB] dark:text-[#60A5FA]">it</span>
               </h1>
               <p className="text-sm text-gray-500 dark:text-white/55 mt-0.5">다시 만나서 반가워요</p>
             </div>

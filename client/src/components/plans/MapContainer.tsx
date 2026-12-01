@@ -232,7 +232,7 @@ const MarkerInfoCard = ({
   onDetail: () => void;
 }) => (
   <InfoWindow position={place.location} onCloseClick={onClose}>
-    <div style={{ minWidth: 180, maxWidth: 220, fontFamily: 'Arial, sans-serif' }}>
+    <div className="font-sans" style={{ minWidth: 180, maxWidth: 220 }}>
       <div style={{
         display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
         background: color, color: 'white',

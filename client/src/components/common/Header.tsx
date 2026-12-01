@@ -89,12 +89,12 @@ export const Header = () => {
         >
           {/* 로고 — 플랜 페이지에서 장소가 있으면 이탈 확인 모달 트리거 */}
           <div className="flex-1">
-            <Link href="/" onClick={handleLogoClick} className="flex items-center gap-2 group w-fit">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#2563EB] to-[#0EA5E9] flex items-center justify-center shadow-md shadow-[#2563EB]/30 group-hover:shadow-[#2563EB]/50 group-hover:scale-105 transition-all duration-200">
+            <Link href="/" onClick={handleLogoClick} className="flex items-center gap-2 w-fit">
+              <div className="w-8 h-8 rounded-xl bg-[#2563EB] flex items-center justify-center">
                 <Globe size={16} className="text-white" strokeWidth={2.5} />
               </div>
               <span className="text-[17px] font-black tracking-tight text-gray-900 dark:text-white select-none">
-                Plan<span className="bg-gradient-to-r from-[#2563EB] to-[#0EA5E9] dark:from-[#60A5FA] dark:to-[#38BDF8] bg-clip-text text-transparent">it</span>
+                Plan<span className="text-[#2563EB] dark:text-[#60A5FA]">it</span>
               </span>
             </Link>
           </div>

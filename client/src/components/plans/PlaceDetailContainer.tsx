@@ -324,7 +324,7 @@ const PlaceDetailContainer = () => {
               href={detailPlace.website}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-sm text-blue-500 dark:text-rose-400 no-underline hover:underline truncate block"
+              className="text-sm text-[#2563EB] dark:text-[#60A5FA] no-underline hover:underline truncate block"
             >
               {detailPlace.website.replace(/^https?:\/\//, '')}
             </a>

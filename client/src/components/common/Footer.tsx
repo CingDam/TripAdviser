@@ -27,11 +27,11 @@ const Footer = () => {
           {/* 브랜드 */}
           <div className="md:col-span-1">
             <div className="flex items-center gap-2 mb-3">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#2563EB] to-[#0EA5E9] flex items-center justify-center shadow-md shadow-[#2563EB]/20">
+              <div className="w-8 h-8 rounded-xl bg-[#2563EB] flex items-center justify-center">
                 <Globe size={16} className="text-white" strokeWidth={2.5} />
               </div>
               <span className="text-[17px] font-black tracking-tight text-white select-none">
-                Plan<span className="bg-gradient-to-r from-[#60A5FA] to-[#38BDF8] bg-clip-text text-transparent">it</span>
+                Plan<span className="text-[#60A5FA]">it</span>
               </span>
             </div>
             <p className="text-sm leading-relaxed text-[#DBEAFE]/75 dark:text-white/55">

@@ -42,8 +42,8 @@ const STYLES: Record<SnackbarType, {
   },
   info: {
     icon:   <Info size={18} strokeWidth={2} />,
-    bar:    'bg-rose-500',
-    iconBg: 'text-rose-500 bg-rose-50 dark:bg-rose-500/15',
+    bar:    'bg-[#2563EB]',
+    iconBg: 'text-[#2563EB] dark:text-[#60A5FA] bg-[#EFF6FF] dark:bg-[#60A5FA]/15',
   },
 };
 
