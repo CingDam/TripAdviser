@@ -1,7 +1,7 @@
 # Work Log
 
 > 세션 시작: 2026-04-16
-> 마지막 업데이트: 2026-12-01 10:05
+> 마지막 업데이트: 2026-12-01 17:09
 
 ## 기능 목록
 
@@ -9,6 +9,7 @@
 - [ ] (기록 1~2주 후) agent_traces 분석 — ToolSmith 2단계(실패 원인 분류) + 챗봇 Pro 입력 축소(도구 결과 텍스트화·tool 스키마 제거) 전후 토큰 비교
 - [ ] 회원 탈퇴 기능 — 현재는 처리방침·FAQ에 '문의하기로 요청'으로 안내 중
 - [ ] 운영 문의 이메일·개인정보 책임자 표기 — 현재 문의 창구는 GitHub Issues
+- [x] 일정 보기 화면 높이 맞춤 (2026-12-01) — 마이페이지 일정 보기·공개 일정 보기의 지도·목록을 480px 고정 → 데스크톱에서 화면 높이(100dvh-14rem, 최소 520px)를 채우게, 목록은 남은 높이에서 스크롤
 - [x] 일정(Plan) 도메인 모델 (2026-12-01) — DDD는 규칙이 몰린 일정에만 적용. plan/domain: TripPeriod(시작≤종료, 최대 30일)·Itinerary(기간 밖 날짜·좌표 쌍/범위·장소 ID 길이 거부, 날짜별 순서 0..n-1 재부여, 텍스트 DB 길이로 자름, 하루 50·전체 500곳 상한)·copiedPlanName(복제 제목 45자 초과 500 버그 수정). 위반은 DomainRuleError → 400, 검증은 쓰기·외부 조회보다 먼저. save·update·clone의 DayPlan 생성 중복 제거. jest +15(변이 테스트로 기간 검증 확인)
 - [x] 설계 원칙 정비 (2026-11-30) — ①일정 저장의 새 도시 외부 조회(Pexels·geocode)를 트랜잭션 밖으로(prepareNewCity, 트랜잭션 안은 DB 작업만) ②챗봇 tool 계약 ToolSpec(schema·execute·label·summarize) — 각 tool 모듈이 TOOL export, agent_service의 tool별 요약 분기 제거(OCP) ③슬롯 앞뒤 배치 규칙을 utils/slotLayout.arrangeWithSlots 하나로(5곳 복사 제거, 기존 로직과 2만 건 무작위 비교 일치), /ai/sort 호출을 utils/aiSort로, PlanContainer의 정렬·AI로 채우기를 hooks/useDaySort·useAutoFill로 분리(785→600줄). jest +1, pytest +15
 - [x] 자동정렬 재설계 (2026-11-28) — 이동수단을 AI 추정 → 실제 데이터(거리 ≤0.8km 도보 / 0.8~2.5km 실제 도보시간 15분 / 그 이상 도착지 근처 역 종류, 못 정한 구간만 AI 폴백, transit_service.infer_transit_modes), AI 시간대는 유지하고 같은 시간대 안 순서만 거리 보정(route_refine, 0.3km 이상 단축 시만), walk-distance Redis 7일 캐시, 하차역 넣기를 utils/transitStops.ts로 분리해 챗봇 생성·AI로 채우기 공유, AI로 채우기 resolve 병렬·날짜 3개씩 동시. pytest +7

@@ -317,10 +317,11 @@ export default function PlanViewReadonlyClient({ planNum }: { planNum: number })
           </div>
 
           {/* 지도 + 일정 리스트 */}
-          <div className="grid lg:grid-cols-5 gap-5 items-start">
+          {/* 데스크톱 — 지도·목록이 화면 높이를 채운다(헤더·제목 영역 약 14rem 제외). 예전엔 480px 고정이라 큰 화면에서 아래가 비었다 */}
+          <div className="grid lg:grid-cols-5 gap-5 lg:h-[calc(100dvh-14rem)] lg:min-h-[520px]">
 
             {/* 지도 */}
-            <div className="lg:col-span-3 h-[480px] rounded-2xl overflow-hidden border border-gray-200 dark:border-white/8 shadow-sm">
+            <div className="lg:col-span-3 h-[420px] lg:h-full rounded-2xl overflow-hidden border border-gray-200 dark:border-white/8 shadow-sm">
               <PlanViewMap
                   plan={plan}
                   selectedDate={selectedDate}
@@ -329,7 +330,7 @@ export default function PlanViewReadonlyClient({ planNum }: { planNum: number })
             </div>
 
             {/* 일정 리스트 */}
-            <div className="lg:col-span-2 flex flex-col gap-3">
+            <div className="lg:col-span-2 flex flex-col gap-3 lg:min-h-0">
               {/* 날짜 탭 */}
               {dates.length > 1 && (
                 <div className="flex gap-1.5 flex-wrap">
@@ -352,7 +353,7 @@ export default function PlanViewReadonlyClient({ planNum }: { planNum: number })
               )}
 
               {/* 장소 목록 */}
-              <div className="flex flex-col gap-2 max-h-[420px] overflow-y-auto pr-1">
+              <div className="flex flex-col gap-2 max-h-[420px] lg:max-h-none lg:flex-1 lg:min-h-0 overflow-y-auto pr-1">
                 {placesForDate.length === 0 && (
                   <div className="py-12 flex flex-col items-center gap-2 text-gray-300 dark:text-white/20">
                     <MapPin size={28} strokeWidth={1.5} />
