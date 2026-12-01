@@ -84,3 +84,55 @@ describe('CityService 대표 사진 다시 받기', () => {
     expect(cityRepo.save).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('CityService 도시 일정 수', () => {
+  // tb_city.plan_count 컬럼(갱신 안 됨, 0) 대신 집계 값으로 내려야 한다
+  const qb = {
+    addSelect: jest.fn().mockReturnThis(),
+    orderBy: jest.fn().mockReturnThis(),
+    where: jest.fn().mockReturnThis(),
+    getRawAndEntities: jest.fn(),
+  };
+  let service: CityService;
+
+  beforeEach(async () => {
+    jest.clearAllMocks();
+    const module = await Test.createTestingModule({
+      providers: [
+        CityService,
+        {
+          provide: getRepositoryToken(City),
+          useValue: { createQueryBuilder: () => qb },
+        },
+        { provide: getRepositoryToken(Plan), useValue: {} },
+        { provide: PexelsService, useValue: {} },
+      ],
+    }).compile();
+    service = module.get(CityService);
+  });
+
+  it('목록의 planCount는 컬럼 값이 아니라 실제 일정 수', async () => {
+    qb.getRawAndEntities.mockResolvedValue({
+      entities: [
+        { cityNum: 2, cityName: '부산', planCount: 0 },
+        { cityNum: 3, cityName: '제주', planCount: 0 },
+      ],
+      raw: [{ planCountLive: '2' }, { planCountLive: '1' }],
+    });
+
+    const cities = await service.findAll();
+
+    expect(cities.map((c) => c.planCount)).toEqual([2, 1]);
+  });
+
+  it('단건도 실제 일정 수, 없으면 404', async () => {
+    qb.getRawAndEntities.mockResolvedValueOnce({
+      entities: [{ cityNum: 2, cityName: '부산', planCount: 0 }],
+      raw: [{ planCountLive: '2' }],
+    });
+    await expect(service.findOne(2)).resolves.toMatchObject({ planCount: 2 });
+
+    qb.getRawAndEntities.mockResolvedValueOnce({ entities: [], raw: [] });
+    await expect(service.findOne(9)).rejects.toThrow(NotFoundException);
+  });
+});

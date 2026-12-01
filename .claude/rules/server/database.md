@@ -66,7 +66,7 @@
 | `lat` | DOUBLE NOT NULL | 위도 |
 | `lng` | DOUBLE NOT NULL | 경도 |
 | `image_url` | VARCHAR(255) NULL | 대표 이미지 |
-| `plan_count` | INT DEFAULT 0 | 해당 도시 일정 수 |
+| `plan_count` | INT DEFAULT 0 | **쓰지 않음(항상 0)** — 응답의 `planCount`는 `CityService`가 `tb_plan` 실시간 집계로 채운다 |
 | `created_at` | DATETIME DEFAULT NOW() | 등록일 |
 
 **시드 데이터**: 서울·부산·제주 / 도쿄·오사카·후쿠오카·교토·삿포로 / 방콕·싱가포르·발리·다낭 / 파리·로마·바르셀로나

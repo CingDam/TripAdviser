@@ -5,11 +5,14 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, SelectQueryBuilder } from 'typeorm';
 import { City } from './entities/city.entity';
 import { Plan } from '../plan/entities/plan.entity';
 import { CreateCityDto } from './dto/create-city.dto';
 import { PexelsService } from './pexels.service';
+
+const PLAN_COUNT_SQL =
+  '(SELECT COUNT(*) FROM tb_plan p WHERE p.city_num = c.city_num)';
 
 @Injectable()
 export class CityService {
@@ -21,20 +24,27 @@ export class CityService {
     private readonly pexels: PexelsService,
   ) {}
 
+  // 도시별 실제 일정 수 — 조인 없이 서브쿼리라 raw 행과 엔티티 순서가 1:1로 맞는다
+  private withPlanCount(
+    qb: SelectQueryBuilder<City>,
+  ): SelectQueryBuilder<City> {
+    return qb.addSelect(PLAN_COUNT_SQL, 'planCountLive');
+  }
+
   async findAll(): Promise<City[]> {
     try {
-      // tb_plan 실시간 집계 서브쿼리로 정렬 — loadRelationCountAndMap은 메모리 매핑이라 orderBy 불가
-      const cities = await this.cityRepo
-        .createQueryBuilder('c')
-        .addSelect(
-          '(SELECT COUNT(*) FROM tb_plan p WHERE p.city_num = c.city_num)',
-          'planCount',
-        )
-        .orderBy(
-          '(SELECT COUNT(*) FROM tb_plan p WHERE p.city_num = c.city_num)',
-          'DESC',
-        )
-        .getMany();
+      // tb_city.plan_count 컬럼은 일정 저장·삭제 때 갱신하지 않아 항상 0이었다 — 응답의 planCount는
+      // tb_plan 실시간 집계로 덮어쓴다. loadRelationCountAndMap은 같은 이름의 컬럼 값에 다시 덮여 0이 남아
+      // 집계를 raw로 받아 직접 채운다
+      const { entities, raw } = await this.withPlanCount(
+        this.cityRepo.createQueryBuilder('c'),
+      )
+        .orderBy(PLAN_COUNT_SQL, 'DESC')
+        .getRawAndEntities<{ planCountLive: string }>();
+      const cities = entities.map((city, i) => ({
+        ...city,
+        planCount: Number(raw[i]?.planCountLive ?? 0),
+      }));
       this.logger.log(`도시 목록 조회 성공 — ${cities.length}개`);
       return cities;
     } catch (error: unknown) {
@@ -48,9 +58,15 @@ export class CityService {
 
   async findOne(cityNum: number): Promise<City> {
     try {
-      const city = await this.cityRepo.findOne({ where: { cityNum } });
+      // planCount는 findAll과 같이 실제 일정 수로 채운다
+      const { entities, raw } = await this.withPlanCount(
+        this.cityRepo.createQueryBuilder('c'),
+      )
+        .where('c.cityNum = :cityNum', { cityNum })
+        .getRawAndEntities<{ planCountLive: string }>();
+      const city = entities[0];
       if (!city) throw new NotFoundException('도시를 찾을 수 없습니다');
-      return city;
+      return { ...city, planCount: Number(raw[0]?.planCountLive ?? 0) };
     } catch (error: unknown) {
       this.logger.error(
         `도시 단건 조회 실패 cityNum=${cityNum}`,
