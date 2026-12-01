@@ -2,12 +2,10 @@ import Link from 'next/link';
 
 // 약관·개인정보·FAQ·공지·문의 등 텍스트 위주 안내 페이지 공통 레이아웃
 export const InfoPage = ({
-  eyebrow,
   title,
   description,
   children,
 }: {
-  eyebrow: string;
   title: string;
   description?: string;
   children: React.ReactNode;
@@ -15,7 +13,6 @@ export const InfoPage = ({
   <main className="min-h-screen bg-white dark:bg-[#1c1c1e]">
     <div className="max-w-3xl mx-auto px-4 py-16">
       <div className="mb-10">
-        <p className="text-sm font-semibold text-[#2563EB] dark:text-[#60A5FA] mb-2 tracking-widest uppercase">{eyebrow}</p>
         <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 dark:text-white">{title}</h1>
         {description && <p className="text-gray-500 dark:text-white/40 mt-2">{description}</p>}
       </div>

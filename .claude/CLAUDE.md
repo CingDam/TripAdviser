@@ -30,7 +30,7 @@ ai-server/  FastAPI + Gemini 2.5 (챗봇 Agent: tool=Flash·답변=Pro 하이브
 | 경로 | 역할 |
 |---|---|
 | `client/src/store/usePlanStore.ts` | 전역 상태 |
-| `client/src/components/common/` | Button(primary·secondary·ghost·danger) · Theme/Snackbar/QueryProvider · Header · Footer · FadeIn · ModalOverlay |
+| `client/src/components/common/` | Button(primary·secondary·ghost·danger) · Theme/Snackbar/QueryProvider · Header · Footer · ModalOverlay · buttonStyles(buttonClass — 버튼 모양 링크용) |
 | `client/src/constants/dayColors.ts` | 일자별 색상 팔레트 |
 | `client/src/app/globals.css` | Tailwind v4 · 다크모드 variant · 애니메이션 |
 

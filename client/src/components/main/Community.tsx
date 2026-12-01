@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ThumbsUp, Eye, ArrowRight, MapPin } from 'lucide-react';
 import { nestApi } from '@/config/api.config';
-import FadeIn from '@/components/common/FadeIn';
 
 interface Post {
   communityNum: number;
@@ -50,14 +49,16 @@ const Community = () => {
       .finally(() => setIsLoading(false));
   }, []);
 
+  // 불러온 뒤 글이 없으면 빈 칸 대신 섹션 자체를 숨긴다
+  if (!isLoading && posts.length === 0) return null;
+
   return (
     <section id="community" className="py-20 bg-white dark:bg-[#252527]">
       <div className="max-w-7xl mx-auto px-4">
 
         {/* 섹션 헤더 */}
-        <FadeIn className="flex items-end justify-between mb-10">
+        <div className="flex items-end justify-between mb-10">
           <div>
-            <p className="text-sm font-semibold text-[#2563EB] dark:text-[#60A5FA] mb-2 tracking-widest uppercase">Community</p>
             <h2 className="text-3xl font-extrabold text-[#0f172a] dark:text-white">인기 게시글</h2>
             <p className="text-[#0f172a]/50 dark:text-white/40 mt-2">다른 여행자들의 생생한 후기와 일정을 참고해보세요</p>
           </div>
@@ -67,7 +68,7 @@ const Community = () => {
           >
             전체 보기 <ArrowRight size={15} />
           </Link>
-        </FadeIn>
+        </div>
 
         {/* 게시글 카드 */}
         <div className="grid md:grid-cols-3 gap-4">
@@ -79,15 +80,8 @@ const Community = () => {
             </>
           )}
 
-          {!isLoading && posts.length === 0 && (
-            // 게시글이 없을 때도 레이아웃 높이 유지
-            <div className="md:col-span-3 text-center py-16 text-sm text-gray-300 dark:text-white/20">
-              아직 게시글이 없습니다
-            </div>
-          )}
-
-          {posts.map((post, i) => (
-            <FadeIn key={post.communityNum} delay={i * 100}>
+          {posts.map((post) => (
+            <div key={post.communityNum}>
               <Link
                 href={`/community/${post.communityNum}`}
                 className="group bg-white dark:bg-[#2c2c2e] rounded-2xl border border-[#DBEAFE]/20 dark:border-white/8 hover:border-[#DBEAFE]/50 dark:hover:border-white/15 hover:shadow-md dark:hover:bg-[#343436] transition-all p-5 flex flex-col gap-3 h-full"
@@ -119,7 +113,7 @@ const Community = () => {
                   </div>
                 </div>
               </Link>
-            </FadeIn>
+            </div>
           ))}
         </div>
 

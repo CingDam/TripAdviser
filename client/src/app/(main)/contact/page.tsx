@@ -5,7 +5,7 @@ export const metadata: Metadata = { title: '문의하기 | Planit' };
 
 export default function ContactPage() {
   return (
-    <InfoPage eyebrow="Contact" title="문의하기" description="버그 제보, 기능 제안, 계정 관련 요청을 받고 있어요">
+    <InfoPage title="문의하기" description="버그 제보, 기능 제안, 계정 관련 요청을 받고 있어요">
       <Section title="문의 방법">
         <p>
           <a href={CONTACT_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:underline">

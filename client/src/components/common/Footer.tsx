@@ -35,7 +35,7 @@ const Footer = () => {
               </span>
             </div>
             <p className="text-sm leading-relaxed text-gray-500 dark:text-white/35">
-              AI와 함께하는 스마트한<br />여행 일정 플래너
+              도시와 날짜를 고르면 날짜별 동선까지<br />정리해 주는 여행 일정 플래너
             </p>
             <div className="flex gap-2 mt-4">
               <Link href="/contact" aria-label="문의하기" className="w-8 h-8 rounded-lg bg-[#DBEAFE]/10 dark:bg-white/6 flex items-center justify-center hover:bg-[#DBEAFE]/20 dark:hover:bg-white/12 transition-colors">
@@ -67,7 +67,6 @@ const Footer = () => {
         {/* 카피라이트 */}
         <div className="pt-6 flex flex-col md:flex-row items-center justify-between gap-2 text-xs text-[#DBEAFE]/25 dark:text-white/20">
           <span>© 2026 Planit. All rights reserved.</span>
-          <span>Made with ♥ for travelers</span>
         </div>
       </div>
     </footer>

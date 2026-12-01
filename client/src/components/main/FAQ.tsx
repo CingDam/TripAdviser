@@ -1,7 +1,6 @@
 'use client';
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import FadeIn from '@/components/common/FadeIn';
 
 const FAQS = [
   {
@@ -42,22 +41,21 @@ const FAQ = () => {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
-    <section className="py-20 bg-[#F8FAFF] dark:bg-[#1c1c1e]">
+    <section className="py-20 bg-white dark:bg-[#1c1c1e]">
       <div className="max-w-3xl mx-auto px-4">
 
         {/* 섹션 헤더 */}
-        <FadeIn className="text-center mb-12">
-          <p className="text-sm font-semibold text-[#2563EB] dark:text-[#60A5FA] mb-2 tracking-widest uppercase">FAQ</p>
+        <div className="text-center mb-12">
           <h2 className="text-3xl font-extrabold text-gray-900 dark:text-white">자주 묻는 질문</h2>
           <p className="text-gray-500 dark:text-white/40 mt-2">궁금한 점이 있으시면 아래에서 확인해보세요</p>
-        </FadeIn>
+        </div>
 
         {/* 아코디언 */}
         <div className="flex flex-col gap-2.5">
           {FAQS.map((faq, i) => {
             const isOpen = openIndex === i;
             return (
-              <FadeIn key={i} delay={i * 80}>
+              <div key={i}>
               <div
                 className={`rounded-2xl border transition-all overflow-hidden
                   ${isOpen
@@ -86,7 +84,7 @@ const FAQ = () => {
                   {faq.a}
                 </div>
               </div>
-              </FadeIn>
+              </div>
             );
           })}
         </div>

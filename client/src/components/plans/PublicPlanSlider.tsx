@@ -135,7 +135,7 @@ export default function PublicPlanSlider({ cityNum, title = '공유된 일정' }
                       <img
                         src={plan.city.imageUrl}
                         alt={plan.city.cityName}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">

@@ -79,7 +79,7 @@ const CityCard = memo(function CityCard({
           // grid: base 4cols(50vw), sm 6cols, md 8cols, lg 10cols, xl 12cols(max-w-7xl 기준 ~205px)
           // col-span-2이므로 중간 브레이크포인트에서 ~220px로 충분 — next/image가 webp + 적정 해상도로 자동 변환
           sizes="(min-width: 640px) 220px, 50vw"
-          className="object-cover transition-transform duration-300 group-hover:scale-110"
+          className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
         />
       ) : (
         <div className="w-full h-full bg-gradient-to-br from-rose-400 to-pink-600" />

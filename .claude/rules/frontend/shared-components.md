@@ -17,7 +17,13 @@
 
 // O
 <Button variant="primary" onClick={handleSave}>저장</Button>
+
+// 링크(<Link>·<a>)가 버튼 모양이어야 하면 같은 규칙을 클래스로 받는다
+<Link href="/cities" className={buttonClass('secondary', 'xl')}>여행지 둘러보기</Link>
 ```
+
+스타일 원본은 `buttonStyles.ts` 하나다(`'use client'`가 없어 서버 컴포넌트에서도 import 가능).
+크기는 `sm·md·lg` + 첫 화면 행동 유도용 `xl` — 페이지마다 버튼 클래스를 새로 쓰지 않는다.
 
 ### variant 기준
 
@@ -38,6 +44,7 @@
 | `SnackbarProvider.tsx` | 토스트 알림 | `useSnackbar()` → `show(msg, type)` |
 | `Header.tsx` | 전역 헤더 | 레이아웃에서 자동 포함 |
 | `Footer.tsx` | 전역 푸터 | `(main)` 레이아웃에서만 포함 |
+| `buttonStyles.ts` | 버튼 스타일 단일 출처 | `buttonClass(variant, size)` — 버튼 모양 링크용 |
 | `ModalOverlay.tsx` | 화면 전체 모달 오버레이(body 포탈 + fixed) | 일정 페이지 모달은 반드시 이걸로 감싼다. `onClose` 주면 바깥 클릭 닫기 |
 
 그 밖의 공용 모듈:

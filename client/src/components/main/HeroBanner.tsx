@@ -1,75 +1,56 @@
-import { Sparkles } from 'lucide-react';
+import Link from 'next/link';
 import CitySearchModal from './CitySearchModal';
+import PlanPreview from './PlanPreview';
+import { buttonClass } from '@/components/common/buttonStyles';
 
+// 첫 화면 = 무엇을 하는 서비스인지 + 실제 일정 화면.
+// 장식(블러·노이즈·그라데이션 글자) 대신 제품 화면을 보여준다. 등장 효과는 로드 시 한 번(hero-animate)뿐.
+// 높이: 헤더(약 76px)를 뺀 첫 화면을 채운다.
 const HeroBanner = () => {
   return (
-    <section className="relative overflow-hidden bg-[#F8FAFF] dark:bg-[#1c1c1e] text-[#0f172a] dark:text-white">
+    <section className="bg-[#F8FAFF] dark:bg-[#1c1c1e] text-[#0f172a] dark:text-white border-b border-[#DBEAFE]/60 dark:border-white/8">
+      <div className="max-w-7xl mx-auto px-4 py-12 md:py-16 lg:min-h-[calc(100dvh-76px)] grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-10 lg:gap-14 items-center">
 
-      {/* 배경 장식 */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {/* 라이트: 오션블루 블러 / 다크: 어두운 글로우 */}
-        <div className="absolute -top-40 -left-32 w-[500px] h-[500px] rounded-full bg-[#DBEAFE]/60 dark:bg-blue-700/15 blur-[120px]" />
-        <div className="absolute -bottom-40 -right-24 w-[480px] h-[480px] rounded-full bg-[#BAE6FD]/40 dark:bg-blue-900/15 blur-[120px]" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[300px] rounded-full bg-white/60 dark:bg-blue-900/10 blur-[80px]" />
+        {/* 왼쪽: 카테고리·사용자를 말하는 제목 + 확실한 사실 하나 + 행동 */}
+        <div className="flex flex-col gap-6">
+          <h1
+            className="hero-animate text-[2.1rem] sm:text-5xl xl:text-[3.6rem] font-extrabold leading-[1.15] tracking-tight"
+            style={{ animationDelay: '0ms' }}
+          >
+            도시와 날짜만 고르면<br />
+            동선까지 짜주는<br />
+            <span className="text-[#2563EB] dark:text-[#60A5FA]">여행 일정 플래너</span>
+          </h1>
 
-        {/* 노이즈 텍스처 */}
-        <div
-          className="absolute inset-0 opacity-[0.025]"
-          style={{
-            backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")`,
-            backgroundRepeat: 'repeat',
-            backgroundSize: '128px',
-          }}
-        />
+          <p
+            className="hero-animate text-base md:text-lg text-[#0f172a]/60 dark:text-white/55 max-w-md leading-relaxed"
+            style={{ animationDelay: '100ms' }}
+          >
+            지도에서 가고 싶은 곳을 담으면 하루 일정을 시간 순서로 정렬하고,
+            장소 사이마다 도보·전철·버스 이동을 붙여 드려요.
+          </p>
 
-        {/* 하단 구분선 */}
-        <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#2563EB]/20 dark:via-white/10 to-transparent" />
-      </div>
+          <div
+            className="hero-animate flex flex-col sm:flex-row gap-3"
+            style={{ animationDelay: '200ms' }}
+          >
+            <CitySearchModal />
+            <Link href="/cities" className={`${buttonClass('secondary', 'xl')} bg-white dark:bg-transparent`}>
+              여행지 둘러보기
+            </Link>
+          </div>
 
-      <div className="relative max-w-7xl mx-auto px-4 py-28 md:py-40 flex flex-col items-center text-center gap-6">
-
-        {/* 뱃지 */}
-        <div
-          className="hero-animate flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/80 dark:bg-white/5 backdrop-blur-sm border border-white/90 dark:border-white/10 text-sm font-medium text-[#0f172a]/55 dark:text-white/70 shadow-sm dark:shadow-none"
-          style={{ animationDelay: '0ms' }}
-        >
-          <Sparkles size={13} className="text-[#2563EB] dark:text-[#60A5FA]" />
-          AI 기반 여행 일정 플래너
+          <p
+            className="hero-animate text-sm text-[#0f172a]/45 dark:text-white/40"
+            style={{ animationDelay: '260ms' }}
+          >
+            로그인 없이 일정을 만들고, 저장할 때만 로그인하면 돼요.
+          </p>
         </div>
 
-        {/* 헤드라인 */}
-        <h1
-          className="hero-animate text-4xl md:text-6xl lg:text-7xl font-extrabold leading-[1.1] tracking-tight text-[#0f172a] dark:text-white"
-          style={{ animationDelay: '120ms' }}
-        >
-          여행 계획,<br />
-          <span className="bg-gradient-to-r from-[#2563EB] via-[#0EA5E9] to-[#38BDF8] dark:from-[#60A5FA] dark:via-[#38BDF8] dark:to-[#7DD3FC] bg-clip-text text-transparent">
-            AI
-          </span>
-          와 함께 스마트하게
-        </h1>
-
-        {/* 서브텍스트 */}
-        <p
-          className="hero-animate text-base md:text-lg text-[#0f172a]/50 dark:text-white/45 max-w-lg leading-relaxed"
-          style={{ animationDelay: '240ms' }}
-        >
-          지도 위에서 바로 장소를 찾고, 드래그로 일정을 정리하고,
-          AI가 최적 동선을 자동으로 정렬해드려요.
-        </p>
-
-        {/* CTA */}
-        <div
-          className="hero-animate flex flex-col sm:flex-row gap-3 mt-2"
-          style={{ animationDelay: '360ms' }}
-        >
-          <CitySearchModal />
-          <a
-            href="#popular"
-            className="flex items-center gap-2 px-8 py-3.5 rounded-2xl bg-white dark:bg-white/6 border border-[#DBEAFE] dark:border-white/10 text-[#0f172a]/70 dark:text-white/80 font-semibold text-sm hover:bg-[#EFF6FF] dark:hover:bg-white/10 hover:border-[#2563EB]/40 dark:hover:border-white/20 active:scale-95 transition-all shadow-sm"
-          >
-            인기 여행지 보기
-          </a>
+        {/* 오른쪽: 실제 일정 화면 모형 */}
+        <div className="hero-animate" style={{ animationDelay: '160ms' }}>
+          <PlanPreview />
         </div>
       </div>
     </section>

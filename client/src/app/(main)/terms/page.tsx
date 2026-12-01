@@ -5,7 +5,7 @@ export const metadata: Metadata = { title: '서비스 이용약관 | Planit' };
 
 export default function TermsPage() {
   return (
-    <InfoPage eyebrow="Terms" title="서비스 이용약관" description={`시행일: ${POLICY_EFFECTIVE_DATE}`}>
+    <InfoPage title="서비스 이용약관" description={`시행일: ${POLICY_EFFECTIVE_DATE}`}>
       <Section title="제1조 (목적)">
         <p>이 약관은 Planit(이하 &lsquo;서비스&rsquo;)의 이용 조건과 절차, 이용자와 서비스의 권리·의무를 정합니다.</p>
       </Section>

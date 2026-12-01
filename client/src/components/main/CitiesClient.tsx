@@ -8,6 +8,14 @@ import { CITY_TAGS, LOCAL_IMAGES, REGION_FILTERS, type CityDto } from '@/constan
 const CitiesClient = ({ cities }: { cities: CityDto[] }) => {
   const [activeRegion, setActiveRegion] = useState<string>('전체');
 
+  // 지역별 도시 수 — 0곳인 지역은 눌러도 빈 화면이라 탭에서 뺀다
+  const regions = REGION_FILTERS.map((region) => ({
+    ...region,
+    count: region.countries === null
+      ? cities.length
+      : cities.filter((c) => region.countries!.includes(c.country)).length,
+  })).filter((region) => region.countries === null || region.count > 0);
+
   const filtered = activeRegion === '전체'
     ? cities
     : cities.filter((city) => {
@@ -19,7 +27,7 @@ const CitiesClient = ({ cities }: { cities: CityDto[] }) => {
     <div>
       {/* 지역 필터 탭 */}
       <div className="flex gap-2 flex-wrap mb-8">
-        {REGION_FILTERS.map((region) => (
+        {regions.map((region) => (
           <button
             key={region.label}
             onClick={() => setActiveRegion(region.label)}
@@ -31,9 +39,7 @@ const CitiesClient = ({ cities }: { cities: CityDto[] }) => {
           >
             {region.label}
             <span className={`ml-1.5 text-xs ${activeRegion === region.label ? 'text-white/70' : 'text-gray-400 dark:text-white/25'}`}>
-              {region.countries === null
-                ? cities.length
-                : cities.filter((c) => region.countries!.includes(c.country)).length}
+              {region.count}
             </span>
           </button>
         ))}
@@ -62,7 +68,7 @@ const CitiesClient = ({ cities }: { cities: CityDto[] }) => {
                     alt={city.cityName}
                     fill
                     sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
-                    className="object-cover transition-transform duration-500 group-hover:scale-110"
+                    className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                   />
                 ) : (
                   <div className="absolute inset-0 bg-gradient-to-br from-rose-400 to-pink-500" />

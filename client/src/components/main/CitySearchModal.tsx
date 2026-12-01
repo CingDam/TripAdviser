@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { MapPin, Search, X, Loader2 } from 'lucide-react';
 import usePlanStore from '@/store/usePlanStore';
 import { clearAllChatSessions } from '@/components/plans/ai-chat/types';
+import { buttonClass } from '@/components/common/buttonStyles';
 
 interface PlacePrediction {
   placeId: string;
@@ -191,7 +192,7 @@ const CitySearchModal = () => {
     <>
       <button
         onClick={() => setIsOpen(true)}
-        className="flex items-center gap-2 px-8 py-3.5 rounded-2xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-bold text-sm hover:bg-gray-800 dark:hover:bg-gray-100 active:scale-95 transition-all shadow-xl shadow-gray-900/15 dark:shadow-black/40 cursor-pointer"
+        className={buttonClass('primary', 'xl')}
       >
         <MapPin size={16} />
         지금 일정 만들기

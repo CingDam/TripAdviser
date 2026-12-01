@@ -17,9 +17,6 @@ const CitiesPage = async () => {
       <div className="max-w-7xl mx-auto px-4 py-16">
         {/* 페이지 헤더 */}
         <div className="mb-10">
-          <p className="text-sm font-semibold text-[#2563EB] dark:text-[#60A5FA] mb-2 tracking-widest uppercase">
-            All Destinations
-          </p>
           <h1 className="text-4xl font-extrabold text-gray-900 dark:text-white">여행지 전체보기</h1>
           <p className="text-gray-500 dark:text-white/40 mt-2">
             Planit이 지원하는 모든 도시를 탐색해보세요

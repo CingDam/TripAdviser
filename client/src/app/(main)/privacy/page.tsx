@@ -5,7 +5,7 @@ export const metadata: Metadata = { title: '개인정보 처리방침 | Planit' 
 
 export default function PrivacyPage() {
   return (
-    <InfoPage eyebrow="Privacy" title="개인정보 처리방침" description={`시행일: ${POLICY_EFFECTIVE_DATE}`}>
+    <InfoPage title="개인정보 처리방침" description={`시행일: ${POLICY_EFFECTIVE_DATE}`}>
       <p>
         Planit(이하 &lsquo;서비스&rsquo;)은 이용자의 개인정보를 소중히 다루며, 「개인정보 보호법」 등 관련 법령을 지킵니다.
         이 방침은 서비스가 어떤 정보를 왜 수집하고 어떻게 보관·파기하는지 안내합니다.

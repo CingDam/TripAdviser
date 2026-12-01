@@ -1,13 +1,9 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
-import FadeIn from '@/components/common/FadeIn';
 
 // 10분 주기 갱신 — 실시간 환율 API(open.er-api.com) 과호출 방지, 라우트에서도 10분 캐시
 const REFRESH_INTERVAL_MS = 600_000;
-// 환율 카드 그리드 FadeIn 지연 — 헤더 FadeIn이 먼저 끝난 후 자연스럽게 등장
-const GRID_FADE_IN_DELAY_MS = 150;
-
 const CURRENCIES = [
   { code: 'USD', name: '미국 달러', flag: '🇺🇸' },
   { code: 'JPY', name: '일본 엔 (100)', flag: '🇯🇵' },
@@ -57,11 +53,10 @@ const ExchangeRate = () => {
   }, []); // 마운트 1회만 실행 — fetchRates는 외부 상태 의존 없음
 
   return (
-    <section className="py-20 bg-[#EFF6FF]/60 dark:bg-[#1c1c1e]">
+    <section className="py-14 bg-[#EFF6FF]/60 dark:bg-[#252527]">
       <div className="max-w-7xl mx-auto px-4">
-        <FadeIn className="flex items-end justify-between mb-8">
+        <div className="flex items-end justify-between mb-8">
           <div>
-            <p className="text-sm font-semibold text-[#2563EB] dark:text-[#60A5FA] mb-2 tracking-widest uppercase">Live Exchange Rate</p>
             <h2 className="text-3xl font-extrabold text-gray-900 dark:text-white">오늘의 환율</h2>
             <p className="text-gray-500 dark:text-white/40 mt-2">실시간 환율 기준 (참고용 — 실제 거래 시 은행 고시 환율과 다를 수 있음)</p>
           </div>
@@ -73,9 +68,9 @@ const ExchangeRate = () => {
             <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
             {updatedAt ? `${updatedAt} 갱신` : '로드 중...'}
           </button>
-        </FadeIn>
+        </div>
 
-        <FadeIn delay={GRID_FADE_IN_DELAY_MS} className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
           {rates.length === 0 && loading
             ? Array.from({ length: 6 }).map((_, i) => (
                 <div key={i} className="h-32 rounded-2xl bg-white dark:bg-white/4 animate-pulse border border-gray-100 dark:border-white/6" />
@@ -98,7 +93,7 @@ const ExchangeRate = () => {
                   </div>
                 );
               })}
-        </FadeIn>
+        </div>
       </div>
     </section>
   );

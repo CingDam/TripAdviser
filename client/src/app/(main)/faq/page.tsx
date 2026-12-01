@@ -32,7 +32,7 @@ const FAQS: { q: string; a: React.ReactNode }[] = [
 
 export default function FaqPage() {
   return (
-    <InfoPage eyebrow="FAQ" title="자주 묻는 질문">
+    <InfoPage title="자주 묻는 질문">
       <div className="flex flex-col divide-y divide-gray-100 dark:divide-white/8 border-y border-gray-100 dark:border-white/8">
         {FAQS.map(({ q, a }) => (
           <details key={q} className="group py-4">

@@ -10,6 +10,7 @@ import { useSnackbar } from './SnackbarProvider';
 import usePlanStore from '@/store/usePlanStore';
 import { useNotification } from '@/hook/useNotification';
 import { CitySearchModalContent } from '@/components/main/CitySearchModal';
+import { buttonClass } from '@/components/common/buttonStyles';
 
 const NAV_LINKS = [
   { label: '인기 여행지', href: '/cities' },
@@ -234,7 +235,7 @@ export const Header = () => {
                 </Link>
                 <Link
                   href="/signup"
-                  className="px-4 py-1.5 rounded-xl text-sm font-semibold bg-[#2563EB] text-white hover:bg-[#1D4ED8] active:scale-95 transition-all duration-200 shadow-md shadow-[#2563EB]/30 dark:bg-[#3B82F6] dark:hover:bg-[#60A5FA]"
+                  className={buttonClass('primary', 'sm')}
                 >
                   시작하기
                 </Link>
@@ -345,7 +346,7 @@ export const Header = () => {
                 <Link
                   href="/signup"
                   onClick={() => setMenuOpen(false)}
-                  className="flex-1 py-2.5 text-center rounded-xl text-sm font-semibold bg-[#2563EB] text-white hover:bg-[#1D4ED8] shadow-md shadow-[#2563EB]/25 dark:bg-[#3B82F6] dark:hover:bg-[#60A5FA] transition-all"
+                  className={`flex-1 ${buttonClass('primary', 'md')}`}
                 >
                   시작하기
                 </Link>

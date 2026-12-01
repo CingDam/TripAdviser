@@ -8,7 +8,7 @@ const NOTICES: { date: string; title: string; body: string }[] = [];
 
 export default function NoticePage() {
   return (
-    <InfoPage eyebrow="Notice" title="공지사항">
+    <InfoPage title="공지사항">
       {NOTICES.length === 0 ? (
         <p className="py-16 text-center text-gray-400 dark:text-white/30">등록된 공지사항이 없어요.</p>
       ) : (
