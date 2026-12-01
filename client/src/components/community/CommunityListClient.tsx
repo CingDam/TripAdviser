@@ -10,11 +10,12 @@ import {
 } from 'react';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import PublicPlanSlider from '@/components/plans/PublicPlanSlider';
 import {
   MessageSquare, Eye, Heart, MapPin, PenSquare,
-  Search, TrendingUp, Clock,
+  Search, TrendingUp, Clock, ArrowRight,
 } from 'lucide-react';
 import { nestApi } from '@/config/api.config';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -57,41 +58,6 @@ function formatRelativeDate(isoString: string): string {
   const d = new Date(isoString);
   return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
 }
-
-const CityCard = memo(function CityCard({
-  city,
-  onSelect,
-}: {
-  city: CityOption;
-  onSelect: (cityNum: number) => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={() => onSelect(city.cityNum)}
-      className="relative overflow-hidden rounded-2xl cursor-pointer group aspect-[4/3] w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2"
-    >
-      {city.imageUrl ? (
-        <Image
-          src={city.imageUrl}
-          alt={city.cityName}
-          fill
-          // 가로 목록 카드 폭 176px 고정 — next/image가 그 폭에 맞춰 webp로 내려준다
-          sizes="176px"
-          className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-        />
-      ) : (
-        // 사진 없는 도시 — 그라데이션으로 꾸미지 않고 중립 배경 + 본문색 글자
-        <div className="absolute inset-0 bg-[#EEF3F8] dark:bg-[#2c2c2e]" />
-      )}
-      {city.imageUrl && <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />}
-      <div className={`absolute bottom-0 left-0 p-3 ${city.imageUrl ? 'text-white' : 'text-[#0f172a] dark:text-white'}`}>
-        <p className="font-bold text-sm leading-tight">{city.cityName}</p>
-        <p className={`text-[11px] ${city.imageUrl ? 'text-white/80' : 'text-[#0f172a]/65 dark:text-white/60'}`}>{city.country}</p>
-      </div>
-    </button>
-  );
-});
 
 const SkeletonPost = () => (
   <div className="bg-white dark:bg-[#2c2c2e] rounded-2xl p-5 border border-[#2563EB]/20 dark:border-white/8 flex flex-col gap-3">
@@ -170,20 +136,23 @@ export default function CommunityListClient({ initialPosts, initialCities }: Pro
   const [searchInput, setSearchInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [sort, setSort] = useState<'latest' | 'popular'>('latest');
-  const [selectedCity, setSelectedCity] = useState<string | null>(null);
+  // 도시 필터 — 서버에 cityNum으로 요청해 페이지·검색·정렬과 함께 동작한다
+  const [selectedCity, setSelectedCity] = useState<number | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [cities] = useState<CityOption[]>(initialCities);
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
 
   const fetchPosts = useCallback(
-    async (params: { page?: number; keyword?: string; sort?: 'latest' | 'popular'; append?: boolean }) => {
-      const { page = 1, keyword = searchQuery, sort: s = sort, append = false } = params;
+    async (params: {
+      page?: number; keyword?: string; sort?: 'latest' | 'popular'; cityNum?: number | null; append?: boolean;
+    }) => {
+      const { page = 1, keyword = searchQuery, sort: s = sort, cityNum = selectedCity, append = false } = params;
       if (append) setIsLoadingMore(true);
       else setIsLoading(true);
       try {
         const res = await nestApi.get<PagedCommunityResponse>('/community', {
-          params: { page, limit: PAGE_LIMIT, ...(keyword && { keyword }), sort: s },
+          params: { page, limit: PAGE_LIMIT, ...(keyword && { keyword }), ...(cityNum !== null && { cityNum }), sort: s },
         });
         const newPosts = res.data.data;
         if (append) {
@@ -205,7 +174,7 @@ export default function CommunityListClient({ initialPosts, initialCities }: Pro
         setIsLoadingMore(false);
       }
     },
-    [searchQuery, sort, posts.length, show],
+    [searchQuery, sort, selectedCity, posts.length, show],
   );
 
   const handleSearchChange = useCallback(
@@ -215,7 +184,6 @@ export default function CommunityListClient({ initialPosts, initialCities }: Pro
       // 키 입력이 연속으로 발생하므로 마지막 입력 후 요청 — 400ms는 사람이 인지 못하는 최소 지연
       debounceTimer.current = setTimeout(() => {
         setSearchQuery(value);
-        setSelectedCity(null);
         void fetchPosts({ page: 1, keyword: value, sort });
       }, SEARCH_DEBOUNCE_MS);
     },
@@ -238,16 +206,25 @@ export default function CommunityListClient({ initialPosts, initialCities }: Pro
     setSearchQuery('');
     setSelectedCity(null);
     setSort('latest');
-    void fetchPosts({ page: 1, keyword: '', sort: 'latest' });
+    void fetchPosts({ page: 1, keyword: '', sort: 'latest', cityNum: null });
   }, [fetchPosts]);
 
-  // sentinel div가 뷰포트에 진입하면 다음 페이지 자동 로드 (도시 칩 필터 중에는 비활성)
+  const handleCitySelect = useCallback(
+    (cityNum: number | null) => {
+      if (cityNum === selectedCity) return;
+      setSelectedCity(cityNum);
+      void fetchPosts({ page: 1, cityNum });
+    },
+    [selectedCity, fetchPosts],
+  );
+
+  // sentinel div가 뷰포트에 진입하면 다음 페이지 자동 로드
   useEffect(() => {
     const el = sentinelRef.current;
     if (!el) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && hasMore && !isLoading && !isLoadingMore && selectedCity === null) {
+        if (entry.isIntersecting && hasMore && !isLoading && !isLoadingMore) {
           void fetchPosts({ page: currentPage + 1, append: true });
         }
       },
@@ -255,31 +232,11 @@ export default function CommunityListClient({ initialPosts, initialCities }: Pro
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, [hasMore, isLoading, isLoadingMore, selectedCity, currentPage, fetchPosts]);
+  }, [hasMore, isLoading, isLoadingMore, currentPage, fetchPosts]);
 
-  const cityChips = useMemo(
-    () =>
-      Array.from(
-        new Map(
-          posts
-            .filter((p) => p.city !== null)
-            .map((p) => [p.city!.cityName, p.city!]),
-        ).values(),
-      ),
-    [posts],
-  );
-
-  // 도시 칩 필터는 로드된 데이터 내에서만 적용 — 서버 검색과 별개로 빠른 UX 제공
-  const filteredPosts = useMemo(
-    () => (selectedCity === null ? posts : posts.filter((p) => p.city?.cityName === selectedCity)),
-    [posts, selectedCity],
-  );
-
-  const handleCityNavigate = useCallback(
-    (cityNum: number) => {
-      router.push(`/city/${cityNum}`);
-    },
-    [router],
+  const selectedCityInfo = useMemo(
+    () => cities.find((c) => c.cityNum === selectedCity) ?? null,
+    [cities, selectedCity],
   );
 
   const handlePostOpen = useCallback(
@@ -306,20 +263,6 @@ export default function CommunityListClient({ initialPosts, initialCities }: Pro
           )}
         </div>
 
-        {cities.length > 0 && (
-          <section className="flex flex-col gap-3">
-            <h2 className="text-xl font-bold text-[#0f172a] dark:text-white">도시별 이야기</h2>
-            {/* 가로 스크롤 — 도시가 많아도 한 줄로, 한쪽 끝이 잘려 보여 넘길 수 있음을 알린다 */}
-            <ul className="-mx-6 px-6 flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-px-6 pb-2 [scrollbar-width:thin]">
-              {cities.map((city) => (
-                <li key={city.cityNum} className="snap-start shrink-0 w-44">
-                  <CityCard city={city} onSelect={handleCityNavigate} />
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
         <PublicPlanSlider title="공유된 여행 일정" />
 
         <div className="border-t border-[#DBEAFE]/50 dark:border-white/8" />
@@ -327,7 +270,9 @@ export default function CommunityListClient({ initialPosts, initialCities }: Pro
         <section className="flex flex-col gap-5">
           <div className="flex items-center justify-between gap-4">
             <h2 className="text-xl font-bold text-[#0f172a] dark:text-white">
-              {searchQuery ? `"${searchQuery}" 검색 결과 · ${total}건` : '여행 이야기'}
+              {searchQuery
+                ? `"${searchQuery}" 검색 결과 · ${total}건`
+                : selectedCityInfo ? `${selectedCityInfo.cityName} 이야기 · ${total}건` : '여행 이야기'}
             </h2>
             <div className="flex items-center gap-1 bg-gray-100 dark:bg-[#2c2c2e] rounded-xl p-1">
               <button
@@ -368,34 +313,49 @@ export default function CommunityListClient({ initialPosts, initialCities }: Pro
             />
           </div>
 
-          {cityChips.length > 0 && (
-            <div className="flex gap-2 flex-wrap">
-              <button
-                type="button"
-                onClick={() => setSelectedCity(null)}
-                className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer border
-                  ${selectedCity === null
-                    ? 'bg-[#2563EB] text-white border-[#2563EB] dark:bg-[#60A5FA] dark:border-[#60A5FA] dark:text-[#0f172a]'
-                    : 'bg-white text-[#0f172a]/65 border-[#DBEAFE] hover:border-[#2563EB] dark:bg-[#2c2c2e] dark:text-white/55 dark:border-white/8 dark:hover:border-white/20'
-                  }`}
-              >
-                전체
-              </button>
-              {cityChips.map((city) => (
+          {cities.length > 0 && (
+            <div className="flex flex-col gap-2">
+              {/* 도시 필터 — 한 줄 가로 스크롤. 누르면 그 도시 글만 서버에서 다시 불러온다(페이지 이동 없음) */}
+              <div role="group" aria-label="도시로 거르기" className="-mx-6 px-6 flex gap-2 overflow-x-auto snap-x scroll-px-6 pb-1 no-scrollbar edge-fade-x">
                 <button
                   type="button"
-                  key={city.cityName}
-                  onClick={() => setSelectedCity(selectedCity === city.cityName ? null : city.cityName)}
-                  className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer border
-                    ${selectedCity === city.cityName
-                      ? 'bg-[#2563EB] text-white border-[#2563EB] dark:bg-[#60A5FA] dark:border-[#60A5FA] dark:text-[#0f172a]'
-                      : 'bg-white text-[#0f172a]/65 border-[#DBEAFE] hover:border-[#2563EB] hover:text-[#2563EB] dark:bg-[#2c2c2e] dark:text-white/55 dark:border-white/8 dark:hover:border-[#60A5FA]/40 dark:hover:text-[#60A5FA]'
-                    }`}
+                  aria-pressed={selectedCity === null}
+                  onClick={() => handleCitySelect(null)}
+                  className={`shrink-0 snap-start flex items-center gap-1.5 h-9 rounded-full text-sm font-semibold transition-colors cursor-pointer border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-1 px-4 ${selectedCity === null ? 'bg-[#0f172a] text-white border-[#0f172a] dark:bg-white dark:text-[#0f172a] dark:border-white' : 'bg-white text-[#0f172a]/75 border-[#DBEAFE] hover:border-[#2563EB]/60 hover:text-[#0f172a] dark:bg-[#2c2c2e] dark:text-white/65 dark:border-white/10 dark:hover:border-white/30 dark:hover:text-white'}`}
                 >
-                  <MapPin size={10} />
-                  {city.cityName}
+                  전체
                 </button>
-              ))}
+                {cities.map((city) => {
+                  const active = selectedCity === city.cityNum;
+                  return (
+                    <button
+                      type="button"
+                      key={city.cityNum}
+                      aria-pressed={active}
+                      onClick={() => handleCitySelect(active ? null : city.cityNum)}
+                      className={`shrink-0 snap-start flex items-center gap-1.5 h-9 rounded-full text-sm font-semibold transition-colors cursor-pointer border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-1 pl-1 pr-3.5 ${active ? 'bg-[#0f172a] text-white border-[#0f172a] dark:bg-white dark:text-[#0f172a] dark:border-white' : 'bg-white text-[#0f172a]/75 border-[#DBEAFE] hover:border-[#2563EB]/60 hover:text-[#0f172a] dark:bg-[#2c2c2e] dark:text-white/65 dark:border-white/10 dark:hover:border-white/30 dark:hover:text-white'}`}
+                    >
+                      {city.imageUrl ? (
+                        <Image src={city.imageUrl} alt="" width={28} height={28} sizes="28px" className="w-7 h-7 rounded-full object-cover" />
+                      ) : (
+                        <span className="w-7 h-7 rounded-full flex items-center justify-center bg-[#EEF3F8] dark:bg-white/10">
+                          <MapPin size={13} className="text-[#2563EB] dark:text-[#93C5FD]" />
+                        </span>
+                      )}
+                      {city.cityName}
+                    </button>
+                  );
+                })}
+              </div>
+              {selectedCityInfo && (
+                <Link
+                  href={`/city/${selectedCityInfo.cityNum}`}
+                  className="self-start inline-flex items-center gap-1 text-sm font-semibold text-[#2563EB] dark:text-[#93C5FD] hover:underline underline-offset-4"
+                >
+                  {selectedCityInfo.cityName} 여행 정보·일정 보러 가기
+                  <ArrowRight size={14} />
+                </Link>
+              )}
             </div>
           )}
 
@@ -409,25 +369,24 @@ export default function CommunityListClient({ initialPosts, initialCities }: Pro
               </>
             )}
 
-            {!isLoading && filteredPosts.length === 0 && (
+            {!isLoading && posts.length === 0 && (
               <div className="lg:col-span-2 bg-white dark:bg-[#2c2c2e] rounded-2xl border border-[#2563EB]/20 dark:border-white/8 p-16 flex flex-col items-center gap-3 text-[#0f172a]/65 dark:text-white/55">
                 <MessageSquare size={40} strokeWidth={1.5} />
                 <span className="text-sm">
-                  {searchInput ? '검색 결과가 없습니다' : '아직 게시글이 없습니다'}
+                  {searchInput
+                    ? '검색 결과가 없습니다'
+                    : selectedCityInfo ? `${selectedCityInfo.cityName} 이야기가 아직 없습니다` : '아직 게시글이 없습니다'}
                 </span>
               </div>
             )}
 
             {!isLoading &&
-              filteredPosts.map((post) => (
+              posts.map((post) => (
                 <CommunityPostCard key={post.communityNum} post={post} onOpen={handlePostOpen} />
               ))}
           </div>
 
-          {/* sentinel — 도시 칩 필터 중에는 숨김 (로드된 데이터 내 필터라 추가 로드 불필요) */}
-          {selectedCity === null && (
-            <div ref={sentinelRef} className="h-4" />
-          )}
+          <div ref={sentinelRef} className="h-4" />
           {isLoadingMore && (
             <div className="flex justify-center py-4">
               <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-white/55">

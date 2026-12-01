@@ -79,15 +79,39 @@ body {
   }
 }
 
-/* 스크롤바 — 라이트 */
-::-webkit-scrollbar { width: 5px; height: 5px; }
+/* 스크롤바 — 얇은 알약형 막대. 테두리를 투명하게 두고 background-clip으로 안쪽만 칠해
+   막대가 가장자리에서 떠 보이게 한다. 잡는 영역(10px)은 넉넉하게, 보이는 두께는 4px */
+::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.12); border-radius: 99px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(0,0,0,0.22); }
+::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background-color: rgba(15, 23, 42, 0.18);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  border-radius: 99px;
+  min-height: 40px;
+}
+::-webkit-scrollbar-thumb:hover { background-color: rgba(37, 99, 235, 0.55); }
+::-webkit-scrollbar-thumb:active { background-color: rgba(37, 99, 235, 0.8); }
 
-/* 스크롤바 — 다크 */
-.dark ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); }
-.dark ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.22); }
+/* 다크 */
+.dark ::-webkit-scrollbar-thumb { background-color: rgba(255, 255, 255, 0.16); }
+.dark ::-webkit-scrollbar-thumb:hover { background-color: rgba(147, 197, 253, 0.55); }
+.dark ::-webkit-scrollbar-thumb:active { background-color: rgba(147, 197, 253, 0.8); }
+
+/* Firefox — ::-webkit-scrollbar를 모른다. 크롬(121+)은 표준 속성이 있으면 위 커스텀을 무시하므로
+   웹킷 스크롤바가 없는 브라우저에만 표준 속성을 준다 */
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: rgba(15, 23, 42, 0.22) transparent; }
+  .dark * { scrollbar-color: rgba(255, 255, 255, 0.2) transparent; }
+}
+
+/* 가로 칩·카드 줄 — 스크롤바를 숨기고 양 끝을 흐리게 해 넘길 수 있음을 알린다 */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.edge-fade-x {
+  mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+}
 
 /* 토스트 슬라이드인 — 아래에서 위로 진입 */
 @keyframes toastIn {

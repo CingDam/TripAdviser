@@ -130,7 +130,7 @@ export default function PublicPlanSlider({
 
         <div
           ref={scrollRef}
-          className="flex gap-3 overflow-x-auto scrollbar-hide pb-1"
+          className="flex gap-3 overflow-x-auto no-scrollbar pb-1"
           style={{ scrollbarWidth: 'none' }}
         >
           {isLoading
