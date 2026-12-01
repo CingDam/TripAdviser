@@ -13,13 +13,14 @@ export interface HealthResult {
 // 한 확인이 걸려 헬스체크 전체가 멈추지 않게 각 확인에 상한을 둔다
 const CHECK_TIMEOUT_MS = 2_000;
 
-const within = <T>(p: Promise<T>): Promise<T> =>
-  Promise.race([
-    p,
-    new Promise<T>((_, reject) =>
-      setTimeout(() => reject(new Error('timeout')), CHECK_TIMEOUT_MS),
-    ),
-  ]);
+const within = <T>(p: Promise<T>): Promise<T> => {
+  let timer: NodeJS.Timeout | undefined;
+  const timeout = new Promise<T>((_, reject) => {
+    timer = setTimeout(() => reject(new Error('timeout')), CHECK_TIMEOUT_MS);
+  });
+  // 확인이 먼저 끝나면 타이머를 지워 이벤트 루프에 남기지 않는다
+  return Promise.race([p, timeout]).finally(() => clearTimeout(timer));
+};
 
 @Injectable()
 export class AppService {

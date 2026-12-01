@@ -6,7 +6,7 @@
 ## 기능 목록
 
 - [x] 정렬 버그 + 사이트 기능 4종 (2026-12-02) — 공개 일정 '장소 많은순'·커뮤니티 '인기순' 500(TypeORM 조인+take+서브쿼리 정렬, MariaDB로 재현→두 단계 조회), 인기 도시 한 장씩 넘김+정지/이전/다음, 공유 링크 미리보기(일정 OG 이미지·게시글 메타, /community/:id/meta), 영업시간 충돌 경고, 하루 과밀 경고, 내보내기(.ics·이미지)·PWA 오프라인(공개 일정만)
-- [x] 백엔드 실무 점검 반영 (2026-12-02) — 도시 planCount 실제 집계(컬럼은 항상 0이었음, MariaDB로 확인), 소셜 로그인 토큰 → 1회용 교환 코드(GETDEL), /api/health(DB·Redis, Railway 헬스체크), Swagger /api/docs(운영은 SWAGGER_ENABLED), 테스트 +7
+- [x] 백엔드 실무 점검 반영 (2026-12-02) — 도시 planCount 실제 집계(컬럼은 항상 0이었음, MariaDB로 확인), 소셜 로그인 토큰 → 1회용 교환 코드(GETDEL), /api/health(생존, Railway 헬스체크)·/api/health/ready(DB·Redis), Swagger /api/docs(운영은 SWAGGER_ENABLED), 테스트 +7
 - [x] 메인 보강 + 도시 사진 정확도 (2026-12-02) — 인기 도시 천천히 흐르는 띠(AutoRail), 메인 '다른 여행자의 공개 일정' 섹션, 넓은 화면 스크롤 설명(HowItWorksScroll), Pexels 영문 이름 검색+alt 매칭, 관리자 '도시 사진' 다시 받기 화면·API, 테스트 12개
 - [x] 전체 디자인 개편 — 여행 에디토리얼 (2026-12-01) — 메인(사진+일정 모형 첫 화면, 가로 스크롤 도시, 게시글·FAQ 2단 줄 목록, 얇은 환율 표, 실패 시 숨김), 공용 CityPhotoCard·getCities·CategoryIcon, 일정 편집(달력 먼저 펼침·빈 상태 안내·불필요 버튼 숨김·챗봇 인사 사실대로·이모지→아이콘), 여행지·커뮤니티·도시(날씨 실패 시 다시 시도)·일정 보기(Day 칩 대비·장소 카드 button·좁은 화면 헤더)·로그인/가입(카드 로고 중복 제거), border 기본색 currentColor 버그, 죽은 LOCAL_IMAGES 제거
 - [x] 디자인 스킬 푸시(6커밋) 점검 (2026-12-01) — 빌드·tsc·lint·모달 포커스(Tab 가둠·Esc·포커스 복귀)·Pretendard 적용 확인, 커뮤니티 선택 칩 대비·뒤로 가기 버튼 이름·도시 카드 제목 단계·목적지 카드 정렬 보완

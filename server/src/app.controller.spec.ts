@@ -7,6 +7,12 @@ import { AppService } from './app.service';
 import { REDIS_CLIENT } from './common/redis/redis.constants';
 
 describe('GET /api/health', () => {
+  it('생존 확인은 의존성과 상관없이 ok', () => {
+    expect(controller.live()).toEqual({ status: 'ok' });
+    expect(db.query).not.toHaveBeenCalled();
+    expect(redis.ping).not.toHaveBeenCalled();
+  });
+
   const db = { query: jest.fn() };
   const redis = { ping: jest.fn() };
   let controller: AppController;
@@ -26,12 +32,12 @@ describe('GET /api/health', () => {
     controller = app.get(AppController);
   });
 
-  it('DB·Redis가 모두 응답하면 ok, 200', async () => {
+  it('ready: DB·Redis가 모두 응답하면 ok, 200', async () => {
     db.query.mockResolvedValue([{ 1: 1 }]);
     redis.ping.mockResolvedValue('PONG');
     const r = res();
 
-    await expect(controller.health(r)).resolves.toEqual({
+    await expect(controller.ready(r)).resolves.toEqual({
       status: 'ok',
       db: 'up',
       redis: 'up',
@@ -39,12 +45,12 @@ describe('GET /api/health', () => {
     expect(status).not.toHaveBeenCalled();
   });
 
-  it('DB가 실패하면 503과 어느 쪽이 죽었는지 알려준다', async () => {
+  it('ready: DB가 실패하면 503과 어느 쪽이 죽었는지 알려준다', async () => {
     db.query.mockRejectedValue(new Error('ECONNREFUSED'));
     redis.ping.mockResolvedValue('PONG');
     const r = res();
 
-    await expect(controller.health(r)).resolves.toMatchObject({
+    await expect(controller.ready(r)).resolves.toMatchObject({
       status: 'error',
       db: 'down',
       redis: 'up',
