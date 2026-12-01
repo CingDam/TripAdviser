@@ -75,8 +75,16 @@ export default function PlanExportMenu({ plan, offline }: { plan: ExportablePlan
         <Download size={15} />
       </button>
 
+      {/* 좁은 화면 — 버튼이 줄바꿈돼 왼쪽 끝에 오면 버튼 기준 메뉴가 화면 밖으로 잘린다. 하단 시트로 띄운다 */}
       {open && (
-        <div role="menu" className="absolute right-0 top-11 z-30 w-72 rounded-2xl border border-[#DBEAFE] dark:border-white/10 bg-white dark:bg-[#2c2c2e] p-1.5 shadow-xl">
+        <div className="fixed inset-0 z-40 bg-black/30 sm:hidden" onClick={() => setOpen(false)} aria-hidden />
+      )}
+      {open && (
+        <div
+          role="menu"
+          className="fixed inset-x-3 bottom-3 z-50 safe-bottom rounded-2xl border border-[#DBEAFE] dark:border-white/10 bg-white dark:bg-[#2c2c2e] p-1.5 shadow-xl animate-toast-in
+            sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-0 sm:top-11 sm:z-30 sm:w-72 sm:animate-none"
+        >
           <button role="menuitem" type="button" className={item} onClick={exportIcs}>
             <CalendarPlus size={16} className="mt-0.5 shrink-0 text-[#2563EB] dark:text-[#60A5FA]" aria-hidden />
             <span>
