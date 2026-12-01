@@ -1,8 +1,12 @@
 "use client"
 import CategoryIcon from './CategoryIcon';
+import { HoursWarningContext } from './hoursWarningContext';
+import { useOpeningHours } from './hooks/useOpeningHours';
+import { hoursConflict } from '@/utils/openingHours';
+import { dayLoad } from '@/utils/dayLoad';
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
-import { ClipboardList, Sparkles, ChevronLeft, ChevronRight, Settings2 } from 'lucide-react'
+import { ClipboardList, Sparkles, ChevronLeft, ChevronRight, Settings2, Hourglass } from 'lucide-react'
 import usePlanStore, { GooglePlace } from '@/store/usePlanStore'
 import PlaceDetailContainer from './PlaceDetailContainer'
 import SavePlanModal from './SavePlanModal'
@@ -90,6 +94,34 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
     () => currentPlaces.filter((p) => !p.slotType),
     [currentPlaces],
   );
+  // 영업시간 충돌 — 시간대(AI 정렬 결과)가 붙은 장소만 영업시간을 조회해 그 시간대에 문을 여는지 본다
+  const visibleDays = useMemo(
+    () => (isAllView ? dayPlans : dayPlans.filter((d) => d.date === selectedDate)),
+    [isAllView, dayPlans, selectedDate],
+  );
+  const hoursIds = useMemo(
+    () => [...new Set(visibleDays.flatMap((d) => d.places.filter((p) => p.timeSlot && !p.slotType).map((p) => p.place_id)))],
+    [visibleDays],
+  );
+  const hoursById = useOpeningHours(hoursIds);
+  const hoursWarnings = useMemo(() => {
+    const out: Record<string, string> = {};
+    for (const d of visibleDays)
+      for (const p of d.places) {
+        const msg = hoursConflict(hoursById[p.place_id], d.date, p.timeSlot);
+        if (msg && !out[p.place_id]) out[p.place_id] = msg;
+      }
+    return out;
+  }, [visibleDays, hoursById]);
+
+  // 하루 과밀 경고 — 이동시간(직선거리 추정) 합과 장소 수
+  const useCar = usePlanStore((s) => s.tripConfig.useCar);
+  const loadByDate = useMemo(
+    () => Object.fromEntries(visibleDays.map((d) => [d.date, dayLoad(d.places, useCar)])),
+    [visibleDays, useCar],
+  );
+  const selectedLoad = isAllView ? null : loadByDate[selectedDate];
+
   const hasEmptyNormalDay = dayPlans.some((d) => d.places.filter((p) => !p.slotType).length === 0);
   const canSortSelectedDay = !isAllView && normalPlaces.length >= 2;
 
@@ -206,7 +238,15 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
       </div>
 
       {/* 장소 목록 */}
+      <HoursWarningContext.Provider value={hoursWarnings}>
       <div className="flex-1 overflow-y-auto px-3 pt-3">
+        {/* 하루 과밀 경고 — 선택한 날 */}
+        {selectedLoad?.warning && (
+          <p role="status" className="mb-3 flex items-start gap-2 rounded-xl bg-amber-50 dark:bg-amber-500/10 px-3 py-2.5 text-xs leading-relaxed text-amber-800 dark:text-amber-200 break-keep">
+            <Hourglass size={14} className="mt-0.5 shrink-0" aria-hidden />
+            {selectedLoad.warning}
+          </p>
+        )}
         {/* 빈 상태 */}
         {currentPlaces.length === 0 && (
           <div className="flex flex-col items-center justify-center h-full gap-2 px-6 text-center break-keep">
@@ -234,6 +274,12 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
                   >
                     Day {dayIndex + 1} · {day.date}
                   </div>
+                  {loadByDate[day.date]?.warning && (
+                    <p className="-mt-1 mb-2.5 flex items-start gap-1.5 text-[11px] leading-relaxed text-amber-700 dark:text-amber-300 break-keep">
+                      <Hourglass size={12} className="mt-0.5 shrink-0" aria-hidden />
+                      {loadByDate[day.date]!.warning}
+                    </p>
+                  )}
                   {day.places.map((place, index) => {
                     const isLast = index === day.places.length - 1;
                     if (place.slotType) {
@@ -430,6 +476,7 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
           )
         }
       </div>
+      </HoursWarningContext.Provider>
 
       {/* FAB: AI 정렬 — 날짜 선택 + 일반 장소 2개 이상 + 작업 중이 아닐 때만 표시 */}
       {canSortSelectedDay && !isSorting && !isGenerating && (

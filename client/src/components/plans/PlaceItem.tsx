@@ -1,4 +1,6 @@
-import { GripVertical, MapPin, Star, Footprints, Car, TrainFront, Bus, TramFront } from 'lucide-react';
+import { GripVertical, MapPin, Star, Footprints, Car, TrainFront, Bus, TramFront, Clock } from 'lucide-react';
+import { useContext } from 'react';
+import { HoursWarningContext } from './hoursWarningContext';
 import type { LucideIcon } from 'lucide-react';
 import usePlanStore, { GooglePlace, TransitMode } from '@/store/usePlanStore';
 import { getTag, getPriceLabel } from '@/utils/placeUtils';
@@ -38,6 +40,8 @@ const PlaceItem = ({
   const TransitIcon = nextMode ? TRANSIT_ICONS[nextMode] : null;
   // 차량 미사용 여행이면 거리 폴백 배지도 '차로 이동' 대신 대중교통으로 안내
   const useCar = usePlanStore((s) => s.tripConfig.useCar);
+  // 이 장소의 시간대에 영업하지 않으면 안내 문구 — PlanContainer가 영업시간을 조회해 채운다
+  const hoursWarning = useContext(HoursWarningContext)[place.place_id];
   return (
     <div className={`flex gap-3 ${isNew ? 'animate-place-card-in' : ''}`}>
       {/* 왼쪽: 드래그 핸들 + 번호 원 + 연결선 */}
@@ -118,6 +122,12 @@ const PlaceItem = ({
               })()}
             </div>
             <p className="text-xs text-gray-500 dark:text-white/55 mt-0.5 truncate">{place.formatted_address}</p>
+            {hoursWarning && (
+              <p className="mt-1 flex items-start gap-1 text-[11px] font-medium leading-snug text-amber-700 dark:text-amber-300 break-keep">
+                <Clock size={11} className="mt-[2px] shrink-0" aria-hidden />
+                {hoursWarning}
+              </p>
+            )}
           </div>
         </div>
 
