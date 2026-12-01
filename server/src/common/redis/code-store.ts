@@ -11,4 +11,7 @@ export abstract class CodeStore {
   abstract update<T>(key: string, value: T): Promise<void>;
 
   abstract delete(key: string): Promise<void>;
+
+  // 읽으면서 지운다(원자적) — 1회용 코드는 get 후 delete 사이에 같은 코드가 두 번 쓰일 수 있어 이걸 쓴다
+  abstract take<T>(key: string): Promise<T | null>;
 }

@@ -412,6 +412,42 @@ describe('AuthService', () => {
 
   // ── 소셜 연동 코드 ────────────────────────────────────────────────────────
 
+  describe('issueLoginCode / exchangeLoginCode', () => {
+    it('코드를 토큰으로 바꾼다', async () => {
+      const code = await service.issueLoginCode('jwt-token');
+
+      expect(code).toMatch(/^[0-9a-f]{64}$/);
+      await expect(service.exchangeLoginCode(code)).resolves.toEqual({
+        accessToken: 'jwt-token',
+      });
+    });
+
+    it('같은 코드는 두 번 쓸 수 없다', async () => {
+      const code = await service.issueLoginCode('jwt-token');
+      await service.exchangeLoginCode(code);
+
+      await expect(service.exchangeLoginCode(code)).rejects.toThrow(
+        UnauthorizedException,
+      );
+    });
+
+    it('만료된 코드는 거부한다', async () => {
+      const code = await service.issueLoginCode('jwt-token');
+      jest.useFakeTimers();
+      jest.setSystemTime(Date.now() + 61_000);
+
+      await expect(service.exchangeLoginCode(code)).rejects.toThrow(
+        UnauthorizedException,
+      );
+    });
+
+    it('없는 코드는 거부한다', async () => {
+      await expect(service.exchangeLoginCode('0'.repeat(64))).rejects.toThrow(
+        UnauthorizedException,
+      );
+    });
+  });
+
   describe('generateLinkCode / isValidLinkCode', () => {
     it('발급한 코드는 유효하다', async () => {
       const code = await service.generateLinkCode(USER_NUM);

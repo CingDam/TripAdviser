@@ -190,3 +190,17 @@ cd client && npm audit
 - **high·critical** → 즉시 `npm audit fix` 또는 수동 업그레이드
 - **moderate** → devDependency 여부 확인 후 판단
 - Next.js는 보안 패치가 자주 나오므로 마이너 버전 범위(`^15.x`)를 유지하며 최신 패치를 따라간다
+
+## 소셜 로그인 — 토큰을 주소창으로 넘기지 않는다
+
+```
+# X — JWT가 브라우저 기록·서버 접근 로그·Referer에 남는다
+res.redirect(`${clientUrl}/auth/callback?token=${accessToken}`);
+
+# O — 1회용·60초 코드를 넘기고, 클라이언트가 POST /api/auth/social/exchange로 바꾼다
+const code = await authService.issueLoginCode(accessToken);   // Redis auth:login:{code}
+res.redirect(`${clientUrl}/auth/callback?code=${code}`);
+```
+
+교환은 `CodeStore.take`(Redis `GETDEL`, 6.2+)로 읽으면서 지운다 — get 후 delete면 동시 요청 두 개가 같은 코드를 쓸 수 있다.
+클라이언트 콜백은 StrictMode에서 effect가 두 번 돌아도 한 번만 교환하도록 `useRef`로 막는다.

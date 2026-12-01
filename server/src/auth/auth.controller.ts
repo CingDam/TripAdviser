@@ -1,3 +1,4 @@
+import { ApiTags } from '@nestjs/swagger';
 import {
   Body,
   Controller,
@@ -31,6 +32,7 @@ import { AuthService, SocialProfile } from './auth.service';
 import { SocialProvider } from './entities/social-login.entity';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
+import { ExchangeCodeDto } from './dto/exchange-code.dto';
 import { SendVerificationDto } from './dto/send-verification.dto';
 import { VerifyCodeDto } from './dto/verify-code.dto';
 
@@ -50,6 +52,7 @@ interface OAuthCallbackRequest extends Request {
   user: OAuthCallbackUser;
 }
 
+@ApiTags('인증')
 @Controller('auth')
 export class AuthController {
   private readonly clientUrl: string;
@@ -92,6 +95,15 @@ export class AuthController {
   }
 
   // ── 소셜 로그인 (신규 로그인 / 회원가입) ──────────────────────────────
+
+  // POST /api/auth/social/exchange — 소셜 로그인 콜백의 1회용 코드를 JWT로 바꾼다
+  // 코드는 64자 무작위라 추측이 불가능하지만, 무차별 시도를 막으려 로그인과 같은 한도를 둔다
+  @Throttle({ default: { ttl: 60_000, limit: 10 } })
+  @Post('social/exchange')
+  @HttpCode(200)
+  exchangeSocialCode(@Body() dto: ExchangeCodeDto) {
+    return this.authService.exchangeLoginCode(dto.code);
+  }
 
   @Get('google')
   @UseGuards(AuthGuard('google'))
@@ -219,9 +231,11 @@ export class AuthController {
         res.redirect(`${this.clientUrl}/mypage?error=link_failed`);
       }
     } else {
-      // 일반 로그인 모드 — union 타입 narrowing이 안 되므로 명시적 단언
+      // 일반 로그인 모드 — JWT 대신 1회용 코드를 넘긴다(주소창·기록·Referer에 토큰이 남지 않게)
+      // union 타입 narrowing이 안 되므로 명시적 단언
       const user = req.user as { accessToken: string };
-      res.redirect(`${this.clientUrl}/auth/callback?token=${user.accessToken}`);
+      const code = await this.authService.issueLoginCode(user.accessToken);
+      res.redirect(`${this.clientUrl}/auth/callback?code=${code}`);
     }
   }
 }

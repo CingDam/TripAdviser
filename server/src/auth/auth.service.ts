@@ -35,6 +35,9 @@ const CODE_TTL_MS = 5 * 60 * 1000;
 // 소셜 연동 코드 만료 시간 (ms)
 const LINK_CODE_TTL_MS = 5 * 60 * 1000;
 
+// 소셜 로그인 교환 코드 만료 — 콜백 페이지가 바로 교환하므로 짧게 둔다
+const LOGIN_CODE_TTL_MS = 60 * 1000;
+
 // expiresAt 필드가 없는 이유 — 만료를 Redis TTL에 위임했다.
 // 값에 만료 시각을 같이 두면 TTL과 두 벌로 관리돼 어긋난다
 interface VerificationEntry {
@@ -49,6 +52,11 @@ interface LinkCodeEntry {
 // Redis 키 네임스페이스 — 다른 용도(캐시 등)와 섞이지 않게 접두사를 붙인다
 const verifyKey = (email: string) => `auth:verify:${email}`;
 const linkKey = (code: string) => `auth:link:${code}`;
+const loginKey = (code: string) => `auth:login:${code}`;
+
+interface LoginCodeEntry {
+  accessToken: string;
+}
 
 @Injectable()
 export class AuthService {
@@ -218,6 +226,30 @@ export class AuthService {
       `소셜 로그인 — user:${user.userNum} provider:${profile.provider}`,
     );
     return { accessToken: this.sign(user) };
+  }
+
+  // ── 소셜 로그인 교환 코드 ────────────────────────────────────
+  // OAuth 콜백에서 JWT를 주소창(?token=)으로 넘기면 브라우저 기록·서버 로그·Referer에 남는다.
+  // 대신 1회용·60초짜리 코드를 넘기고, 클라이언트가 POST로 토큰과 바꾼다
+
+  async issueLoginCode(accessToken: string): Promise<string> {
+    const code = randomBytes(32).toString('hex');
+    await this.codeStore.set<LoginCodeEntry>(
+      loginKey(code),
+      { accessToken },
+      LOGIN_CODE_TTL_MS,
+    );
+    return code;
+  }
+
+  async exchangeLoginCode(code: string): Promise<{ accessToken: string }> {
+    const entry = await this.codeStore.take<LoginCodeEntry>(loginKey(code));
+    if (!entry) {
+      throw new UnauthorizedException(
+        '로그인 코드가 만료되었거나 이미 사용되었습니다. 다시 로그인해 주세요',
+      );
+    }
+    return { accessToken: entry.accessToken };
   }
 
   // ── 소셜 연동 코드 ──────────────────────────────────────────

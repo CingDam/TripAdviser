@@ -51,4 +51,10 @@ export class MemoryCodeStore extends CodeStore {
     this.store.delete(key);
     return Promise.resolve();
   }
+
+  async take<T>(key: string): Promise<T | null> {
+    const value = await this.get<T>(key);
+    this.store.delete(key);
+    return value;
+  }
 }

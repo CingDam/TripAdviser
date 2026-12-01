@@ -30,4 +30,10 @@ export class RedisCodeStore extends CodeStore {
   async delete(key: string): Promise<void> {
     await this.redis.del(key);
   }
+
+  async take<T>(key: string): Promise<T | null> {
+    // GETDEL(Redis 6.2+) — 조회와 삭제가 한 명령이라 동시에 두 요청이 와도 한쪽만 값을 받는다
+    const raw = await this.redis.getdel(key);
+    return raw === null ? null : (JSON.parse(raw) as T);
+  }
 }
