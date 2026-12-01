@@ -47,7 +47,7 @@ const Community = () => {
   if (!isLoading && posts.length === 0) return null;
 
   return (
-    <section id="community" className="py-20 bg-[#F6F8FB] dark:bg-[#252527]">
+    <section id="community" className="py-20 bg-white dark:bg-[#1c1c1e]">
       <div className="max-w-7xl mx-auto px-4 grid lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] gap-10 lg:gap-16">
         {/* 왼쪽: 제목 — 넓은 화면에선 스크롤해도 따라온다 */}
         <div className="lg:sticky lg:top-28 self-start">

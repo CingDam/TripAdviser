@@ -3,13 +3,14 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Flag, LayoutDashboard, Users } from 'lucide-react';
+import { Flag, ImageIcon, LayoutDashboard, Users } from 'lucide-react';
 import { nestApi } from '@/config/api.config';
 
 const NAV = [
   { href: '/admin', label: '대시보드', icon: LayoutDashboard },
   { href: '/admin/users', label: '회원 관리', icon: Users },
   { href: '/admin/reports', label: '신고 처리', icon: Flag },
+  { href: '/admin/cities', label: '도시 사진', icon: ImageIcon },
 ] as const;
 
 export default function AdminSidebar() {

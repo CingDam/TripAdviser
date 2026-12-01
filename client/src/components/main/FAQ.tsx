@@ -42,7 +42,7 @@ const FAQ = () => {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
-    <section className="py-20 bg-white dark:bg-[#1c1c1e]">
+    <section className="py-20 bg-[#F6F8FB] dark:bg-[#252527]">
       <div className="max-w-7xl mx-auto px-4 grid lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] gap-10 lg:gap-16">
         <div className="lg:sticky lg:top-28 self-start">
           <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-[#0f172a] dark:text-white">자주 묻는 질문</h2>

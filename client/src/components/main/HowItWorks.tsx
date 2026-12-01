@@ -1,5 +1,5 @@
 import { Search, Sparkles, MessageCircle, Plus, Footprints, Bus, Check } from 'lucide-react';
-import type { ReactNode } from 'react';
+import HowItWorksScroll, { type Step } from './HowItWorksScroll';
 
 // 메인 두 번째 화면 — 일정을 만드는 세 단계를 실제 화면 조각과 함께 보여준다.
 // 각 조각은 일정 페이지 실제 UI의 축소판이다 — 문구·버튼 이름을 실제 화면과 맞춘다
@@ -73,7 +73,7 @@ const ChatFragment = () => (
   </div>
 );
 
-const STEPS: { icon: ReactNode; title: string; body: string; fragment: ReactNode }[] = [
+const STEPS: Step[] = [
   {
     icon: <Search size={16} />,
     title: '검색해서 날짜에 추가',
@@ -100,7 +100,13 @@ const HowItWorks = () => (
       <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-[#0f172a] dark:text-white">일정은 이렇게 만들어져요</h2>
       <p className="text-[#0f172a]/65 dark:text-white/55 mt-2">추가하고, 정렬하고, 부탁하면 끝이에요</p>
 
-      <ol className="mt-10 grid md:grid-cols-3 gap-4">
+      {/* 넓은 화면: 스크롤하며 단계별로 바뀌는 일정 화면 */}
+      <div className="hidden lg:block mt-6">
+        <HowItWorksScroll steps={STEPS} />
+      </div>
+
+      {/* 좁은 화면: 세 장의 카드 */}
+      <ol className="lg:hidden mt-10 grid md:grid-cols-3 gap-4">
         {STEPS.map((s, i) => (
           <li
             key={s.title}

@@ -19,6 +19,9 @@ interface PublicPlanCard {
 interface Props {
   cityNum?: number;
   title?: string;
+  // 메인처럼 섹션으로 쓸 때 — 비었으면 섹션째 사라지도록 여백·배경도 여기서 받는다
+  className?: string;
+  headingClassName?: string;
 }
 
 function formatPeriod(start: string | null, end: string | null): string {
@@ -40,7 +43,12 @@ const SkeletonCard = () => (
   </div>
 );
 
-export default function PublicPlanSlider({ cityNum, title = '공유된 일정' }: Props) {
+export default function PublicPlanSlider({
+  cityNum,
+  title = '공유된 일정',
+  className = '',
+  headingClassName = 'text-xl font-bold',
+}: Props) {
   const router = useRouter();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [plans, setPlans] = useState<PublicPlanCard[]>([]);
@@ -85,19 +93,20 @@ export default function PublicPlanSlider({ cityNum, title = '공유된 일정' }
   if (!isLoading && plans.length === 0) return null;
 
   return (
-    <section className="flex flex-col gap-3">
-      <div className="flex items-center justify-between">
-        <h2 className="text-xl font-bold text-[#0f172a] dark:text-white">{title}</h2>
+    <section className={`flex flex-col gap-3 ${className}`}>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <h2 className={`${headingClassName} text-[#0f172a] dark:text-white`}>{title}</h2>
         <div className="flex items-center gap-1 bg-gray-100 dark:bg-white/6 rounded-xl p-1">
           {(['latest', 'places'] as const).map((s) => (
             <button
               key={s}
               type="button"
+              aria-pressed={sort === s}
               onClick={() => setSort(s)}
-              className={`px-3 py-1 rounded-lg text-xs font-semibold transition-surface cursor-pointer
+              className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition-surface cursor-pointer
                 ${sort === s
-                  ? 'bg-white dark:bg-[#3a3a3c] text-[#2563EB] dark:text-[#60A5FA] shadow-sm'
-                  : 'text-gray-500 dark:text-white/55 hover:text-gray-600 dark:hover:text-white/50'
+                  ? 'bg-white dark:bg-[#3a3a3c] text-[#2563EB] dark:text-[#93C5FD] shadow-sm'
+                  : 'text-gray-600 dark:text-white/60 hover:text-gray-800 dark:hover:text-white/80'
                 }`}
             >
               {s === 'latest' ? '최신순' : '장소 많은순'}
@@ -112,6 +121,7 @@ export default function PublicPlanSlider({ cityNum, title = '공유된 일정' }
           <button
             type="button"
             onClick={() => scroll('left')}
+            aria-label="이전 일정"
             className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-3 z-10 w-8 h-8 rounded-full bg-white dark:bg-[#2c2c2e] border border-[#DBEAFE] dark:border-white/10 shadow-md flex items-center justify-center text-gray-500 dark:text-white/50 hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors cursor-pointer"
           >
             <ChevronLeft size={16} />
@@ -181,6 +191,7 @@ export default function PublicPlanSlider({ cityNum, title = '공유된 일정' }
           <button
             type="button"
             onClick={() => scroll('right')}
+            aria-label="다음 일정"
             className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-3 z-10 w-8 h-8 rounded-full bg-white dark:bg-[#2c2c2e] border border-[#DBEAFE] dark:border-white/10 shadow-md flex items-center justify-center text-gray-500 dark:text-white/50 hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors cursor-pointer"
           >
             <ChevronRight size={16} />

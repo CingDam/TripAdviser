@@ -46,6 +46,7 @@
 | `Footer.tsx` | 전역 푸터 | `(main)` 레이아웃에서만 포함 |
 | `buttonStyles.ts` | 버튼 스타일 단일 출처 | `buttonClass(variant, size)` — 버튼 모양 링크용 |
 | `CityPhotoCard.tsx` | 도시 사진 카드(메인 가로 목록·여행지 목록) | 사진(DB `imageUrl`, Pexels)이 있으면 아래만 어둡게 깔고 흰 글자, 없으면 중립 배경 + 본문색. `cityPlanHref(city)`로 일정 만들기 링크 |
+| `AutoRail.tsx` | 천천히 흐르는 가로 목록(메인 인기 도시) | `<AutoRail label>`에 `<li>`를 넘긴다. 호버·터치·포커스면 멈추고 손으로 넘긴 뒤 2.5초 후 다시 흐른다. 동작 줄이기·목록이 짧으면 멈춤. 한 장씩 넘기는 시간제 슬라이드는 쓰지 않는다 |
 | `ModalOverlay.tsx` | 화면 전체 모달(body 포탈, Esc, 포커스 이동·가두기·복귀) | **모든 모달**은 이걸로 감싼다(헤더의 모바일 메뉴는 모달이 아니라 예외). `label` 필수. `onClose`는 바깥 클릭과 Esc, `onEscape`만 주면 Esc로만 닫힌다. 모달 안의 목록·팝업은 Esc에서 `preventDefault()`를 불러야 그것만 닫힌다 |
 
 그 밖의 공용 모듈:

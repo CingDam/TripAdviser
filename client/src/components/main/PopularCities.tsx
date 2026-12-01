@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import type { CityDto } from '@/constants/cities';
 import CityPhotoCard, { cityPlanHref } from '@/components/common/CityPhotoCard';
+import AutoRail from '@/components/common/AutoRail';
 
 // 메인에 보여줄 최대 도시 수 — 가로로 넘겨 보는 목록이라 한 화면(4장)보다 조금 많게
 const PREVIEW_COUNT = 10;
@@ -28,20 +29,20 @@ const PopularCities = ({ cities }: { cities: CityDto[] }) => {
           </Link>
         </div>
 
-        {/* 가로 스크롤 — 카드 너비는 고정, 한쪽 끝이 잘려 보여 넘길 수 있다는 걸 알린다 */}
-        <ul className="-mx-4 px-4 flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-4 pb-2 [scrollbar-width:thin]">
+        {/* 천천히 흐르는 가로 목록 — 멈춤·손으로 넘기기·동작 줄이기는 AutoRail이 처리 */}
+        <AutoRail label="일정이 많이 만들어진 도시 목록">
           {preview.map((city, i) => (
-            <li key={city.cityNum} className="snap-start shrink-0 w-[68%] sm:w-[42%] md:w-[30%] lg:w-[23.5%]">
+            <li key={city.cityNum} className="shrink-0 w-[240px] sm:w-[270px] lg:w-[296px]">
               <CityPhotoCard
                 city={city}
                 href={cityPlanHref(city)}
                 size="lg"
                 priority={i < 2}
-                sizes="(max-width: 640px) 68vw, (max-width: 768px) 42vw, (max-width: 1024px) 30vw, 300px"
+                sizes="300px"
               />
             </li>
           ))}
-        </ul>
+        </AutoRail>
       </div>
     </section>
   );

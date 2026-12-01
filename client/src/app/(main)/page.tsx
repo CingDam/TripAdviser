@@ -3,6 +3,7 @@ import HowItWorks from '@/components/main/HowItWorks';
 import PopularCities from '@/components/main/PopularCities';
 import ExchangeRate from '@/components/main/ExchangeRate';
 import Community from '@/components/main/Community';
+import PublicPlans from '@/components/main/PublicPlans';
 import FAQ from '@/components/main/FAQ';
 import { getCities } from '@/lib/cities';
 
@@ -18,6 +19,7 @@ export default async function Home() {
       <HeroBanner photoCity={photoCity} />
       <HowItWorks />
       <PopularCities cities={cities} />
+      <PublicPlans />
       <Community />
       <FAQ />
       <ExchangeRate />
