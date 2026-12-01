@@ -46,7 +46,7 @@
 | `Footer.tsx` | 전역 푸터 | `(main)` 레이아웃에서만 포함 |
 | `buttonStyles.ts` | 버튼 스타일 단일 출처 | `buttonClass(variant, size)` — 버튼 모양 링크용 |
 | `CityPhotoCard.tsx` | 도시 사진 카드(메인 가로 목록·여행지 목록) | 사진(DB `imageUrl`, Pexels)이 있으면 아래만 어둡게 깔고 흰 글자, 없으면 중립 배경 + 본문색. `cityPlanHref(city)`로 일정 만들기 링크 |
-| `AutoRail.tsx` | 천천히 흐르는 가로 목록(메인 인기 도시) | `<AutoRail label>`에 `<li>`를 넘긴다. 호버·터치·포커스면 멈추고 손으로 넘긴 뒤 2.5초 후 다시 흐른다. 동작 줄이기·목록이 짧으면 멈춤. 한 장씩 넘기는 시간제 슬라이드는 쓰지 않는다 |
+| `AutoRail.tsx` | 한 장씩 넘어가는 가로 목록(메인 인기 도시) | `<AutoRail label>`에 `<li className="snap-start ...">`를 넘긴다. 3.5초마다 한 장, 끝이면 처음으로. 호버·터치·포커스 중엔 건너뛰고, 정지/이전/다음 버튼이 있다(WCAG 2.2.2). 동작 줄이기면 자동 넘김 없음 |
 | `ModalOverlay.tsx` | 화면 전체 모달(body 포탈, Esc, 포커스 이동·가두기·복귀) | **모든 모달**은 이걸로 감싼다(헤더의 모바일 메뉴는 모달이 아니라 예외). `label` 필수. `onClose`는 바깥 클릭과 Esc, `onEscape`만 주면 Esc로만 닫힌다. 모달 안의 목록·팝업은 Esc에서 `preventDefault()`를 불러야 그것만 닫힌다 |
 
 그 밖의 공용 모듈:
@@ -56,6 +56,11 @@
 | `components/info/InfoPage.tsx` | 약관·처리방침·FAQ·공지·문의 페이지 레이아웃(`InfoPage`·`Section`·`Bullets`), 문의 URL·시행일 상수 |
 | `lib/cities.ts` | `getCities()` — 서버 컴포넌트용 도시 목록(메인·여행지 목록 공용). 실패하면 빈 배열 |
 | `components/plans/CategoryIcon.tsx` | 장소 종류 → lucide 아이콘(관광지·식당·카페…). 이모지 대신 쓴다 |
+| `lib/publicMeta.ts` | 링크 미리보기용 서버 조회(`getPublicPlanMeta`·`getPostMeta`, 5분 캐시)와 `planSummary`·`nightsDays` |
+| `components/plans/PlanExportMenu.tsx` | 일정 내보내기 — .ics(`utils/planExport.buildIcs`)·이미지(html-to-image, 화면 밖 요약 카드)·오프라인 안내. 일정 보기 두 화면 공용 |
+| `components/plans/hooks/useOpeningHours.ts` | place_id → 영업시간(periods). 시간대가 붙은 장소만, 장소당 세션 1회(Places 상위 요금 필드) |
+| `utils/openingHours.ts` | `hoursConflict(periods, date, slot)` — 시간대(오전 9–12·점심 12–14·오후 14–18·저녁 18–21·야간 21–24)에 문을 여는지. 정보가 없으면 판단하지 않는다 |
+| `utils/dayLoad.ts` | `dayLoad(places, useCar)` — 하루 이동시간(직선 추정) 합·장소 수로 과밀 경고(이동 3시간·장소 8곳 초과) |
 | `utils/slotLayout.ts` | `arrangeWithSlots(dayPlaces, normals, dayIndex, totalDays)` — 일반 장소 순서를 바꾸는 모든 경로(정렬·드래그·자동생성·챗봇 제안)는 이걸로 슬롯을 다시 붙인다. 슬롯 위치 규칙은 여기에만 둔다 |
 | `utils/aiSort.ts` | `sortDayPlaces(places, date, signal?)` — `/ai/sort` 호출 + 응답 변환 |
 | `utils/transitStops.ts` | 일정 구간 하차역 넣기(`insertTransitStops`) — 챗봇 생성·AI로 채우기 공용. 기준은 ai-server `transit_service`와 같다(0.8km / 2.5km / 도보 15분) |

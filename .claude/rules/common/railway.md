@@ -54,6 +54,12 @@ NEXT_PUBLIC_NEST_URL=https://nest-production-504b.up.railway.app
 NEXT_PUBLIC_FASTAPI_URL=https://<fastApi Railway 도메인>
 ```
 
+> 링크 미리보기 절대 주소는 `NEXT_PUBLIC_SITE_URL`(없으면 `https://tripit.up.railway.app`). 일정 미리보기 이미지(`opengraph-image.tsx`)는
+> `node_modules/pretendard`의 OTF를 읽으므로 `pretendard`를 dependencies에서 빼지 않는다.
+
+> 일정 화면의 영업시간 충돌 경고는 Places `regularOpeningHours`(Place Details 상위 SKU)를 부른다 — 시간대가 붙은 장소만, 세션당 1회.
+> Cloud Console 할당량에서 Places 상세 호출 상한을 함께 설정한다.
+
 > 환율은 open.er-api.com(무인증·무료)을 쓰므로 API 키 환경변수가 필요 없다.
 
 > `NEXT_PUBLIC_` 접두사는 빌드 시 번들에 포함되므로 **빌드 전**에 Railway에 설정해야 한다.

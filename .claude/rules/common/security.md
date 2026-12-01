@@ -204,3 +204,9 @@ res.redirect(`${clientUrl}/auth/callback?code=${code}`);
 
 교환은 `CodeStore.take`(Redis `GETDEL`, 6.2+)로 읽으면서 지운다 — get 후 delete면 동시 요청 두 개가 같은 코드를 쓸 수 있다.
 클라이언트 콜백은 StrictMode에서 effect가 두 번 돌아도 한 번만 교환하도록 `useRef`로 막는다.
+
+## 서비스 워커(오프라인 보기) — 개인 데이터는 기기에 남기지 않는다
+
+`public/sw.js`가 보관하는 것은 공개 일정 화면(`/plan/view/:id`)·공개 일정 API(`/api/plan/public/:id`)·빌드 정적 파일뿐이다.
+로그인이 필요한 API 응답은 캐시하지 않는다 — 캐시 키에 Authorization이 들어가지 않아, 같은 기기의 다른 사람에게 보일 수 있다.
+보관 대상을 늘릴 때는 이 기준을 지키고, 캐시 구조를 바꾸면 `VERSION`을 올려 옛 캐시를 지운다.
