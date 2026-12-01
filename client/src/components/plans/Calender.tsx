@@ -1,6 +1,6 @@
 'use client';
 import usePlanStore from '@/store/usePlanStore';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, type TouchEvent } from 'react';
 import {
   startOfMonth, endOfMonth, startOfWeek, endOfWeek,
   addDays, addMonths, subMonths, isSameMonth, isSameDay,
@@ -14,6 +14,30 @@ type PickTarget = 'from' | 'to';
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 const MONTHS = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+
+// 가로로 이만큼 이상 밀어야 넘긴다 — 날짜를 누르다 손가락이 조금 밀린 것과 구분
+const SWIPE_MIN_PX = 40;
+
+// 좌우 스와이프로 이전·다음 넘기기(모바일·태블릿 달력). 세로 이동이 더 크면 스크롤로 보고 무시한다
+function useSwipe(onPrev: () => void, onNext: () => void) {
+  const start = useRef<{ x: number; y: number } | null>(null);
+  return {
+    onTouchStart: (e: TouchEvent) => {
+      const t = e.touches[0];
+      start.current = { x: t.clientX, y: t.clientY };
+    },
+    onTouchEnd: (e: TouchEvent) => {
+      if (!start.current) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - start.current.x;
+      const dy = t.clientY - start.current.y;
+      start.current = null;
+      if (Math.abs(dx) < SWIPE_MIN_PX || Math.abs(dx) <= Math.abs(dy)) return;
+      if (dx < 0) onNext();
+      else onPrev();
+    },
+  };
+}
 
 function buildGrid(base: Date): Date[] {
   const start = startOfWeek(startOfMonth(base));
@@ -41,6 +65,20 @@ const Calendar = ({ onDatesConfirmed }: { onDatesConfirmed?: () => void }) => {
   const [showMonthPicker, setShowMonthPicker] = useState(false);
   // 다음 클릭이 정할 끝점 — 출발일 버튼은 'from', 도착일 버튼은 'to'
   const [pickTarget, setPickTarget] = useState<PickTarget>('from');
+  // 넘긴 방향 — 새 달·연도가 들어오는 쪽을 정한다(다음은 오른쪽에서, 이전은 왼쪽에서)
+  const [slideDir, setSlideDir] = useState<'prev' | 'next' | null>(null);
+
+  const shiftMonth = (delta: number) => {
+    setSlideDir(delta > 0 ? 'next' : 'prev');
+    setMonth((m) => (delta > 0 ? addMonths(m, delta) : subMonths(m, -delta)));
+  };
+  const shiftYear = (delta: number) => {
+    setSlideDir(delta > 0 ? 'next' : 'prev');
+    setMonth((m) => new Date(m.getFullYear() + delta, m.getMonth(), 1));
+  };
+  const monthSwipe = useSwipe(() => shiftMonth(-1), () => shiftMonth(1));
+  const yearSwipe = useSwipe(() => shiftYear(-1), () => shiftYear(1));
+  const slideClass = slideDir === 'next' ? 'animate-cal-next' : slideDir === 'prev' ? 'animate-cal-prev' : '';
 
   // 수정 모드 진입 시 PlanEditLoader가 loadPlanData를 비동기로 호출하므로
   // useState 초기값이 아닌 useEffect로 스토어 날짜를 range에 동기화
@@ -168,7 +206,8 @@ const Calendar = ({ onDatesConfirmed }: { onDatesConfirmed?: () => void }) => {
           {/* 헤더 */}
           <div className="flex items-center justify-between mb-2">
             <button
-              onClick={() => setMonth(subMonths(month, 1))}
+              onClick={() => shiftMonth(-1)}
+              aria-label="이전 달"
               className="w-9 h-9 flex items-center justify-center rounded-xl text-gray-500 hover:bg-[#EFF6FF] hover:text-[#2563EB] dark:hover:bg-white/8 dark:hover:text-[#60A5FA] transition-colors cursor-pointer text-lg"
             >
               ‹
@@ -184,7 +223,8 @@ const Calendar = ({ onDatesConfirmed }: { onDatesConfirmed?: () => void }) => {
             </button>
 
             <button
-              onClick={() => setMonth(addMonths(month, 1))}
+              onClick={() => shiftMonth(1)}
+              aria-label="다음 달"
               className="w-9 h-9 flex items-center justify-center rounded-xl text-gray-500 hover:bg-[#EFF6FF] hover:text-[#2563EB] dark:hover:bg-white/8 dark:hover:text-[#60A5FA] transition-colors cursor-pointer text-lg"
             >
               ›
@@ -193,11 +233,12 @@ const Calendar = ({ onDatesConfirmed }: { onDatesConfirmed?: () => void }) => {
 
           {/* 월 선택 그리드 */}
           {showMonthPicker && (
-            <div className="mb-3">
-              {/* 연도 선택 */}
+            <div className="mb-3 touch-pan-y" {...yearSwipe}>
+              {/* 연도 선택 — 월 그리드를 좌우로 밀어도 연도가 넘어간다 */}
               <div className="flex items-center justify-between mb-2 px-1">
                 <button
-                  onClick={() => setMonth(new Date(month.getFullYear() - 1, month.getMonth(), 1))}
+                  onClick={() => shiftYear(-1)}
+                  aria-label="이전 해"
                   className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-500 hover:bg-[#EFF6FF] hover:text-[#2563EB] dark:hover:bg-white/8 transition-colors cursor-pointer"
                 >
                   ‹
@@ -206,14 +247,15 @@ const Calendar = ({ onDatesConfirmed }: { onDatesConfirmed?: () => void }) => {
                   {month.getFullYear()}년
                 </span>
                 <button
-                  onClick={() => setMonth(new Date(month.getFullYear() + 1, month.getMonth(), 1))}
+                  onClick={() => shiftYear(1)}
+                  aria-label="다음 해"
                   className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-500 hover:bg-[#EFF6FF] hover:text-[#2563EB] dark:hover:bg-white/8 transition-colors cursor-pointer"
                 >
                   ›
                 </button>
               </div>
               {/* 월 버튼 3×4 */}
-              <div className="grid grid-cols-3 gap-1">
+              <div key={month.getFullYear()} className={`grid grid-cols-3 gap-1 ${slideClass}`}>
                 {MONTHS.map((m, i) => {
                   const selected = i === month.getMonth();
                   return (
@@ -246,8 +288,12 @@ const Calendar = ({ onDatesConfirmed }: { onDatesConfirmed?: () => void }) => {
             ))}
           </div>
 
-          {/* 날짜 그리드 */}
-          <div className="grid grid-cols-7">
+          {/* 날짜 그리드 — 좌우로 밀면 이전·다음 달 */}
+          <div
+            key={format(month, 'yyyy-MM')}
+            className={`grid grid-cols-7 touch-pan-y ${slideClass}`}
+            {...monthSwipe}
+          >
             {grid.map((day, i) => {
               const outside = !isSameMonth(day, month);
               const past    = isPast(day);
