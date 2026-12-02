@@ -1,10 +1,11 @@
 # Work Log
 
 > 세션 시작: 2026-04-16
-> 마지막 업데이트: 2026-12-02 08:26
+> 마지막 업데이트: 2026-12-02 16:35
 
 ## 기능 목록
 
+- [x] 보안 정비 (2026-12-02) — npm audit fix(server critical 3→0, client critical 1→0, 메이저 업그레이드 필요분 nodemailer·typeorm·next16·socket.io-client는 보류) · Nest helmet(CSP 끔·CORP cross-origin) · Next 공통 보안 헤더(X-Frame-Options·nosniff·Referrer-Policy·Permissions-Policy). CSP는 미적용 — 지도·인라인 스크립트·이미지 허용 목록 정리 후 별도 작업
 - [x] 일정 편집 개선 4종 (2026-12-02) — ①내보내기 메뉴가 모바일에서 화면 밖으로 잘리던 것 → 좁은 화면은 하단 시트 ②달력 좌우 스와이프로 월(날짜 그리드)·연도(월 선택 그리드) 넘김 ③같은 장소 중복 추가(사용자 직접 추가만, AI 경로는 기존대로 막음) — 화면 전용 uid(placeKey)로 드래그·삭제 구분, /ai/sort는 중복 place_id에 접미사를 붙여 보내고 원본으로 되돌림 ④장소 메모 — tb_day_plan.memo VARCHAR(200)(document/migration_day_plan_memo.sql, **배포 전 실행 필요**), 카드에서 인라인 편집, 작성자만 보임(공개 일정·게시글·복제에선 withoutMemos), .ics 설명에 포함. jest +5
 - [x] 정렬 버그 + 사이트 기능 4종 (2026-12-02) — 공개 일정 '장소 많은순'·커뮤니티 '인기순' 500(TypeORM 조인+take+서브쿼리 정렬, MariaDB로 재현→두 단계 조회), 인기 도시 한 장씩 넘김+정지/이전/다음, 공유 링크 미리보기(일정 OG 이미지·게시글 메타, /community/:id/meta), 영업시간 충돌 경고, 하루 과밀 경고, 내보내기(.ics·이미지)·PWA 오프라인(공개 일정만)
 - [x] 백엔드 실무 점검 반영 (2026-12-02) — 도시 planCount 실제 집계(컬럼은 항상 0이었음, MariaDB로 확인), 소셜 로그인 토큰 → 1회용 교환 코드(GETDEL), /api/health(생존, Railway 헬스체크)·/api/health/ready(DB·Redis), Swagger /api/docs(운영은 SWAGGER_ENABLED), 테스트 +7

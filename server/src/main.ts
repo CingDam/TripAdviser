@@ -15,6 +15,7 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { ValidationPipe } from '@nestjs/common';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { join } from 'path';
+import helmet from 'helmet';
 import { AppModule } from './app.module';
 import { HttpLoggingInterceptor } from './common/http-logging.interceptor';
 import { AllExceptionsFilter } from './common/all-exceptions.filter';
@@ -27,6 +28,16 @@ async function bootstrap() {
   // 이게 없으면 req.ip가 프록시 IP로 모두 같아져, ThrottlerGuard(IP 기준)가 전체 사용자를
   // 한 버킷으로 묶는다 — 전역 60회/분, AI 일정 생성 5회/분을 모든 사용자가 나눠 써 429가 난다
   app.set('trust proxy', 1);
+
+  // 기본 보안 헤더(nosniff·프레임 차단·HSTS 등).
+  // CSP는 끈다 — JSON API라 효과가 적고, /api/docs(Swagger)의 인라인 스크립트를 막는다.
+  // CORP는 cross-origin — 기본값(same-origin)이면 개발 환경 /uploads 이미지를 다른 포트의 클라이언트가 못 읽는다
+  app.use(
+    helmet({
+      contentSecurityPolicy: false,
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+    }),
+  );
 
   // 개발 환경에서 로컬 업로드 파일을 정적으로 서빙
   if ((process.env.NODE_ENV ?? 'development') !== 'production') {
