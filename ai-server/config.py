@@ -37,6 +37,9 @@ class Settings(BaseSettings):
     #   단가 $1.50/$7.50(2026년 말까지 반값) — 2.5-pro($1.25/$10)보다 입력은 비싸고 출력은 싸서,
     #   입력이 출력의 10배를 넘을 때만 더 비싸다. 답변 입력은 _to_reply_messages로 줄여 둔 상태
     agent_reply_model: str = "gemini-3.8-flash"
+    # 답변 추론 깊이 — 기본값(모델 자율)은 tool 없는 짧은 질문에도 13초가량 생각하고 출력 3,700토큰을 냈다(2026-12-03 운영).
+    #   추론 토큰도 출력 요금이고 첫 글자가 늦다. 무거운 판단(검색·분석)은 tool이 이미 끝내 넘기므로 답변은 low로 충분
+    agent_reply_thinking_level: ThinkingLevel = "low"
     # 버튼(propose/generate) 누락 보정 전용 모델 — 정상 tool 판단은 Lite로 싸게 가되,
     # Lite가 propose를 빠뜨려 [적용]/[생성] 버튼이 안 뜬 드문 경우에만 이 모델로 한 번 더 강제한다.
     # 예전 2.5-flash와 같은 단가 — 비용 증가는 보정이 필요했던 호출로 한정된다

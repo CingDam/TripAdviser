@@ -37,6 +37,7 @@ class FakeLLM:
     def __init__(self, tool_steps: list[AIMessage] | None = None) -> None:
         self.tool_steps = list(tool_steps or [])
         self.tools_bound = False
+        self.init_kwargs: dict[str, object] = {}
         self.calls: list[list[BaseMessage]] = []
 
     def bind_tools(self, _tools: list[dict]) -> "FakeLLM":
@@ -85,7 +86,9 @@ async def _run_turn(history: list[ChatHistory] | None = None) -> tuple[list[dict
     }
 
     def make_llm(**kwargs: object) -> FakeLLM:
-        return llms[str(kwargs["model"])]
+        llm = llms[str(kwargs["model"])]
+        llm.init_kwargs = kwargs
+        return llm
 
     req = ChatRequest(message="시즈오카 관광지 추천해줘", city="시즈오카", history=history or [])
     with patch.object(agent_service, "ChatGoogleGenerativeAI", side_effect=make_llm), \
@@ -126,6 +129,13 @@ async def test_reply_model_gets_tool_results_as_text_without_tools():
     assert not any(isinstance(m, ToolMessage) for m in reply_input)
     assert not any(isinstance(m, AIMessage) and m.tool_calls for m in reply_input)
     assert any(isinstance(m, HumanMessage) and "센겐 신사" in m.text for m in reply_input)
+
+
+@pytest.mark.asyncio
+async def test_reply_model_thinking_is_capped_low():
+    """답변 모델 추론은 low로 묶는다 — 기본값은 짧은 질문에도 13초 생각·출력 3,700토큰(지연·비용)"""
+    _, llms = await _run_turn()
+    assert llms[settings.agent_reply_model].init_kwargs.get("thinking_level") == "low"
 
 
 @pytest.mark.asyncio

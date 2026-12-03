@@ -7,6 +7,10 @@ import { detectCityInText, detectNearbyCategory } from '../utils/detect';
 import { buildFollowUpChips } from '../utils/chips';
 import { runFullGenerate } from '../utils/fullGenerate';
 
+// ai-server ChatRequest 상한과 같다 — 넘으면 요청 전체가 422로 거부돼 다음 질문부터 대화가 끊긴다
+const HISTORY_TEXT_MAX = 1000;
+const MESSAGE_MAX = 500;
+
 function calcCenterCoord(dayPlans: import('@/store/usePlanStore').DayPlan[]): { lat: number; lng: number } | null {
   const coords = dayPlans
     .flatMap((dp) => dp.places.filter((p) => !p.slotType))
@@ -217,11 +221,13 @@ export function useChatMessages(city: string, cityKeywords: string[]) {
 
     const historyPayload = [...messages.slice(1), userMsg].slice(-20).map((m) => ({
       role: m.role,
-      text: m.text,
+      // 긴 AI 답변은 앞쪽만 — 맥락은 대부분 앞부분(추천 장소·결정 사항)에 있다
+      text: m.text.slice(0, HISTORY_TEXT_MAX),
       ...(m.context?.city ? { context: { city: m.context.city } } : {}),
     }));
 
-    const messageWithStyle = travelStyle ? `[여행 스타일: ${travelStyle}] ${trimmed}` : trimmed;
+    // 입력창은 500자까지지만 스타일 접두어가 붙으면 넘을 수 있다 — 서버 상한에 맞춰 자른다
+    const messageWithStyle = (travelStyle ? `[여행 스타일: ${travelStyle}] ${trimmed}` : trimmed).slice(0, MESSAGE_MAX);
 
     const nearbyCategory = detectNearbyCategory(trimmed);
     let nearbyPlaces: { name: string; formatted_address: string; rating?: number; user_ratings_total?: number; price_level?: number }[] = [];

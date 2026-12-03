@@ -121,6 +121,7 @@ async def agent_stream(req: ChatRequest) -> AsyncGenerator[str, None]:
         request_timeout=settings.llm_timeout_chat,
         max_retries=0,
         callbacks=[trace.usage],
+        thinking_level=settings.agent_reply_thinking_level,
     )
     # 버튼 누락 보정 전용 — Lite가 propose를 빠뜨렸을 때만 상위 모델로 한 번 더 강제한다.
     # 정상 tool 판단(Lite)보다 판단력이 높아 누락된 propose를 더 확실히 끌어낸다

@@ -99,13 +99,25 @@ class ChatHistoryContext(BaseModel):
     # 해당 턴에서 사용자가 언급하거나 AI가 답변한 도시명 — 빈 문자열이면 맥락 없음
     city: str = Field(default="", max_length=100)
 
+HISTORY_TEXT_MAX = 1000
+
+
 class ChatHistory(BaseModel):
     """이전 대화 턴 — role은 'user' 또는 'ai'"""
     model_config = ConfigDict(extra='ignore')
     role: str = Field(max_length=10)
-    text: str = Field(max_length=1000)
+    text: str = Field(max_length=HISTORY_TEXT_MAX)
     # 해당 턴의 도시 맥락 — 대화 중 도시 전환을 추적하기 위해 사용
     context: ChatHistoryContext | None = Field(default=None)
+
+    @field_validator('text', mode='before')
+    @classmethod
+    def clip_text(cls, v: object) -> object:
+        """긴 답변은 잘라서 받는다 — 거부하면 그 답변 다음 질문부터 매번 422로 대화가 끊긴다(2026-12-03 운영).
+
+        앞쪽만 남겨도 맥락(추천 장소·결정 사항)은 대부분 유지되고, 길이 상한(인젝션 방어)은 그대로 지켜진다.
+        """
+        return v[:HISTORY_TEXT_MAX] if isinstance(v, str) else v
 
 class NearbyPlace(BaseModel):
     """클라이언트가 Places API로 조회한 실시간 근처 장소 — AI 컨텍스트 주입용"""
