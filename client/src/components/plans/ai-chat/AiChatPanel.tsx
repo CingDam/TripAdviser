@@ -1,9 +1,8 @@
 'use client';
-import CategoryIcon from '../CategoryIcon';
 import { useState, useRef, useEffect } from 'react';
 import { X, Send, Sparkles, RotateCcw, History, Wand2 } from 'lucide-react';
 import usePlanStore from '@/store/usePlanStore';
-import { STYLE_CHIPS, nowHHMM, GenerateAction } from './types';
+import { nowHHMM, GenerateAction } from './types';
 import { buildContextChips } from './utils/chips';
 import { getCoachingForDate } from './utils/coaching';
 import { useChatMessages } from './hooks/useChatMessages';
@@ -107,7 +106,21 @@ export default function AiChatPanel({ city }: Props) {
   const stickToBottomRef = useRef(true);
 
   const cityKeywords = useCityKeywords();
-  const { messages, setMessages, loading, travelStyle, setTravelStyle, sendMessage, reset, cancel, runGenerate } = useChatMessages(city, cityKeywords);
+  const { messages, setMessages, loading, travelStyle, sendMessage, reset, cancel, runGenerate } = useChatMessages(city, cityKeywords);
+  const pendingAutoGenerate = usePlanStore((s) => s.pendingAutoGenerate);
+  // 마운트 시점의 요청 여부 — 아래 생성 effect가 플래그를 먼저 끄므로 안내 메시지 판단은 이 값으로 한다
+  const autoGenOnMountRef = useRef(pendingAutoGenerate);
+  const setPendingAutoGenerate = usePlanStore((s) => s.setPendingAutoGenerate);
+
+  // 마법사에서 'AI로 일정 만들기'를 눌렀으면 이 패널이 생성을 맡는다 — 요청을 먼저 꺼서 재마운트돼도 한 번만 돈다
+  useEffect(() => {
+    // 스토어 값을 직접 본다 — 개발 모드는 effect를 같은 렌더 값으로 두 번 돌려, 렌더 값만 보면 생성이 두 번 시작된다
+    if (!usePlanStore.getState().pendingAutoGenerate || loading || !city || dayPlans.length === 0) return;
+    setPendingAutoGenerate(false);
+    void runGenerate({ city });
+    // runGenerate는 렌더마다 새 함수라 deps에 넣으면 매번 다시 검사한다 — 요청 플래그가 켜질 때만 보면 된다
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingAutoGenerate, loading, city, dayPlans.length]);
 
   useEffect(() => {
     if (!stickToBottomRef.current) return;
@@ -121,7 +134,8 @@ export default function AiChatPanel({ city }: Props) {
 
   // 마운트 시 일정 분석 1회 — 초기 메시지 1개이고 도시·날짜가 있을 때만 선제적 안내 삽입
   useEffect(() => {
-    if (!city || messages.length > 1 || dayPlans.length === 0) return;
+    // 곧 자동생성이 시작되면 '어떤 스타일로' 안내는 필요 없다
+    if (!city || messages.length > 1 || dayPlans.length === 0 || autoGenOnMountRef.current) return;
 
     const emptyDays = dayPlans.filter((dp) => dp.places.filter((p) => !p.slotType).length === 0);
     const lightDays = dayPlans.filter((dp) => {
@@ -193,7 +207,6 @@ export default function AiChatPanel({ city }: Props) {
 
   const contextChips = buildContextChips(dayPlans, city);
   const showQuickReplies = messages.length === 1 && city && !loading;
-  const showStyleOnboarding = messages.length === 1 && city && !travelStyle && dayPlans.length === 0;
 
   return (
     <div className="relative flex flex-col w-full h-full bg-white dark:bg-[#1c1c1e]">
@@ -361,35 +374,7 @@ export default function AiChatPanel({ city }: Props) {
           );
         })}
 
-        {showStyleOnboarding && (
-          <div className="pt-1 space-y-2">
-            <p className="text-xs text-[#0f172a]/65 dark:text-zinc-400 font-medium">어떤 여행 스타일인가요?</p>
-            <div className="flex flex-wrap gap-1.5">
-              {STYLE_CHIPS.map((chip) => (
-                <button
-                  key={chip.value}
-                  onClick={() => {
-                    setTravelStyle(chip.value);
-                    if (dayPlans.length === 0) {
-                      setMessages((prev) => [
-                        ...prev,
-                        { role: 'user', text: `${chip.label} 스타일로 여행할 거야. 추천해줘!` },
-                        { role: 'ai', text: `**${chip.label}** 스타일이라면 취향에 맞는 곳을 잘 안내해 드릴 수 있어요.\n여행 날짜를 먼저 설정해 주시면 그 스타일에 맞는 코스를 바로 구성해 드리겠습니다.` },
-                      ]);
-                    } else {
-                      void sendMessage(`${chip.label} 스타일로 여행할 거야. 추천해줘!`);
-                    }
-                  }}
-                  className="text-[12px] px-3 py-1.5 rounded-lg border border-[#DBEAFE] dark:border-white/[0.08] bg-white dark:bg-white/[0.03] text-[#2563EB] dark:text-zinc-300 hover:bg-[#EFF6FF] hover:border-[#2563EB]/30 dark:hover:bg-white/[0.04] dark:hover:border-white/[0.14] transition-colors cursor-pointer font-medium tracking-tight"
-                >
-                  <CategoryIcon category={chip.category} size={13} className="mr-1.5 inline -mt-0.5" />{chip.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {showQuickReplies && !showStyleOnboarding && contextChips.length > 0 && (
+        {showQuickReplies && contextChips.length > 0 && (
           <div className="flex flex-wrap gap-1.5 pt-1">
             {contextChips.map((chip) => (
               <button

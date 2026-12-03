@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, type TouchEvent } from 'react';
 import {
   startOfMonth, endOfMonth, startOfWeek, endOfWeek,
   addDays, addMonths, subMonths, isSameMonth, isSameDay,
-  isAfter, isBefore, isToday, differenceInCalendarDays, format,
+  isAfter, isBefore, isToday, differenceInCalendarDays, format, parseISO,
 } from 'date-fns';
 import { ko } from 'date-fns/locale';
 
@@ -51,7 +51,7 @@ function buildGrid(base: Date): Date[] {
   return days;
 }
 
-const Calendar = ({ onDatesConfirmed }: { onDatesConfirmed?: () => void }) => {
+const Calendar = () => {
   const resetDayPlans    = usePlanStore((s) => s.resetDayPlans);
   const setSelectedDate  = usePlanStore((s) => s.setSelectedDate);
   const currentStartDate = usePlanStore((s) => s.currentStartDate);
@@ -80,11 +80,12 @@ const Calendar = ({ onDatesConfirmed }: { onDatesConfirmed?: () => void }) => {
   const yearSwipe = useSwipe(() => shiftYear(-1), () => shiftYear(1));
   const slideClass = slideDir === 'next' ? 'animate-cal-next' : slideDir === 'prev' ? 'animate-cal-prev' : '';
 
-  // 수정 모드 진입 시 PlanEditLoader가 loadPlanData를 비동기로 호출하므로
-  // useState 초기값이 아닌 useEffect로 스토어 날짜를 range에 동기화
+  // 스토어 날짜를 range에 동기화 — 수정 모드는 PlanEditLoader가 비동기로 채우고,
+  // 달력이 여러 개(마법사·여행 설정 창·좌측 패널)라 한쪽에서 고르면 나머지도 따라가야 한다
   useEffect(() => {
     if (currentStartDate && currentEndDate) {
-      setRange({ from: new Date(currentStartDate), to: new Date(currentEndDate) });
+      // parseISO — new Date('YYYY-MM-DD')는 UTC 자정(한국 09:00)이라 날짜 반복이 마지막 날을 빠뜨린다
+      setRange({ from: parseISO(currentStartDate), to: parseISO(currentEndDate) });
       // 수정 모드에서 날짜가 늦게 들어오면 처음에 펼쳐 둔 달력을 닫는다
       setShowCalendar(false);
     }
@@ -101,7 +102,6 @@ const Calendar = ({ onDatesConfirmed }: { onDatesConfirmed?: () => void }) => {
     resetDayPlans(days);
     setSelectedDate(days[0]);
     setShowCalendar(false);
-    onDatesConfirmed?.();
   };
 
   const handleDayClick = (day: Date) => {
