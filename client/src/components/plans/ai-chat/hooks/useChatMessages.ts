@@ -5,11 +5,23 @@ import usePlanStore from '@/store/usePlanStore';
 import { Message, ThinkingStep, ChatAction, GenerateAction, chatSessionKey, nowHHMM, relativeDayLabel } from '../types';
 import { detectCityInText, detectNearbyCategory } from '../utils/detect';
 import { buildFollowUpChips } from '../utils/chips';
-import { runFullGenerate } from '../utils/fullGenerate';
+import { runFullGenerate, type BudgetEstimate } from '../utils/fullGenerate';
 
 // ai-server ChatRequest 상한과 같다 — 넘으면 요청 전체가 422로 거부돼 다음 질문부터 대화가 끊긴다
 const HISTORY_TEXT_MAX = 1000;
 const MESSAGE_MAX = 500;
+// 예산 안내 단위 — 원 → 만원
+const MAN_WON = 10_000;
+
+// 예산을 정했을 때 결과 메시지 끝에 붙이는 예상 경비 안내
+function budgetSummary(est: BudgetEstimate | null, budget: number): string {
+  if (!est) return '';
+  const estimateMan = Math.round(est.estimated_total_krw / MAN_WON);
+  const budgetMan = Math.round(budget / MAN_WON);
+  return est.over_budget
+    ? `\n예상 경비는 약 ${estimateMan}만원으로 예산(${budgetMan}만원)보다 ${estimateMan - budgetMan}만원 많아요. 일부 장소를 바꿔 보세요.`
+    : `\n예상 경비 약 ${estimateMan}만원으로 예산(${budgetMan}만원) 안에 맞췄어요.`;
+}
 
 function calcCenterCoord(dayPlans: import('@/store/usePlanStore').DayPlan[]): { lat: number; lng: number } | null {
   const coords = dayPlans
@@ -33,18 +45,20 @@ export function useChatMessages(city: string, cityKeywords: string[]) {
   // 항공편 시각 — 첫날·마지막날 가용시간 신호로 chat/generate 요청에 첨부
   const arrivalTime = usePlanStore((s) => s.tripConfig.arrivalTime);
   const departureTime = usePlanStore((s) => s.tripConfig.departureTime);
+  // 1인 예산 — 자동생성 요청에 붙이고 결과에 예상 경비를 덧붙인다
+  const budget = usePlanStore((s) => s.tripConfig.budget);
   // 지도 현재 위치 — 일정에 장소가 없어도 nearby 검색 가능하도록 fallback용
   const currentLatLng = usePlanStore((s) => s.currentLatLng);
   // 일정 단위 sessionStorage 키 — 수정 모드는 planNum, 신규는 도시명으로 구분
   const currentPlanNum = usePlanStore((s) => s.currentPlanNum);
   const sessionKey = chatSessionKey(currentPlanNum, city);
 
-  const [{ initialMessages, initialStyle }] = useState(() => {
+  const [initialMessages] = useState(() => {
     if (typeof window !== 'undefined') {
       try {
         const raw = sessionStorage.getItem(sessionKey);
         if (raw) {
-          const saved = JSON.parse(raw) as { city: string; messages: Message[]; style?: string };
+          const saved = JSON.parse(raw) as { city: string; messages: Message[] };
           if (saved.city === city && saved.messages.length > 0) {
             // 진행 중(isPending) 메시지는 새로고침으로 작업이 이미 죽었는데 타이핑 점·진행 막대가
             // 영구히 남는다 — 복원 시 중단 안내로 치환해 '멈춘 진행 중' 상태를 없앤다
@@ -53,7 +67,7 @@ export function useChatMessages(city: string, cityKeywords: string[]) {
                 ? { ...m, text: '페이지를 벗어나 작업이 중단되었어요. 일정 패널을 확인하고 필요하면 다시 요청해 주세요.', isPending: undefined, progress: undefined }
                 : m,
             );
-            return { initialMessages: cleaned, initialStyle: saved.style ?? null };
+            return cleaned;
           }
         }
       } catch { /* 파싱 실패 시 초기값 */ }
@@ -65,10 +79,11 @@ export function useChatMessages(city: string, cityKeywords: string[]) {
         : '안녕하세요. 여행지를 먼저 선택해 주세요.\n도시가 정해지면 맞춤 일정과 실용적인 팁을 바로 안내해 드릴 수 있습니다.',
       timestamp: nowHHMM(),
     };
-    return { initialMessages: [initial], initialStyle: null };
+    return [initial];
   });
 
-  const [travelStyle, setTravelStyle] = useState<string | null>(initialStyle);
+  // 여행 스타일은 일정 설정(스토어)이다 — 마법사·설정 창에서 고르고, 대화 저장소에는 두지 않는다
+  const travelStyle = usePlanStore((s) => s.travelStyle);
   const [messages, setMessages] = useState<Message[]>(initialMessages);
   const [loading, setLoading] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
@@ -80,9 +95,9 @@ export function useChatMessages(city: string, cityKeywords: string[]) {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     try {
-      sessionStorage.setItem(sessionKey, JSON.stringify({ city, messages, style: travelStyle }));
+      sessionStorage.setItem(sessionKey, JSON.stringify({ city, messages }));
     } catch { /* 용량 초과 무시 */ }
-  }, [sessionKey, city, messages, travelStyle]);
+  }, [sessionKey, city, messages]);
 
   function reset() {
     // 진행 중 응답·생성을 먼저 끊는다 — 안 끊으면 스트림 콜백이 초기화된 대화에 이전 답변을 덧붙인다
@@ -98,9 +113,8 @@ export function useChatMessages(city: string, cityKeywords: string[]) {
       timestamp: nowHHMM(),
     };
     setMessages([initial]);
-    setTravelStyle(null);
     try {
-      sessionStorage.setItem(sessionKey, JSON.stringify({ city, messages: [initial], style: null }));
+      sessionStorage.setItem(sessionKey, JSON.stringify({ city, messages: [initial] }));
     } catch { /* 무시 */ }
   }
 
@@ -149,10 +163,10 @@ export function useChatMessages(city: string, cityKeywords: string[]) {
       setMessages((prev) => prev.map((m, idx) => (idx === prev.length - 1 ? { ...m, text: t, progress } : m)));
     };
     try {
-      const { totalAdded, totalFailed } = await runFullGenerate(
+      const { totalAdded, totalFailed, budgetEstimate } = await runFullGenerate(
         targetCity, dayPlans, generate.style ?? travelStyle, merged,
         addPlaceToDayPlan, reorderDayPlan, hotelName, updateLast, generate.must_visit, regenDates,
-        arrivalTime, departureTime, controller.signal,
+        arrivalTime, departureTime, controller.signal, budget,
       );
       if (epochRef.current !== epoch) return;
       const resultText = controller.signal.aborted
@@ -164,7 +178,8 @@ export function useChatMessages(city: string, cityKeywords: string[]) {
           : totalFailed > 0
             ? `${totalAdded}개 장소를 일정에 추가했어요. (${totalFailed}개는 찾을 수 없어 건너뛰었어요)`
             : `${totalAdded}개 장소를 날짜별로 배치하고 동선까지 정렬했어요. 일정 패널에서 확인해보세요!`;
-      setMessages((prev) => prev.map((m, idx) => (idx === prev.length - 1 ? { ...m, text: resultText, isPending: false, progress: undefined } : m)));
+      const budgetNote = totalAdded > 0 && budget ? budgetSummary(budgetEstimate, budget) : '';
+      setMessages((prev) => prev.map((m, idx) => (idx === prev.length - 1 ? { ...m, text: resultText + budgetNote, isPending: false, progress: undefined } : m)));
     } catch {
       if (epochRef.current !== epoch) return;
       // 첫 generate 요청 자체가 abort로 끊긴 경우 — 실패가 아닌 중단으로 안내
@@ -393,5 +408,5 @@ export function useChatMessages(city: string, cityKeywords: string[]) {
     }
   }
 
-  return { messages, setMessages, loading, travelStyle, setTravelStyle, sendMessage, reset, cancel, runGenerate };
+  return { messages, setMessages, loading, travelStyle, sendMessage, reset, cancel, runGenerate };
 }

@@ -1,5 +1,5 @@
 import { GripVertical, MapPin, Star, Footprints, Car, TrainFront, Bus, TramFront, Clock, StickyNote } from 'lucide-react';
-import { useContext, useState, type SyntheticEvent } from 'react';
+import { useContext, useRef, useState, type SyntheticEvent } from 'react';
 import { placeKey } from '@/utils/placeKey';
 import { HoursWarningContext } from './hoursWarningContext';
 import type { LucideIcon } from 'lucide-react';
@@ -14,13 +14,25 @@ import { CSS } from '@dnd-kit/utilities';
 export const PLACE_MEMO_MAX = 200;
 
 // 장소 메모 인라인 편집 — 카드 전체가 드래그 대상이라, 편집 영역에서 시작한 누름은 드래그로 넘기지 않는다
+// 입력창을 벗어나면 자동 저장 — 저장 버튼을 꼭 눌러야 해서 적어 둔 메모를 잃는다는 피드백. Esc·취소만 저장하지 않는다
 function MemoEditor({ initial, onSave, onClose }: { initial: string; onSave: (memo: string) => void; onClose: () => void }) {
   const [draft, setDraft] = useState(initial);
+  // 한 번만 끝낸다 — Enter로 저장한 뒤 입력창이 사라지며 blur가 또 오는 경우·취소 뒤 blur를 막는다
+  const doneRef = useRef(false);
   const save = () => {
-    onSave(draft.trim());
+    if (doneRef.current) return;
+    doneRef.current = true;
+    if (draft.trim() !== initial.trim()) onSave(draft.trim());
+    onClose();
+  };
+  const cancel = () => {
+    doneRef.current = true;
     onClose();
   };
   const stop = (e: SyntheticEvent) => e.stopPropagation();
+  // 버튼을 누르는 순간 입력창이 blur돼 먼저 저장되지 않게 — 포커스 이동만 막고 클릭은 그대로 처리한다.
+  // 터치는 pointerdown 뒤 합성 mousedown 전에 blur가 날 수 있어 둘 다 막는다
+  const keepFocus = (e: SyntheticEvent) => e.preventDefault();
   return (
     <div className="mt-1.5" onPointerDown={stop} onMouseDown={stop} onTouchStart={stop} onKeyDown={stop} onClick={stop}>
       <textarea
@@ -29,8 +41,9 @@ function MemoEditor({ initial, onSave, onClose }: { initial: string; onSave: (me
         maxLength={PLACE_MEMO_MAX}
         rows={2}
         onChange={(e) => setDraft(e.target.value)}
+        onBlur={save}
         onKeyDown={(e) => {
-          if (e.key === 'Escape') onClose();
+          if (e.key === 'Escape') cancel();
           // 한글 조합 중 Enter는 확정 keydown이 한 번 더 온다 — 조합이 끝난 Enter만 저장
           if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
             e.preventDefault();
@@ -42,13 +55,15 @@ function MemoEditor({ initial, onSave, onClose }: { initial: string; onSave: (me
         className="w-full resize-none rounded-xl border border-[#DBEAFE] dark:border-white/10 bg-white dark:bg-white/5 px-2.5 py-2 text-xs leading-relaxed text-[#0f172a] dark:text-white/90 placeholder:text-gray-500 dark:placeholder:text-white/55 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/40"
       />
       <div className="mt-1 flex items-center justify-between gap-2">
-        <span className="text-[10px] tabular-nums text-gray-500 dark:text-white/55">{draft.length}/{PLACE_MEMO_MAX}</span>
+        <span className="text-[10px] tabular-nums text-gray-500 dark:text-white/55">
+          {draft.length}/{PLACE_MEMO_MAX} · 밖을 누르면 저장돼요
+        </span>
         <div className="flex gap-1">
-          <button type="button" onClick={onClose} className="min-h-8 px-2.5 rounded-lg text-[11px] text-gray-500 dark:text-white/55 hover:text-[#0f172a] dark:hover:text-white/80 transition-colors cursor-pointer">
+          <button type="button" onPointerDown={keepFocus} onMouseDown={keepFocus} onClick={cancel} className="min-h-8 px-2.5 rounded-lg text-[11px] text-gray-500 dark:text-white/55 hover:text-[#0f172a] dark:hover:text-white/80 transition-colors cursor-pointer">
             취소
           </button>
-          <button type="button" onClick={save} className="min-h-8 px-2.5 rounded-lg text-[11px] font-semibold bg-[#2563EB] text-white hover:bg-[#1D4ED8] transition-colors cursor-pointer">
-            저장
+          <button type="button" onPointerDown={keepFocus} onMouseDown={keepFocus} onClick={save} className="min-h-8 px-2.5 rounded-lg text-[11px] font-semibold bg-[#2563EB] text-white hover:bg-[#1D4ED8] transition-colors cursor-pointer">
+            완료
           </button>
         </div>
       </div>
@@ -115,7 +130,7 @@ const PlaceItem = ({
       </div>
 
       {/* 오른쪽: 카드 */}
-      <div className={`flex-1 min-w-0 ${isLast ? 'pb-2' : 'pb-4'}`}>
+      <div className={`group/item flex-1 min-w-0 ${isLast ? 'pb-2' : 'pb-4'}`}>
         <div
           className="flex gap-2.5 items-start cursor-pointer group"
           onClick={() => setDetailPlace(place)}
@@ -186,6 +201,7 @@ const PlaceItem = ({
           <button
             type="button"
             onClick={() => onMemoChange && setEditingMemo(true)}
+            title="눌러서 메모 고치기"
             className="mt-1.5 w-full flex items-start gap-1.5 rounded-xl bg-amber-50 dark:bg-amber-400/10 px-2.5 py-1.5 text-left text-xs leading-relaxed text-amber-900 dark:text-amber-100 cursor-pointer"
           >
             <StickyNote size={12} className="mt-[3px] shrink-0" aria-hidden />
@@ -196,22 +212,24 @@ const PlaceItem = ({
           <MemoEditor initial={place.memo ?? ''} onSave={onMemoChange} onClose={() => setEditingMemo(false)} />
         )}
 
-        {/* 삭제 · 메모 버튼 */}
-        <div className="mt-1.5 flex gap-1.5">
+        {/* 삭제 · 메모 버튼 — 마우스가 있는 기기에선 카드에 올리거나 키보드로 들어왔을 때만 보인다(목록이 버튼으로 시끄럽지 않게).
+            터치 기기는 호버가 없어 늘 보인다. 자리는 남겨 둬 나타날 때 목록이 밀리지 않는다 */}
+        <div className="mt-1.5 flex gap-1.5 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/item:opacity-100 [@media(hover:hover)]:group-focus-within/item:opacity-100">
           <button
             onClick={onRemove}
             className="text-[11px] px-2 py-0.5 rounded-lg border border-gray-200 dark:border-white/10 text-gray-500 dark:text-white/55 hover:border-red-200 dark:hover:border-red-500/40 hover:text-red-400 transition-colors cursor-pointer"
           >
             삭제
           </button>
-          {onMemoChange && !editingMemo && (
+          {/* 메모가 있으면 메모 칸을 눌러 고친다 — '메모 수정' 버튼은 따로 두지 않는다 */}
+          {onMemoChange && !editingMemo && !place.memo && (
             <button
               type="button"
               onClick={() => setEditingMemo(true)}
               className="flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-lg border border-gray-200 dark:border-white/10 text-gray-500 dark:text-white/55 hover:border-[#93C5FD] hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors cursor-pointer"
             >
               <StickyNote size={11} aria-hidden />
-              {place.memo ? '메모 수정' : '메모'}
+              메모
             </button>
           )}
         </div>

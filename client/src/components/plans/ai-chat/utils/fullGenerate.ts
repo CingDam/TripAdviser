@@ -6,6 +6,13 @@ import { sortDayPlaces } from '@/utils/aiSort';
 import { arrangeWithSlots } from '@/utils/slotLayout';
 import { detectOutlierIndices, findNearbyReplacement } from './routeOutlier';
 
+// ai-server가 예산을 받았을 때 돌려주는 예상 경비 — over_budget은 서버가 실제 금액으로 다시 판정한 값
+export interface BudgetEstimate {
+  estimated_total_krw: number;
+  over_budget: boolean;
+  note: string;
+}
+
 export async function runFullGenerate(
   city: string,
   dayPlans: DayPlan[],
@@ -21,7 +28,9 @@ export async function runFullGenerate(
   departureTime?: string | null,
   // 취소 신호 — abort 시 다음 단계 진입을 멈추고 지금까지 추가분만 남긴다
   signal?: AbortSignal,
-): Promise<{ totalAdded: number; totalFailed: number }> {
+  // 1인 예산(원, 항공·숙박 제외) — 있으면 ai-server가 그 안에 맞춰 짜고 예상 경비를 돌려준다
+  budgetKrw?: number | null,
+): Promise<{ totalAdded: number; totalFailed: number; budgetEstimate: BudgetEstimate | null }> {
   const dates = dayPlans.map((d) => d.date);
   // 재생성 대상 날짜 — 이미 장소가 있어도 비우고 다시 채운다 (그 외 채워진 날은 건너뜀)
   const regenSet = new Set(regenerateDates ?? []);
@@ -30,6 +39,7 @@ export async function runFullGenerate(
     city: string;
     // places[].city — 하루 안에서 도시가 바뀌는 날(교토 오후→오사카 저녁)의 장소별 도시
     day_plans: { date: string; city?: string; places: { name: string; category: string; city?: string; reason: string }[] }[];
+    budget_estimate?: BudgetEstimate | null;
   }>('/ai/generate', {
     city,
     dates,
@@ -40,6 +50,8 @@ export async function runFullGenerate(
     // 첫날·마지막날 가용시간 — ai-server가 반나절/귀국일 장소 수를 차등 결정
     ...(arrivalTime ? { arrival_time: arrivalTime } : {}),
     ...(dates.length > 1 && departureTime ? { departure_time: departureTime } : {}),
+    // 예산이 없으면 필드 자체를 보내지 않는다(ai-server는 0원을 거부)
+    ...(budgetKrw ? { budget_krw: budgetKrw } : {}),
   }, { signal });
 
   let totalAdded = 0;
@@ -48,6 +60,14 @@ export async function runFullGenerate(
   // 장소를 채울(skip이 아닌) 날짜만 카운트 — 진행률 N/M 표시용
   const fillableDates = res.data.day_plans.filter((dp) => dp.places && dp.places.length > 0).map((dp) => dp.date);
   let dayCounter = 0;
+  // 일정 전체에서 이미 쓴 장소 — AI가 다른 이름으로 같은 곳을 내거나(오사카성·오사카 성 천수각) 다른 날에 다시 넣어도
+  // resolve 결과(place_id)가 같으면 한 번만 넣는다. 다시 짤 날의 기존 장소는 곧 비우므로 뺀다
+  // AI 생성 결과에만 적용 — 점심·저녁 같은 식당처럼 일부러 다시 가는 곳은 사용자가 직접 추가한다(allowDuplicate)
+  const usedIds = new Set(
+    dayPlans
+      .filter((d) => !regenSet.has(d.date))
+      .flatMap((d) => d.places.filter((p) => !p.slotType).map((p) => p.place_id)),
+  );
 
   for (const dp of res.data.day_plans) {
     if (signal?.aborted) break; // 취소 — 이미 채운 날까지만 남기고 종료
@@ -86,7 +106,10 @@ export async function runFullGenerate(
           { name: place.name, city: resolveCity, category: place.category },
           { signal },
         );
-        if (resolved.data) {
+        if (resolved.data && usedIds.has(resolved.data.place_id)) {
+          // 이미 넣은 장소 — 건너뛴다(못 찾은 것이 아니라 실패 수에 넣지 않는다)
+        } else if (resolved.data) {
+          usedIds.add(resolved.data.place_id);
           const gp = { ...resolved.data, rating: null, category: place.category };
           addPlaceToDayPlan(dp.date, gp);
           resolvedPlaces.push(gp);
@@ -176,5 +199,5 @@ export async function runFullGenerate(
     }
   }
 
-  return { totalAdded, totalFailed };
+  return { totalAdded, totalFailed, budgetEstimate: res.data.budget_estimate ?? null };
 }

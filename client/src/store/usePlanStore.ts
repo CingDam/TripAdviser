@@ -138,8 +138,7 @@ interface PlanState {
   // 플랜 페이지 이탈 확인 모달 표시 여부 — Header·layout 간 공유
   showExitGuard: boolean;
   setShowExitGuard: (visible: boolean) => void;
-  // 이탈 확정 시 플랜 전체 초기화 — Calendar 로컬 상태 리셋용 카운터 포함
-  calendarResetKey: number;
+  // 이탈 확정 시 플랜 전체 초기화
   fullReset: () => void;
 
   // 기존 일정 수정 시 설정 — null이면 신규 생성, 숫자면 PUT /api/plan/:id/full 호출
@@ -153,6 +152,18 @@ interface PlanState {
   currentEndDate: string | null;
   // 저장된 일정 데이터를 에디터에 로드 — SavedDayPlanItem[]을 DayPlan[]으로 변환
   loadPlanData: (planNum: number, planName: string, isPublic: boolean, items: SavedDayPlanItem[], cityNum?: number | null) => void;
+  // 마지막으로 저장(또는 불러온) 시점의 dayPlans — 같은 참조면 그 뒤로 바뀐 게 없다는 뜻(스토어는 바꿀 때마다 새 배열을 만든다).
+  // 이탈 경고를 '저장 안 한 변경이 있을 때'만 띄우는 데 쓴다
+  savedDayPlans: DayPlan[] | null;
+  // 저장 직후 편집 화면에 머무를 때 — 다음 저장이 수정(PUT)이 되도록 일정 번호·이름·도시를 기록한다
+  markSaved: (planNum: number, planName: string, isPublic: boolean, cityNum: number | null) => void;
+
+  // 여행 스타일(STYLE_CHIPS의 value) — 새 일정 마법사에서 고르고 일정 화면 설정에서 바꾼다. 자동생성·챗봇 요청에 붙는다
+  travelStyle: string | null;
+  setTravelStyle: (style: string | null) => void;
+  // 마법사의 'AI로 일정 만들기' — 일정 화면의 챗봇 패널이 마운트되면 한 번 읽고 끈 뒤 자동생성을 시작한다
+  pendingAutoGenerate: boolean;
+  setPendingAutoGenerate: (value: boolean) => void;
 
   // 여행 공항/호텔 설정
   tripConfig: TripConfig;
@@ -264,14 +275,16 @@ const usePlanStore = create<PlanState>((set) => ({
     selectedDate: state.selectedDate,
   })),
   resetDayPlans: (dates) => set((state) => {
-    const dateSet = new Set(dates);
     const existing = new Map(state.dayPlans.map((d) => [d.date, d.places]));
     // 날짜 범위 변경 시 기존 장소 보존 — 범위 밖 날짜만 제거, 새 날짜는 빈 배열로 추가
+    // 시작·종료일도 함께 바꾼다 — 좌측 패널 날짜 요약과 마법사·설정 창 달력이 모두 이 값을 본다
     return {
       dayPlans: dates.map((date) => ({
         date,
         places: existing.get(date) ?? [],
       })),
+      currentStartDate: dates[0] ?? null,
+      currentEndDate: dates[dates.length - 1] ?? null,
     };
   }),
   reorderDayPlan: (date, places) => set((state) => ({
@@ -284,9 +297,8 @@ const usePlanStore = create<PlanState>((set) => ({
   setDayCities: (dayCities) => set({ dayCities }),
   showExitGuard: false,
   setShowExitGuard: (visible) => set({ showExitGuard: visible }),
-  calendarResetKey: 0,
-  // 이탈 시 검색·일정 상태 전체 초기화 — calendarResetKey 증가로 Calendar 로컬 상태도 리셋
-  fullReset: () => set((state) => ({
+  // 이탈 시 검색·일정 상태 전체 초기화
+  fullReset: () => set(() => ({
     dayPlans: [],
     selectedDate: '',
     searchResults: [],
@@ -302,13 +314,15 @@ const usePlanStore = create<PlanState>((set) => ({
     showExitGuard: false,
     aiBusy: false,
     dayCities: {},
-    calendarResetKey: state.calendarResetKey + 1,
     currentPlanNum: null,
     currentPlanName: null,
     currentIsPublic: false,
     currentCityNum: null,
     currentStartDate: null,
     currentEndDate: null,
+    savedDayPlans: null,
+    travelStyle: null,
+    pendingAutoGenerate: false,
     tripConfig: { hotel: null, airportDepart: null, airportArrive: null, arrivalTime: null, departureTime: null, budget: null, useCar: true },
   })),
 
@@ -318,6 +332,19 @@ const usePlanStore = create<PlanState>((set) => ({
   currentCityNum: null,
   currentStartDate: null,
   currentEndDate: null,
+  savedDayPlans: null,
+  markSaved: (planNum, planName, isPublic, cityNum) => set((state) => ({
+    currentPlanNum: planNum,
+    currentPlanName: planName,
+    currentIsPublic: isPublic,
+    currentCityNum: cityNum,
+    savedDayPlans: state.dayPlans,
+  })),
+
+  travelStyle: null,
+  setTravelStyle: (style) => set({ travelStyle: style }),
+  pendingAutoGenerate: false,
+  setPendingAutoGenerate: (value) => set({ pendingAutoGenerate: value }),
 
   tripConfig: { hotel: null, airportDepart: null, airportArrive: null, arrivalTime: null, departureTime: null, budget: null, useCar: true },
   setTripConfig: (config) => set({ tripConfig: config }),
@@ -412,6 +439,7 @@ const usePlanStore = create<PlanState>((set) => ({
       currentStartDate: startDate,
       currentEndDate: endDate,
       dayPlans,
+      savedDayPlans: dayPlans,
       selectedDate: dayPlans[0]?.date ?? '',
     });
   },

@@ -1,7 +1,7 @@
 import { nestApi } from '@/config/api.config';
 import { GooglePlace } from '@/store/usePlanStore';
 
-// 일정 구간마다 하차역을 넣는 공용 로직 — 챗봇 일정 생성과 일정 탭 'AI로 채우기'가 같은 기준을 쓴다.
+// 일정 구간마다 하차역을 넣는 공용 로직 — 챗봇 일정 생성(일정 탭 'AI로 채우기'도 챗봇이 맡는다)과 정렬 버튼이 같은 기준을 쓴다.
 // ai-server의 이동수단 판단(transit_service.infer_transit_modes)도 같은 거리·도보시간 기준이다.
 
 // 직선거리는 강·산 우회를 반영하지 못해 역 삽입 판단이 부정확하다 — 이중 임계값으로 구간을 나눈다
@@ -129,6 +129,13 @@ export async function insertTransitStops(places: GooglePlace[], signal?: AbortSi
       continue;
     }
 
+    // 정렬(ai-server 이동수단 판단)이 이미 '도보'로 정한 회색지대 구간은 따르고 역을 넣지 않는다 —
+    // 따로 다시 판단하면 걸어가는 두 구간 사이에 정류장이 끼던 불일치가 생겼다(쿠노잔→정류장→니혼다이라)
+    if (dist <= TRANSIT_CONFIRM_KM && b.transitMode === '도보') {
+      result.push(b);
+      continue;
+    }
+
     // 회색지대만 실제 도보시간 확인 — 그 외 구간은 거리로 바로 판단해 Routes 호출 절약
     if (dist <= TRANSIT_CONFIRM_KM && !(await shouldInsertByWalk(a, b))) {
       result.push(b);
@@ -141,7 +148,9 @@ export async function insertTransitStops(places: GooglePlace[], signal?: AbortSi
     // 이미 있는 역 뒤에 같은 역이 한 번 더 들어갈 수 있다
     if (stop && stop.place_id !== a.place_id) {
       // 이동수단 배지 — 정렬이 매긴 a→b 수단(탑승)은 이제 a→하차역 구간이고, 하차역→목적지는 걸어간다
-      result.push({ ...stop, transitMode: b.transitMode ?? null });
+      // 2.5km 넘게 '도보'라는 판단은 근처 역 정보가 없을 때의 AI 추정이다 — 탑승 구간이므로 수단을 비워 둔다
+      const rideMode = b.transitMode === '도보' ? null : b.transitMode ?? null;
+      result.push({ ...stop, transitMode: rideMode });
       result.push({ ...b, transitMode: '도보' });
     } else {
       result.push(b);

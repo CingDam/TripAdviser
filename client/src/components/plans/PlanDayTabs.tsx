@@ -7,7 +7,13 @@ interface PlanDayTabsProps {
   onCollapse: (v: boolean) => void;
 }
 
-// 일정 패널 상단 Day 탭 — 전체보기·날짜 선택과 데스크톱 접기 버튼
+// 일정 패널 상단 Day 탭 — 전체보기·날짜 선택과 데스크톱 접기 버튼.
+// 선택 상태는 파란 액센트 하나로 통일하고, 일자 색은 지도 핀과 맞추는 점으로만 쓴다
+// (일자 색을 글자 배경으로 쓰면 흰 글자 대비가 모자란다 — ui-ux.md 화면 구성)
+const TAB_BASE = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-medium whitespace-nowrap transition-surface cursor-pointer';
+const TAB_ACTIVE = 'bg-[#2563EB] text-white shadow-sm';
+const TAB_IDLE = 'bg-gray-100 dark:bg-white/8 text-gray-600 dark:text-white/65 hover:bg-gray-200 dark:hover:bg-white/12';
+
 const PlanDayTabs = ({ onCollapse }: PlanDayTabsProps) => {
   const dayPlans        = usePlanStore((s) => s.dayPlans);
   const selectedDate    = usePlanStore((s) => s.selectedDate);
@@ -18,11 +24,8 @@ const PlanDayTabs = ({ onCollapse }: PlanDayTabsProps) => {
     <div className="flex items-center gap-2 px-3 py-2.5 overflow-x-auto border-b border-gray-100 dark:border-white/8 flex-shrink-0">
       <button
         onClick={() => setSelectedDate('all')}
-        className={`px-3 py-1.5 rounded-xl text-sm font-medium whitespace-nowrap transition-surface cursor-pointer
-          ${isAllView
-            ? 'bg-gray-900 text-white dark:bg-[#2563EB] shadow-sm'
-            : 'bg-gray-100 dark:bg-white/8 text-gray-600 dark:text-white/50 hover:bg-gray-200 dark:hover:bg-white/12'
-          }`}
+        aria-pressed={isAllView}
+        className={`${TAB_BASE} ${isAllView ? TAB_ACTIVE : TAB_IDLE}`}
       >
         전체보기
       </button>
@@ -33,13 +36,15 @@ const PlanDayTabs = ({ onCollapse }: PlanDayTabsProps) => {
           <button
             key={day.date}
             onClick={() => setSelectedDate(day.date)}
-            className={`px-3 py-1.5 rounded-xl text-sm font-medium whitespace-nowrap transition-surface cursor-pointer
-              ${isActive
-                ? 'text-white shadow-sm'
-                : 'bg-gray-100 dark:bg-white/8 text-gray-600 dark:text-white/50 hover:bg-gray-200 dark:hover:bg-white/12'
-              }`}
-            style={isActive ? { background: dayColor, boxShadow: `0 2px 8px ${dayColor}55` } : undefined}
+            aria-pressed={isActive}
+            className={`${TAB_BASE} ${isActive ? TAB_ACTIVE : TAB_IDLE}`}
           >
+            {/* 지도 핀과 같은 일자 색 — 파란 선택 배경 위에서도 보이게 흰 테두리 */}
+            <span
+              className={`w-2 h-2 rounded-full flex-shrink-0 ${isActive ? 'ring-2 ring-white/90' : ''}`}
+              style={{ background: dayColor }}
+              aria-hidden
+            />
             Day {index + 1}
           </button>
         );

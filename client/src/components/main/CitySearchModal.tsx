@@ -1,25 +1,12 @@
 'use client';
-import { useState, useRef, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { MapPin, Search, X, Loader2 } from 'lucide-react';
 import usePlanStore from '@/store/usePlanStore';
 import { clearAllChatSessions } from '@/components/plans/ai-chat/types';
 import { buttonClass } from '@/components/common/buttonStyles';
 import ModalOverlay from '@/components/common/ModalOverlay';
-
-interface PlacePrediction {
-  placeId: string;
-  structuredFormat: {
-    mainText: { text: string };
-    secondaryText?: { text: string };
-  };
-}
-
-interface Suggestion {
-  placePrediction: PlacePrediction;
-}
-
-const GOOGLE_API_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY!;
+import { useCityAutocomplete, planHrefForCity, type CitySuggestion } from '@/hook/useCityAutocomplete';
 
 interface Props {
   isOpen: boolean;
@@ -27,76 +14,29 @@ interface Props {
 }
 
 export const CitySearchModalContent = ({ isOpen, onClose }: Props) => {
-  const [input, setInput] = useState('');
-  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const { input, handleInput, suggestions, isLoading, clear, resolve } = useCityAutocomplete();
   const [isNavigating, setIsNavigating] = useState(false);
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const router = useRouter();
   const fullReset = usePlanStore((s) => s.fullReset);
 
   // 모달 닫힐 때 내부 상태 초기화
   useEffect(() => {
     if (!isOpen) {
-      setInput('');
-      setSuggestions([]);
+      clear();
       setIsNavigating(false);
     }
+    // clear는 렌더마다 새 함수 — 열림 상태가 바뀔 때만 비운다
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
-  const fetchSuggestions = async (query: string) => {
-    if (!query.trim()) { setSuggestions([]); return; }
-    setIsLoading(true);
-    try {
-      const res = await fetch('https://places.googleapis.com/v1/places:autocomplete', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Goog-Api-Key': GOOGLE_API_KEY,
-        },
-        body: JSON.stringify({
-          input: query,
-          includedPrimaryTypes: ['locality'],
-          languageCode: 'ko',
-        }),
-      });
-      const data = await res.json();
-      setSuggestions(data.suggestions ?? []);
-    } catch {
-      setSuggestions([]);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleInput = (value: string) => {
-    setInput(value);
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    // 입력마다 API 호출 시 Rate Limit 위험 — 300ms 후 마지막 입력만 처리
-    debounceRef.current = setTimeout(() => fetchSuggestions(value), 300);
-  };
-
-  const handleSelect = async (suggestion: Suggestion) => {
-    const { placeId, structuredFormat } = suggestion.placePrediction;
-    const cityName = structuredFormat.mainText.text;
+  const handleSelect = async (suggestion: CitySuggestion) => {
     setIsNavigating(true);
     // 이전 세션 일정 데이터가 남아있을 수 있으므로 이동 전 스토어 초기화
     // 챗봇 대화도 함께 정리 — 언마운트 cleanup이 도는 타이밍에 의존하지 않고 진입점에서 확실히 비운다
     fullReset();
     clearAllChatSessions();
-
-    try {
-      const res = await fetch(
-        `https://places.googleapis.com/v1/places/${placeId}?fields=location`,
-        { headers: { 'X-Goog-Api-Key': GOOGLE_API_KEY } },
-      );
-      const data = await res.json();
-      const { latitude: lat, longitude: lng } = data.location;
-      router.push(`/plan?q=${encodeURIComponent(cityName)}&lat=${lat}&lng=${lng}`);
-    } catch {
-      // 위치 조회 실패 시 도시명만 전달 — plan 페이지 검색으로 위치 보정
-      router.push(`/plan?q=${encodeURIComponent(cityName)}`);
-    }
+    // 좌표 조회 실패 시 도시명만 전달 — plan 페이지 검색으로 위치 보정
+    router.push(planHrefForCity(await resolve(suggestion)));
   };
 
   if (!isOpen) return null;

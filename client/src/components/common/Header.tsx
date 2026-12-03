@@ -32,6 +32,7 @@ export const Header = () => {
   const isAdmin = useIsAdmin();
   const { show } = useSnackbar();
   const dayPlans = usePlanStore((s) => s.dayPlans);
+  const savedDayPlans = usePlanStore((s) => s.savedDayPlans);
   const setShowExitGuard = usePlanStore((s) => s.setShowExitGuard);
   const { notifications, unreadCount, markAllRead, dismiss, clearAll } = useNotification();
 
@@ -40,9 +41,9 @@ export const Header = () => {
 
   const isLoggedIn = mounted && !!token;
 
-  // 플랜 페이지에서 날짜 또는 장소가 있을 때 로고 클릭 시 이탈 확인 모달 표시
+  // 플랜 페이지에서 날짜 또는 장소가 있을 때 로고 클릭 시 이탈 확인 모달 표시 — 저장 뒤 바뀐 게 없으면 묻지 않는다
   const isOnPlanPage = pathname === '/plan';
-  const hasPlanData = isOnPlanPage && dayPlans.length > 0;
+  const hasPlanData = isOnPlanPage && dayPlans.length > 0 && dayPlans !== savedDayPlans;
 
   const handleLogoClick = (e: React.MouseEvent) => {
     if (hasPlanData) {
