@@ -20,6 +20,7 @@ rules는 자동으로 읽히지 않는다(`harness.md`). 작업을 시작할 때
 | `영업시간 조회 실패 — 검사 생략` · 영업시간 경고가 안 뜸 | Nest 영업시간 엔드포인트 실패(키·429) 또는 `NEST_URL` 문제 | `common/railway.md` 영업시간 |
 | 턴 기록 flag `prefetch_miss`가 많음 | 미리 실행 예측(키워드→tool)이 넓음 — 헛짚은 장소 검색은 과금 | `ai-server/python.md` Nest 호출·관측 |
 | 정렬 로그 `AI폴백` 숫자가 큼 · 하차역·이동수단이 엉뚱함 | Nest 조회 실패로 AI 추정 대체 — 위 두 줄 확인 | `common/railway.md` fastApi 환경변수 |
+| HTTP 로그 `422` (예: `POST /api/chat/stream 422 1ms`) | 요청 모델(`core/models.py`) 검증 실패 — 바로 위 `요청 검증 실패 — 필드:규칙` 줄이 걸린 필드다 | 그 필드의 `Field` 상한과 클라이언트가 보내는 값 비교 |
 | `RuntimeError: 테스트에서 외부 네트워크 호출 발생` | 모킹 누락(네트워크 문제 아님) | `ai-server/testing-pytest.md` |
 | 모킹했는데 실제 Gemini가 호출됨 | `__or__`를 인스턴스에 패치함 | `ai-server/testing-pytest.md` |
 | 테스트 collection에서 `ValidationError` (`gemini_api_key`) | CI에 `.env`가 없어 `Settings()`가 import 시점에 실패 | `ai-server/testing-pytest.md` 테스트 부트스트랩 |

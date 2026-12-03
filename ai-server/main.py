@@ -3,6 +3,8 @@ import os
 import time
 
 from fastapi import FastAPI, Request
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from slowapi import Limiter, _rate_limit_exceeded_handler
@@ -28,6 +30,18 @@ limiter = Limiter(key_func=client_key)
 app = FastAPI(title="Travle Planner API")
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+
+def validation_summary(exc: RequestValidationError) -> str:
+    """422 원인을 '필드 위치:규칙'으로 요약한다 — 입력값은 넣지 않는다(사용자 글·대화 내용이 로그에 남지 않게)."""
+    return ", ".join(f"{'.'.join(map(str, e['loc']))}:{e['type']}" for e in exc.errors())
+
+
+@app.exception_handler(RequestValidationError)
+async def log_validation_error(request: Request, exc: RequestValidationError):
+    # 기본 처리는 422만 남겨 어느 필드가 걸렸는지 알 수 없었다(2026-12-03 챗봇 422) — 원인만 남기고 응답은 기본 그대로
+    logging.getLogger("HTTP").warning("요청 검증 실패 — %s %s", request.url.path, validation_summary(exc))
+    return await request_validation_exception_handler(request, exc)
 
 @app.middleware("http")
 async def internal_auth_middleware(request: Request, call_next):
