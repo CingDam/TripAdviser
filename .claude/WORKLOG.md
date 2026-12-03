@@ -1,9 +1,12 @@
 # Work Log
 
 > 세션 시작: 2026-04-16
-> 마지막 업데이트: 2026-12-03 17:10
+> 마지막 업데이트: 2026-12-03 17:39
 
 ## 기능 목록
+
+- [x] 일정 품질·지연 개선 4종 (2026-12-03) — ①영업시간 Nest 7일 캐시(POST /place-search/opening-hours, Place Details Enterprise 과금을 사용자·세션 반복에서 장소당 7일 1회로) + 클라이언트 전환 ②정렬 시간대↔영업시간 코드 검사, 위반 시 한 번 재정렬(원본보다 나을 때만) ③챗봇 조회 tool 미리 실행(날씨·식당/카페 검색, 인자 같을 때만, prefetch_hit/miss flag) ④회귀 평가 세트 ai-server/evals(30문항, record/replay, 결정적 채점). 실제 효과는 배포 후 확인
+- [ ] 평가 세트 첫 녹화 — 키 있는 환경에서 run_eval.py --record, 1월 전 답변 모델 비교에 사용
 
 - [x] 하네스에 Skill-Venus 원리 적용 (2026-12-03) — rules/common/troubleshoot.md 증상 색인(실제 오류 문자열 → 원인 → 볼 절, 장애 40여 건), 막히면 그 순간 grep(harness), rules 추가 시 색인 행도(gc). 실제로 쓴 규칙은 커밋 트레일러 Rules-Used·로그 rules_used·append_log --rules로 기록 → 몇 주 뒤 git log로 집계해 규칙 정리 근거
 - [x] 챗봇 첫 응답 지연·입력 토큰 줄이기 (2026-12-03) — 옛 대화 요약 4턴 단위 캐시(매 턴 재요약 2초 제거), 후속 질문을 답변 스트리밍과 동시에, 답변 모델엔 tool 왕복 대신 결과 텍스트(tool 정의 6.4천 자 제외·서명 의존 제거), 요약을 시스템 지시 밖으로(앞부분 캐시). test_agent_flow 11개. 효과는 배포 후 턴 기록 llm ms·cached로 확인
