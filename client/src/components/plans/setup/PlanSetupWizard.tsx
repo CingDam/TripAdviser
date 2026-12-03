@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Check } from 'lucide-react';
 import usePlanStore, { type TripConfig } from '@/store/usePlanStore';
 import Button from '@/components/common/Button';
@@ -8,14 +8,16 @@ import type { PickedCity } from '@/hook/useCityAutocomplete';
 import Calendar from '../Calender';
 import CategoryIcon from '../CategoryIcon';
 import TripSetupForm from '../TripSetupForm';
-import { STYLE_CHIPS } from '../ai-chat/types';
+import { STYLE_CHIPS, joinStyles, splitStyles } from '../ai-chat/types';
 import CityStep from './CityStep';
+import DayCityPicker from './DayCityPicker';
+import { DAY_CITY_SKIP, bareCityName, resolveDayCities } from './dayCityAssign';
 
 // 단계 순서가 곧 진행 순서다(도시 → 날짜 → 스타일 → 교통·숙소). 3·4단계는 건너뛸 수 있다
 const STEPS = [
-  { label: '어디로', title: '어디로 떠나세요?', hint: '도시를 고르면 지도와 장소 검색이 그 도시에 맞춰져요.' },
+  { label: '어디로', title: '어디로 떠나세요?', hint: '여러 도시를 도는 여행이면 도시를 더 추가하세요. 날짜별 도시는 다음 단계에서 정해요.' },
   { label: '언제', title: '언제 가세요?', hint: '출발일과 돌아오는 날을 차례로 누르세요.' },
-  { label: '어떤 여행', title: '어떤 여행을 좋아하세요?', hint: '고르면 AI가 이런 곳을 더 많이 넣어요. 건너뛰어도 돼요.' },
+  { label: '어떤 여행', title: '어떤 여행을 좋아하세요?', hint: '여러 개 골라도 돼요. 고른 곳을 AI가 더 많이 넣어요. 건너뛰어도 돼요.' },
   { label: '더 맞춤', title: '교통편·숙소·예산', hint: '넣으면 일정 앞뒤와 하루 동선이 더 정확해져요. 비워 둬도 돼요.' },
 ] as const;
 
@@ -50,17 +52,38 @@ interface Props {
 
 export default function PlanSetupWizard({ mode, initialCity, onCityChange, onFinish, onClose, initialStep }: Props) {
   const isEdit = mode === 'edit';
-  const dayCount = usePlanStore((s) => s.dayPlans.length);
+  const dayPlans = usePlanStore((s) => s.dayPlans);
+  const dayCount = dayPlans.length;
   const storeStyle = usePlanStore((s) => s.travelStyle);
   const tripConfig = usePlanStore((s) => s.tripConfig);
   const setTravelStyle = usePlanStore((s) => s.setTravelStyle);
   const setTripConfig = usePlanStore((s) => s.setTripConfig);
   const applyTripConfig = usePlanStore((s) => s.applyTripConfig);
+  const setTripCities = usePlanStore((s) => s.setTripCities);
+  const setDayCities = usePlanStore((s) => s.setDayCities);
 
   // 도시가 이미 정해져 들어왔으면(여행지 카드·메인 검색) 날짜부터 묻는다
   const [step, setStep] = useState(() => (isEdit ? initialStep ?? 0 : initialCity ? 1 : 0));
-  const [city, setCity] = useState<PickedCity | null>(initialCity);
-  const [style, setStyle] = useState<string | null>(storeStyle);
+  // 고른 도시들(방문 순서). 설정 창은 지난 설정 + 챗봇이 정한 날짜별 도시까지 이어받는다(좌표 없는 도시는 lat null)
+  const [cities, setCities] = useState<PickedCity[]>(() => {
+    const { tripCities, dayCities } = usePlanStore.getState();
+    const base = tripCities.length > 0 ? tripCities : initialCity ? [initialCity] : [];
+    if (!isEdit) return base;
+    const extra = [...new Set(Object.values(dayCities).map(bareCityName))]
+      .filter((n) => n && n !== DAY_CITY_SKIP && !base.some((c) => c.name === n))
+      .map((name): PickedCity => ({ name, lat: null, lng: null }));
+    return [...base, ...extra];
+  });
+  const city = cities[0] ?? null;
+  // 사용자가 직접 고른 날짜별 도시 — 고르지 않은 날은 순서대로 나눈 기본값(resolveDayCities)
+  const [chosenDayCities, setChosenDayCities] = useState<Record<string, string>>(() =>
+    Object.fromEntries(Object.entries(usePlanStore.getState().dayCities).map(([d, v]) => [d, bareCityName(v)])),
+  );
+  const dates = useMemo(() => dayPlans.map((d) => d.date), [dayPlans]);
+  const cityNames = useMemo(() => cities.map((c) => c.name), [cities]);
+  const dayCityMap = useMemo(() => resolveDayCities(dates, cityNames, chosenDayCities), [dates, cityNames, chosenDayCities]);
+  // 여러 개를 고를 수 있다 — 반영할 때 ', '로 이어 스토어에 넣는다
+  const [styles, setStyles] = useState<string[]>(() => splitStyles(storeStyle));
   // 교통·숙소는 확정할 때 한 번에 반영 — 반영(applyTripConfig)이 날짜별로 바꾼 숙소 칸까지 다시 깔기 때문
   const [tripDraft, setTripDraft] = useState<TripConfig>(tripConfig);
 
@@ -69,10 +92,20 @@ export default function PlanSetupWizard({ mode, initialCity, onCityChange, onFin
   // 저장된 일정은 주소에 도시가 없을 수 있다 — 설정 창에선 도시 없이도 스타일·교통만 고칠 수 있게 한다
   const canFinish = (isEdit || city !== null) && dayCount > 0;
 
+  // 여러 개 고를 수 있다 — 다시 누르면 뺀다. 칩에 없는 값(챗봇이 넣은 스타일)은 그대로 둔다
+  const toggleStyle = (value: string) =>
+    setStyles((prev) => (prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value]));
+
   const commit = (how: SetupFinish) => {
     if (!canFinish) return;
     if (city && city.name !== initialCity?.name) onCityChange(city);
-    setTravelStyle(style);
+    if (cities.length > 0) {
+      setTripCities(cities);
+      // 한 도시면 날짜별 도시를 비운다 — 생성은 대표 도시로 충분하고, 좌측 요약도 대표 도시만 보인다.
+      // 챗봇이 넣은 다른 도시는 위에서 목록에 이어받았으므로, 도시가 하나라는 건 사용자가 그 도시들을 뺐다는 뜻이다
+      setDayCities(cities.length > 1 ? dayCityMap : {});
+    }
+    setTravelStyle(joinStyles(styles));
     // 새 일정은 항상, 설정 창은 교통·숙소 값이 실제로 바뀌었을 때만 다시 깐다 — 반영하면 날짜별로 고친 슬롯이 초기화된다
     if (!isEdit || !sameTripConfig(tripDraft, tripConfig)) {
       setTripConfig(tripDraft);
@@ -83,7 +116,7 @@ export default function PlanSetupWizard({ mode, initialCity, onCityChange, onFin
 
   const body = (
     <>
-      {step === 0 && <CityStep city={city} onChange={setCity} />}
+      {step === 0 && <CityStep cities={cities} onChange={setCities} />}
 
       {step === 1 && (
         <div className="flex flex-col gap-3">
@@ -93,19 +126,26 @@ export default function PlanSetupWizard({ mode, initialCity, onCityChange, onFin
           {isEdit && (
             <p className="text-xs text-gray-500 dark:text-white/55">날짜는 고르는 즉시 일정에 반영돼요. 범위 밖 날짜의 장소는 빠져요.</p>
           )}
+          {cities.length > 1 && dayCount > 0 && (
+            <DayCityPicker
+              dates={dates}
+              cityNames={cityNames}
+              value={dayCityMap}
+              onPick={(date, name) => setChosenDayCities((prev) => ({ ...prev, [date]: name }))}
+            />
+          )}
         </div>
       )}
 
       {step === 2 && (
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
           {STYLE_CHIPS.map((chip) => {
-            const active = style === chip.value;
+            const active = styles.includes(chip.value);
             return (
               <button
                 key={chip.value}
                 aria-pressed={active}
-                // 다시 누르면 선택 해제 — 스타일 없이 고르게 짜도록
-                onClick={() => setStyle(active ? null : chip.value)}
+                onClick={() => toggleStyle(chip.value)}
                 className={`min-h-14 flex items-center gap-2.5 px-4 rounded-2xl border text-sm font-semibold text-left transition-colors cursor-pointer
                   ${active
                     ? 'bg-[#EFF6FF] dark:bg-[#2563EB]/20 border-[#2563EB] dark:border-[#60A5FA] text-[#2563EB] dark:text-[#60A5FA]'
@@ -204,7 +244,7 @@ export default function PlanSetupWizard({ mode, initialCity, onCityChange, onFin
             )}
             <div className="flex-1" />
             {step === 2 && (
-              <Button variant="ghost" onClick={() => { setStyle(null); setStep(3); }}>건너뛰기</Button>
+              <Button variant="ghost" onClick={() => { setStyles([]); setStep(3); }}>건너뛰기</Button>
             )}
             {step < LAST ? (
               <Button variant="primary" onClick={() => setStep(step + 1)} disabled={!canNext}>다음</Button>

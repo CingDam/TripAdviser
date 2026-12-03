@@ -2,6 +2,7 @@
 import { usePlaceSearch } from '@/hook/usePlaceSearch';
 import usePlanStore, { GooglePlace } from '@/store/usePlanStore'
 import { getDayColor } from '@/constants/dayColors'
+import { bareCityName } from './setup/dayCityAssign'
 import { AdvancedMarker, APIProvider, InfoWindow, Map, useMap, useMapsLibrary } from '@vis.gl/react-google-maps'
 import { Search } from 'lucide-react'
 import React, { useEffect, useRef, useState } from 'react'
@@ -61,6 +62,9 @@ const PolylinePath = ({ path, color = "#4F46E5" }: { path: { lat: number; lng: n
   return null;
 };
 
+// 도시 하나가 화면에 들어오는 줌 — 도시 진입·Day 탭의 도시 이동 공용
+const CITY_ZOOM = 13;
+
 const MapHandler = ({ initialCenter, initialQuery }: { initialCenter?: { lat: number; lng: number } | null; initialQuery?: string | null }) => {
   const map          = useMap();
   const placeLib     = useMapsLibrary('places');
@@ -76,6 +80,12 @@ const MapHandler = ({ initialCenter, initialQuery }: { initialCenter?: { lat: nu
   const setSelectedPlace  = usePlanStore((s) => s.setSelectedPlace);
   const setShowAreaSearch = usePlanStore((s) => s.setShowAreaSearch);
   const setCurrentLatLng  = usePlanStore((s) => s.setCurrentLatLng);
+  const selectedDate      = usePlanStore((s) => s.selectedDate);
+  const dayCities         = usePlanStore((s) => s.dayCities);
+  const tripCities        = usePlanStore((s) => s.tripCities);
+  // 지금 지도가 보여 주는 도시 — 대표 도시로 열거나 옮길 때(아래 initialCenter effect)와 Day 탭으로 옮길 때 갱신.
+  // 같은 도시의 다른 날로 바꿀 땐 움직이지 않는다
+  const shownCityRef = useRef<string | null>(null);
 
   const { search, loadMore, getLastQuery } = usePlaceSearch(placeLib, map);
   const searchRef   = useRef(search);
@@ -91,8 +101,25 @@ const MapHandler = ({ initialCenter, initialQuery }: { initialCenter?: { lat: nu
   useEffect(() => {
     if (!map || !initialCenter) return;
     map.setCenter(initialCenter);
-    map.setZoom(13);
-  }, [map, initialCenter]);
+    map.setZoom(CITY_ZOOM);
+    // 대표 도시로 옮겼으니 '지금 보이는 도시'도 맞춘다 — initialQuery가 곧 대표 도시 이름이다
+    shownCityRef.current = initialQuery ?? null;
+  }, [map, initialCenter, initialQuery]);
+
+  // 여러 도시 여행 — Day 탭을 바꿔 그날 도시가 지금 보이는 도시와 다르면 그 도시로 옮긴다.
+  // 좌표는 여행 설정에서 고른 도시(tripCities)에서 찾는다. 좌표가 없는 도시(챗봇이 정한 이름만 있는 경우)는 옮기지 않는다
+  useEffect(() => {
+    if (!map) return;
+    const raw = dayCities[selectedDate];
+    if (!raw) return;
+    const name = bareCityName(raw);
+    if (name === shownCityRef.current) return;
+    const target = tripCities.find((c) => c.name === name);
+    if (target?.lat == null || target.lng == null) return;
+    map.panTo({ lat: target.lat, lng: target.lng });
+    map.setZoom(CITY_ZOOM);
+    shownCityRef.current = name;
+  }, [map, selectedDate, dayCities, tripCities]);
 
   // 텍스트 검색 — searchParams 변경 또는 map/placeLib 준비 완료 시 실행
   // map·placeLib이 searchParams보다 늦게 로드되는 경우(도시 진입 자동검색)를 모두 처리하기 위해 두 deps를 함께 감시

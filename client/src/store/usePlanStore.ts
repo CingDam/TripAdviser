@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { SearchType } from "@/hook/usePlaceSearch";
 import { placeKey, withUid } from "@/utils/placeKey";
+import type { PickedCity } from "@/hook/useCityAutocomplete";
 
 // AI 자동정렬이 부여하는 이동수단 — ai-server VALID_TRANSIT_MODES와 동기화
 export type TransitMode = '도보' | '전철' | '버스' | '기차' | '차량';
@@ -135,6 +136,9 @@ interface PlanState {
   // 날짜별 방문 도시 — 다도시 여행 시 자동생성 AI에 전달
   dayCities: Record<string, string>;
   setDayCities: (dayCities: Record<string, string>) => void;
+  // 여행 설정에서 고른 도시들(방문 순서, 첫 도시가 대표) — 좌표는 Day 탭을 바꿀 때 지도를 그 도시로 옮기는 데 쓴다
+  tripCities: PickedCity[];
+  setTripCities: (cities: PickedCity[]) => void;
   // 플랜 페이지 이탈 확인 모달 표시 여부 — Header·layout 간 공유
   showExitGuard: boolean;
   setShowExitGuard: (visible: boolean) => void;
@@ -295,6 +299,8 @@ const usePlanStore = create<PlanState>((set) => ({
   })),
   dayCities: {},
   setDayCities: (dayCities) => set({ dayCities }),
+  tripCities: [],
+  setTripCities: (cities) => set({ tripCities: cities }),
   showExitGuard: false,
   setShowExitGuard: (visible) => set({ showExitGuard: visible }),
   // 이탈 시 검색·일정 상태 전체 초기화
@@ -314,6 +320,7 @@ const usePlanStore = create<PlanState>((set) => ({
     showExitGuard: false,
     aiBusy: false,
     dayCities: {},
+    tripCities: [],
     currentPlanNum: null,
     currentPlanName: null,
     currentIsPublic: false,

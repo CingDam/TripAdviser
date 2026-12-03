@@ -1,4 +1,5 @@
 'use client';
+import { DAY_CITY_SKIP } from './setup/dayCityAssign';
 import { useEffect, useMemo, useState } from 'react';
 import { CalendarDays, MapPin, Search, Settings2, Sparkles } from 'lucide-react';
 import { differenceInCalendarDays, format, parseISO } from 'date-fns';
@@ -6,6 +7,7 @@ import usePlanStore from '@/store/usePlanStore';
 import SearchContainer from './SearchContainer';
 import AiChatPanel from './AiChatPanel';
 import { SETUP_STEP } from './setup/PlanSetupWizard';
+import { styleLabel } from './ai-chat/types';
 
 type LeftTab = 'ai' | 'search';
 
@@ -34,7 +36,7 @@ const LeftPanel = ({ initialQuery, city, isEdit, isDesktop, startTab, onOpenSett
   // 현재 여행지 라벨 — 일정에 기록된 도시(다도시면 전부) → URL 도시(신규 진입) → 일정 이름(수정 모드) 순
   // 스토어 구독이 많아 리렌더가 잦은 컴포넌트라 useMemo로 재계산 억제
   const tripLabel = useMemo(() => {
-    const plannedCities = [...new Set(Object.values(dayCities).filter((c) => c && c !== '_skip'))];
+    const plannedCities = [...new Set(Object.values(dayCities).filter((c) => c && c !== DAY_CITY_SKIP))];
     return plannedCities.length > 0 ? plannedCities.join(' · ') : city || currentPlanName;
   }, [dayCities, city, currentPlanName]);
 
@@ -81,7 +83,7 @@ const LeftPanel = ({ initialQuery, city, isEdit, isDesktop, startTab, onOpenSett
                 <span className="text-gray-500 dark:text-white/55">여행지 미설정</span>
               )}
               {travelStyle && (
-                <span className="text-gray-500 dark:text-white/55"> · {travelStyle.replace(' 위주', '')}</span>
+                <span className="text-gray-500 dark:text-white/55"> · {styleLabel(travelStyle)}</span>
               )}
             </span>
           </p>
