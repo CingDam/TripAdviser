@@ -48,6 +48,14 @@ export async function runFullGenerate(
   // 장소를 채울(skip이 아닌) 날짜만 카운트 — 진행률 N/M 표시용
   const fillableDates = res.data.day_plans.filter((dp) => dp.places && dp.places.length > 0).map((dp) => dp.date);
   let dayCounter = 0;
+  // 일정 전체에서 이미 쓴 장소 — AI가 다른 이름으로 같은 곳을 내거나(오사카성·오사카 성 천수각) 다른 날에 다시 넣어도
+  // resolve 결과(place_id)가 같으면 한 번만 넣는다. 다시 짤 날의 기존 장소는 곧 비우므로 뺀다
+  // AI 생성 결과에만 적용 — 점심·저녁 같은 식당처럼 일부러 다시 가는 곳은 사용자가 직접 추가한다(allowDuplicate)
+  const usedIds = new Set(
+    dayPlans
+      .filter((d) => !regenSet.has(d.date))
+      .flatMap((d) => d.places.filter((p) => !p.slotType).map((p) => p.place_id)),
+  );
 
   for (const dp of res.data.day_plans) {
     if (signal?.aborted) break; // 취소 — 이미 채운 날까지만 남기고 종료
@@ -86,7 +94,10 @@ export async function runFullGenerate(
           { name: place.name, city: resolveCity, category: place.category },
           { signal },
         );
-        if (resolved.data) {
+        if (resolved.data && usedIds.has(resolved.data.place_id)) {
+          // 이미 넣은 장소 — 건너뛴다(못 찾은 것이 아니라 실패 수에 넣지 않는다)
+        } else if (resolved.data) {
+          usedIds.add(resolved.data.place_id);
           const gp = { ...resolved.data, rating: null, category: place.category };
           addPlaceToDayPlan(dp.date, gp);
           resolvedPlaces.push(gp);

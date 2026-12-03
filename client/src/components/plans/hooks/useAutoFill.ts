@@ -50,6 +50,7 @@ export function useAutoFill() {
       });
 
       const total = res.data.day_plans.length;
+      const usedIds = new Set(dayPlans.flatMap((d) => d.places.filter((p) => !p.slotType).map((p) => p.place_id)));
       let doneDays = 0;
       setGenerateProgress(`장소 찾는 중... (0 / ${total}일)`);
 
@@ -71,7 +72,13 @@ export function useAutoFill() {
               .catch(() => null),
           ),
         );
-        const resolvedPlaces = resolvedOrNull.filter((p): p is GooglePlace => p !== null);
+        // 같은 장소(place_id)는 일정 전체에서 한 번만 — AI가 다른 이름으로 같은 곳을 내면 연속 중복이 됐다.
+        // 날짜를 동시에 처리해도 이 거르기는 await 없이 한 번에 돌아 순서대로 자리를 차지한다
+        const resolvedPlaces = resolvedOrNull.filter((p): p is GooglePlace => {
+          if (!p || usedIds.has(p.place_id)) return false;
+          usedIds.add(p.place_id);
+          return true;
+        });
         resolvedPlaces.forEach((gp) => addPlaceToDayPlan(dp.date, gp));
 
         // 날짜별 장소 삽입 후 /ai/sort 호출 — timeSlot 부여·동선 정렬·이동수단, 이어서 하차역 삽입(챗봇 생성과 동일)
@@ -97,7 +104,8 @@ export function useAutoFill() {
 
         doneDays += 1;
         setGenerateProgress(`일정 채우는 중... (${doneDays} / ${total}일)`);
-        return { added: resolvedPlaces.length, failed: dp.places.length - resolvedPlaces.length };
+        // 중복으로 거른 장소는 못 찾은 것이 아니라 실패에 넣지 않는다
+        return { added: resolvedPlaces.length, failed: resolvedOrNull.filter((p) => p === null).length };
       };
 
       // 날짜는 최대 DAY_CONCURRENCY개씩 동시에 — 한꺼번에 다 보내면 하차역 선택(분당 30회 제한)에 걸릴 수 있다

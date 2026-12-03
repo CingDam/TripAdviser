@@ -2,6 +2,7 @@ import { Injectable, Logger, BadRequestException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import axios from 'axios';
 import { CacheStore } from '../common/redis/cache-store';
+import { isVisitableCandidate } from './resolve-filter';
 
 const PLACES_URL = 'https://places.googleapis.com/v1/places:searchText';
 const NEARBY_URL = 'https://places.googleapis.com/v1/places:searchNearby';
@@ -443,8 +444,9 @@ export class PlaceSearchService {
     const apiKey = this.config.getOrThrow<string>('GOOGLE_MAPS_API_KEY');
     const includedType = category ? RESOLVE_TYPE_MAP[category] : undefined;
 
-    // 캐시 키 — 정규화한 (장소명·도시·카테고리). 같은 입력은 항상 같은 결과라 안전
-    const cacheKey = `places:resolve:${name.trim().toLowerCase()}|${city.trim().toLowerCase()}|${category ?? ''}`;
+    // 캐시 키 — 정규화한 (장소명·도시·카테고리). 같은 입력은 항상 같은 결과라 안전.
+    // v2 — 방문지 거르기(resolve-filter) 이전에 저장된 도시·회사·숙소 결과를 다시 쓰지 않게 키를 바꿨다
+    const cacheKey = `places:resolve:v2:${name.trim().toLowerCase()}|${city.trim().toLowerCase()}|${category ?? ''}`;
     const cached = await this.cache.get<{ value: PlaceSearchResult | null }>(
       cacheKey,
     );
@@ -528,10 +530,21 @@ export class PlaceSearchService {
         return await cache(null);
       }
 
+      // 여행 도시 자체·광역 행정구역, 회사 사무실, (생성 경로의) 숙소는 방문지가 아니다 — 남는 후보가 없으면 못 찾은 것으로
+      const visitable = inCity.filter((p) =>
+        isVisitableCandidate(p, category, city),
+      );
+      if (visitable.length === 0) {
+        this.logger.warn(
+          `resolve 방문지 아님 — name:${name} city:${city} 후보 ${inCity.length}개 모두 지역·사무실·숙소`,
+        );
+        return await cache(null);
+      }
+
       // 스코어링 — 카테고리 타입 일치(+2), 장소명 포함 일치(+1)
       // 도시명은 한국어로 넘어오지만 API 응답 주소는 현지어·영어 — 언어 불일치로 점수화하지 않음
       const nameLower = name.toLowerCase();
-      const scored = inCity.map((p) => {
+      const scored = visitable.map((p) => {
         let score = 0;
         if (
           p.name.toLowerCase().includes(nameLower) ||
