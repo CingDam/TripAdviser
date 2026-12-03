@@ -1,45 +1,24 @@
 "use client"
-import CategoryIcon from './CategoryIcon';
 import { HoursWarningContext } from './hoursWarningContext';
-import { useOpeningHours } from './hooks/useOpeningHours';
-import { hoursConflict } from '@/utils/openingHours';
-import { dayLoad } from '@/utils/dayLoad';
-import { useState, useEffect, useRef, useMemo } from 'react'
+import { usePlanWarnings } from './hooks/usePlanWarnings';
+import { useNewPlaceHighlight } from './hooks/useNewPlaceHighlight';
+import { useState, useMemo, ComponentProps } from 'react'
 import { useRouter } from 'next/navigation'
-import { ClipboardList, Sparkles, ChevronLeft, ChevronRight, Settings2, Hourglass } from 'lucide-react'
+import { ClipboardList, Sparkles, ChevronRight, Settings2, Hourglass } from 'lucide-react'
 import usePlanStore, { GooglePlace } from '@/store/usePlanStore'
 import PlaceDetailContainer from './PlaceDetailContainer'
 import SavePlanModal from './SavePlanModal'
 import TripSetupModal from './TripSetupModal'
-import ModalOverlay from '@/components/common/ModalOverlay'
-import { arrangeWithSlots } from '@/utils/slotLayout'
 import { useDaySort } from './hooks/useDaySort'
 import { useAutoFill } from './hooks/useAutoFill'
 import SlotEditModal from './SlotEditModal'
 import SlotItem from './SlotItem'
-import PlaceItem, { SortablePlaceItem } from './PlaceItem'
-import { placeKey } from '@/utils/placeKey'
-import { DAY_COLORS, getDayColor } from '@/constants/dayColors'
+import PlanDayTabs from './PlanDayTabs'
+import AllDaysPlaceList from './AllDaysPlaceList'
+import DayPlaceList from './DayPlaceList'
+import CityInputModal from './CityInputModal'
+import ClearConfirmModal from './ClearConfirmModal'
 import Button from '@/components/common/Button'
-import {
-  DndContext,
-  closestCenter,
-  MouseSensor,
-  TouchSensor,
-  KeyboardSensor,
-  useSensor,
-  useSensors,
-  DragEndEvent,
-} from '@dnd-kit/core'
-import {
-  SortableContext,
-  sortableKeyboardCoordinates,
-  verticalListSortingStrategy,
-  arrayMove,
-} from '@dnd-kit/sortable'
-
-// AI 자동생성 카테고리 표시 순서 및 라벨
-const CATEGORY_ORDER = ['관광지', '자연', '문화', '식당', '카페', '쇼핑'];
 
 interface PlanContainerProps {
   isCollapsed: boolean;
@@ -49,16 +28,8 @@ interface PlanContainerProps {
 const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
   const dayPlans             = usePlanStore((s) => s.dayPlans);
   const selectedDate         = usePlanStore((s) => s.selectedDate);
-  const setSelectedDate      = usePlanStore((s) => s.setSelectedDate);
-  const searchParams         = usePlanStore((s) => s.searchParams);
-  const removePlaceFromDayPlan = usePlanStore((s) => s.removePlaceFromDayPlan);
-  const updatePlaceMemo = usePlanStore((s) => s.updatePlaceMemo);
-  const clearDayPlans        = usePlanStore((s) => s.clearDayPlans);
-  const reorderDayPlan       = usePlanStore((s) => s.reorderDayPlan);
   const fullReset            = usePlanStore((s) => s.fullReset);
   const detailPlace          = usePlanStore((s) => s.detailPlace);
-  const setDetailPlace       = usePlanStore((s) => s.setDetailPlace);
-  const dayCities            = usePlanStore((s) => s.dayCities);
   const setDayCities         = usePlanStore((s) => s.setDayCities);
   const aiBusy               = usePlanStore((s) => s.aiBusy);
 
@@ -69,19 +40,7 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
   const [showCityInput, setShowCityInput] = useState(false);
   // 슬롯 변경: 특정 날짜의 특정 슬롯 타입만 교체하는 모달
   const [slotEdit, setSlotEdit] = useState<{ date: string; slotType: NonNullable<GooglePlace['slotType']>; isBeforeSlot: boolean } | null>(null);
-  const [newPlaceId, setNewPlaceId] = useState<string | null>(null);
-  // 이전 places 길이를 기억해 새로 추가된 항목만 애니메이션 트리거
-  const prevPlacesLengthRef = useRef<number>(0);
-
-  // MouseSensor: 데스크톱 — 8px 이동 후 활성화해 클릭(상세 보기)과 구분
-  // TouchSensor: 모바일 — 250ms 길게 누르면 활성화. 그냥 쓸어내리면 리스트 스크롤로 동작한다
-  //   (PointerSensor는 모바일에서 브라우저가 터치를 스크롤로 가져가 pointercancel로 드래그가 끊김)
-  // KeyboardSensor: 키보드 접근성 지원
-  const sensors = useSensors(
-    useSensor(MouseSensor, { activationConstraint: { distance: 8 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 8 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  );
+  const handleEditSlot: ComponentProps<typeof SlotItem>['onEditSlot'] = (date, slotType, isBeforeSlot) => setSlotEdit({ date, slotType, isBeforeSlot });
 
   const isAllView = selectedDate === 'all';
   const currentPlaces = useMemo(
@@ -96,33 +55,7 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
     () => currentPlaces.filter((p) => !p.slotType),
     [currentPlaces],
   );
-  // 영업시간 충돌 — 시간대(AI 정렬 결과)가 붙은 장소만 영업시간을 조회해 그 시간대에 문을 여는지 본다
-  const visibleDays = useMemo(
-    () => (isAllView ? dayPlans : dayPlans.filter((d) => d.date === selectedDate)),
-    [isAllView, dayPlans, selectedDate],
-  );
-  const hoursIds = useMemo(
-    () => [...new Set(visibleDays.flatMap((d) => d.places.filter((p) => p.timeSlot && !p.slotType).map((p) => p.place_id)))],
-    [visibleDays],
-  );
-  const hoursById = useOpeningHours(hoursIds);
-  const hoursWarnings = useMemo(() => {
-    const out: Record<string, string> = {};
-    for (const d of visibleDays)
-      for (const p of d.places) {
-        const msg = hoursConflict(hoursById[p.place_id], d.date, p.timeSlot);
-        // 같은 장소가 두 번 있어도 시간대가 다를 수 있어 항목별로 둔다
-        if (msg) out[placeKey(p)] = msg;
-      }
-    return out;
-  }, [visibleDays, hoursById]);
-
-  // 하루 과밀 경고 — 이동시간(직선거리 추정) 합과 장소 수
-  const useCar = usePlanStore((s) => s.tripConfig.useCar);
-  const loadByDate = useMemo(
-    () => Object.fromEntries(visibleDays.map((d) => [d.date, dayLoad(d.places, useCar)])),
-    [visibleDays, useCar],
-  );
+  const { hoursWarnings, loadByDate } = usePlanWarnings(isAllView, dayPlans, selectedDate);
   const selectedLoad = isAllView ? null : loadByDate[selectedDate];
 
   const hasEmptyNormalDay = dayPlans.some((d) => d.places.filter((p) => !p.slotType).length === 0);
@@ -132,33 +65,7 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
   const { isSorting, handleSort } = useDaySort(selectedDate, currentPlaces);
   const { isGenerating, generateProgress, handleGenerate } = useAutoFill();
 
-  // 새 장소가 추가됐을 때 마지막 항목에 애니메이션 트리거 — 300ms 후 초기화
-  useEffect(() => {
-    const prev = prevPlacesLengthRef.current;
-    if (!isAllView && currentPlaces.length > prev) {
-      const added = currentPlaces[currentPlaces.length - 1];
-      setNewPlaceId(placeKey(added));
-      const timer = setTimeout(() => setNewPlaceId(null), 300);
-      prevPlacesLengthRef.current = currentPlaces.length;
-      return () => clearTimeout(timer);
-    }
-    prevPlacesLengthRef.current = currentPlaces.length;
-  }, [currentPlaces, isAllView]);
-
-  // 드래그 종료 — 슬롯이 아닌 일반 장소만 재정렬, 슬롯은 앞뒤 위치 유지
-  const handleDragEnd = (event: DragEndEvent) => {
-    const { active, over } = event;
-    if (!over || active.id === over.id || isAllView) return;
-    const oldIndex = normalPlaces.findIndex((p) => placeKey(p) === active.id);
-    const newIndex = normalPlaces.findIndex((p) => placeKey(p) === over.id);
-    if (oldIndex === -1 || newIndex === -1) return;
-    const reordered = arrayMove(normalPlaces, oldIndex, newIndex);
-
-    const dayIndex = dayPlans.findIndex((d) => d.date === selectedDate);
-    reorderDayPlan(selectedDate, arrangeWithSlots(currentPlaces, reordered, dayIndex, dayPlans.length));
-  };
-
-  const currentDayColor = selectedDate && selectedDate !== 'all' ? getDayColor(selectedDate, dayPlans) : DAY_COLORS[0];
+  const newPlaceId = useNewPlaceHighlight(currentPlaces, isAllView);
 
   if (isCollapsed) {
     return (
@@ -201,44 +108,7 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
       )}
 
       {/* Day 탭 */}
-      <div className="flex items-center gap-2 px-3 py-2.5 overflow-x-auto border-b border-gray-100 dark:border-white/8 flex-shrink-0">
-        <button
-          onClick={() => setSelectedDate('all')}
-          className={`px-3 py-1.5 rounded-xl text-sm font-medium whitespace-nowrap transition-surface cursor-pointer
-            ${isAllView
-              ? 'bg-gray-900 text-white dark:bg-[#2563EB] shadow-sm'
-              : 'bg-gray-100 dark:bg-white/8 text-gray-600 dark:text-white/50 hover:bg-gray-200 dark:hover:bg-white/12'
-            }`}
-        >
-          전체보기
-        </button>
-        {dayPlans.map((day, index) => {
-          const dayColor = getDayColor(day.date, dayPlans);
-          const isActive = selectedDate === day.date;
-          return (
-            <button
-              key={day.date}
-              onClick={() => setSelectedDate(day.date)}
-              className={`px-3 py-1.5 rounded-xl text-sm font-medium whitespace-nowrap transition-surface cursor-pointer
-                ${isActive
-                  ? 'text-white shadow-sm'
-                  : 'bg-gray-100 dark:bg-white/8 text-gray-600 dark:text-white/50 hover:bg-gray-200 dark:hover:bg-white/12'
-                }`}
-              style={isActive ? { background: dayColor, boxShadow: `0 2px 8px ${dayColor}55` } : undefined}
-            >
-              Day {index + 1}
-            </button>
-          );
-        })}
-        {/* 접기 버튼 — 데스크톱 전용, 탭 오른쪽 끝 고정 */}
-        <button
-          onClick={() => onCollapse(true)}
-          className="hidden lg:block ml-auto flex-shrink-0 p-1 rounded-xl text-gray-500 dark:text-white/55 hover:text-gray-800 dark:hover:text-[#60A5FA] hover:bg-gray-100 dark:hover:bg-white/8 transition-colors cursor-pointer"
-          title="패널 접기"
-        >
-          <ChevronLeft size={16} />
-        </button>
-      </div>
+      <PlanDayTabs onCollapse={onCollapse} />
 
       {/* 장소 목록 */}
       <HoursWarningContext.Provider value={hoursWarnings}>
@@ -266,221 +136,8 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
         )}
 
         {isAllView
-          ? dayPlans.map((day, dayIndex) => {
-              const dayColor = getDayColor(day.date, dayPlans);
-              let normalIdx = 0;
-              return (
-                <div key={day.date} className="mb-5">
-                  <div
-                    className="text-xs font-bold mb-2.5 pb-1.5 border-b"
-                    style={{ color: dayColor, borderColor: dayColor + '33' }}
-                  >
-                    Day {dayIndex + 1} · {day.date}
-                  </div>
-                  {loadByDate[day.date]?.warning && (
-                    <p className="-mt-1 mb-2.5 flex items-start gap-1.5 text-[11px] leading-relaxed text-amber-700 dark:text-amber-300 break-keep">
-                      <Hourglass size={12} className="mt-0.5 shrink-0" aria-hidden />
-                      {loadByDate[day.date]!.warning}
-                    </p>
-                  )}
-                  {day.places.map((place, index) => {
-                    const isLast = index === day.places.length - 1;
-                    if (place.slotType) {
-                      const firstNormalIdx = day.places.findIndex((p) => !p.slotType);
-                      const isBeforeSlot = firstNormalIdx === -1 || index < firstNormalIdx;
-                      return (
-                        <SlotItem
-                          key={`${place.place_id}-${place.slotType}-${index}`}
-                          place={place}
-                          isLast={isLast}
-                          color={dayColor}
-                          date={day.date}
-                          dayIndex={dayIndex}
-                          totalDays={dayPlans.length}
-                          isBeforeSlot={isBeforeSlot}
-                          onEditSlot={(date, slotType, isBeforeSlot) => setSlotEdit({ date, slotType, isBeforeSlot })}
-                        />
-                      );
-                    }
-                    const num = normalIdx++;
-                    return (
-                      <PlaceItem
-                        key={placeKey(place)}
-                        place={place}
-                        index={num}
-                        isLast={isLast}
-                        color={dayColor}
-                        onRemove={() => removePlaceFromDayPlan(day.date, placeKey(place))}
-                        onMemoChange={(memo) => updatePlaceMemo(day.date, placeKey(place), memo)}
-                        setDetailPlace={setDetailPlace}
-                        nextPlace={day.places[index + 1]}
-                      />
-                    );
-                  })}
-                </div>
-              );
-            })
-          : (
-            // key={selectedDate} — 날짜 전환 시 DnD 트리를 통째로 재마운트한다.
-            // 같은 역(동일 place_id)이 여러 날 하차역으로 들어가면 dnd-kit이 이전 날짜의
-            // 동일 ID 노드를 정리 못 해 다른 날 항목이 현재 탭 상단에 잔존하는 문제 방지
-            <DndContext key={selectedDate} sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-              <SortableContext
-                items={normalPlaces.map(placeKey)}
-                strategy={verticalListSortingStrategy}
-              >
-                {/* 슬롯(공항·호텔) 중 일반 장소 앞에 위치한 것들 */}
-                {currentPlaces
-                  .filter((p) => p.slotType && currentPlaces.findIndex((x) => !x.slotType) > currentPlaces.indexOf(p))
-                  .map((place, index) => {
-                    const currentDayIndex = dayPlans.findIndex((d) => d.date === selectedDate);
-                    return (
-                      <SlotItem
-                        key={`${place.place_id}-${place.slotType}-before-${index}`}
-                        place={place}
-                        isLast={false}
-                        color={currentDayColor}
-                        date={selectedDate}
-                        dayIndex={currentDayIndex}
-                        totalDays={dayPlans.length}
-                        isBeforeSlot={true}
-                        onEditSlot={(date, slotType, isBeforeSlot) => setSlotEdit({ date, slotType, isBeforeSlot })}
-                      />
-                    );
-                  })}
-
-                {/* 일반 장소 — 교통은 순서 고정, 나머지는 카테고리가 있으면 섹션별 그룹핑 */}
-                {(() => {
-                  const hasCat = normalPlaces.some((p) => p.category && p.category !== '교통');
-                  if (!hasCat) {
-                    return normalPlaces.map((place, normalIndex) => {
-                      const globalIndex = currentPlaces.indexOf(place);
-                      const isLast = globalIndex === currentPlaces.length - 1;
-                      return (
-                        <SortablePlaceItem
-                          key={placeKey(place)}
-                          place={place}
-                          index={normalIndex}
-                          isLast={isLast}
-                          color={currentDayColor}
-                          onRemove={() => removePlaceFromDayPlan(selectedDate, placeKey(place))}
-                          onMemoChange={(memo) => updatePlaceMemo(selectedDate, placeKey(place), memo)}
-                          setDetailPlace={setDetailPlace}
-                          isNew={placeKey(place) === newPlaceId}
-                          nextPlace={currentPlaces[globalIndex + 1]}
-                        />
-                      );
-                    });
-                  }
-
-                  // 교통은 그룹핑 제외 — 원래 순서대로 inline 배치
-                  // 나머지는 카테고리별 그룹핑 후 교통이 있던 자리에 끼워 넣기
-                  const nonTransitPlaces = normalPlaces.filter((p) => p.category !== '교통');
-                  const grouped = new Map<string, GooglePlace[]>();
-                  for (const place of nonTransitPlaces) {
-                    const cat = place.category ?? '기타';
-                    if (!grouped.has(cat)) grouped.set(cat, []);
-                    grouped.get(cat)!.push(place);
-                  }
-                  const orderedCats = [
-                    ...CATEGORY_ORDER.filter((c) => grouped.has(c)),
-                    ...[...grouped.keys()].filter((c) => !CATEGORY_ORDER.includes(c)),
-                  ];
-
-                  // 교통 장소를 원래 인덱스 기준으로 앞/중간/뒤에 삽입
-                  const transitWithIdx = normalPlaces
-                    .map((p, i) => ({ place: p, idx: i }))
-                    .filter(({ place }) => place.category === '교통');
-
-                  const groupedSection = orderedCats.map((cat) => {
-                    const places = grouped.get(cat)!;
-                    return (
-                      <div key={cat} className="mb-2">
-                        <div className="flex items-center gap-1.5 px-1 py-1.5 mb-1">
-                          <CategoryIcon category={cat} size={13} className="text-[#0f172a]/65 dark:text-white/55" />
-                          <span className="text-xs font-bold text-[#0f172a]/65 dark:text-white/55">{cat}</span>
-                          <span className="text-[10px] text-[#0f172a]/65 dark:text-white/55">· {places.length}곳</span>
-                        </div>
-                        {places.map((place, normalIndex) => {
-                          const isLast = normalIndex === places.length - 1;
-                          return (
-                            <SortablePlaceItem
-                              key={placeKey(place)}
-                              place={place}
-                              index={normalPlaces.indexOf(place)}
-                              isLast={isLast}
-                              color={currentDayColor}
-                              onRemove={() => removePlaceFromDayPlan(selectedDate, placeKey(place))}
-                              onMemoChange={(memo) => updatePlaceMemo(selectedDate, placeKey(place), memo)}
-                              setDetailPlace={setDetailPlace}
-                              isNew={placeKey(place) === newPlaceId}
-                            />
-                          );
-                        })}
-                      </div>
-                    );
-                  });
-
-                  // 교통이 없으면 그룹핑만 반환
-                  if (transitWithIdx.length === 0) return groupedSection;
-
-                  // 교통 장소가 첫 번째 비교통 장소보다 앞이면 맨 앞에, 아니면 맨 뒤에 배치
-                  const firstNonTransitIdx = normalPlaces.findIndex((p) => p.category !== '교통');
-                  const transitBefore = transitWithIdx.filter(({ idx }) => firstNonTransitIdx === -1 || idx < firstNonTransitIdx);
-                  const transitAfter = transitWithIdx.filter(({ idx }) => firstNonTransitIdx !== -1 && idx >= firstNonTransitIdx);
-
-                  const renderTransit = (items: typeof transitWithIdx) =>
-                    items.map(({ place }) => (
-                      <SortablePlaceItem
-                        key={placeKey(place)}
-                        place={place}
-                        index={normalPlaces.indexOf(place)}
-                        isLast={false}
-                        color={currentDayColor}
-                        onRemove={() => removePlaceFromDayPlan(selectedDate, placeKey(place))}
-                        onMemoChange={(memo) => updatePlaceMemo(selectedDate, placeKey(place), memo)}
-                        setDetailPlace={setDetailPlace}
-                        isNew={placeKey(place) === newPlaceId}
-                      />
-                    ));
-
-                  return [
-                    ...renderTransit(transitBefore),
-                    ...groupedSection,
-                    ...renderTransit(transitAfter),
-                  ];
-                })()}
-
-                {/* 슬롯 중 일반 장소 뒤에 위치한 것들 */}
-                {currentPlaces
-                  .filter((p) => {
-                    if (!p.slotType) return false;
-                    const lastNormalIdx = currentPlaces.map((x, i) => (!x.slotType ? i : -1)).filter((i) => i !== -1).at(-1) ?? -1;
-                    return currentPlaces.indexOf(p) > lastNormalIdx;
-                  })
-                  .map((place, index) => {
-                    const currentDayIndex = dayPlans.findIndex((d) => d.date === selectedDate);
-                    const isLast = index === currentPlaces.filter((p) => {
-                      const lastNormalIdx = currentPlaces.map((x, i) => (!x.slotType ? i : -1)).filter((i) => i !== -1).at(-1) ?? -1;
-                      return p.slotType && currentPlaces.indexOf(p) > lastNormalIdx;
-                    }).length - 1;
-                    return (
-                      <SlotItem
-                        key={`${place.place_id}-${place.slotType}-after-${index}`}
-                        place={place}
-                        isLast={isLast}
-                        color={currentDayColor}
-                        date={selectedDate}
-                        dayIndex={currentDayIndex}
-                        totalDays={dayPlans.length}
-                        isBeforeSlot={false}
-                        onEditSlot={(date, slotType, isBeforeSlot) => setSlotEdit({ date, slotType, isBeforeSlot })}
-                      />
-                    );
-                  })}
-              </SortableContext>
-            </DndContext>
-          )
+          ? <AllDaysPlaceList loadByDate={loadByDate} onEditSlot={handleEditSlot} />
+          : <DayPlaceList currentPlaces={currentPlaces} normalPlaces={normalPlaces} newPlaceId={newPlaceId} onEditSlot={handleEditSlot} />
         }
       </div>
       </HoursWarningContext.Provider>
@@ -515,47 +172,13 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
 
       {/* 날짜별 도시 입력 모달 */}
       {showCityInput && (
-        <ModalOverlay label="날짜별 여행 도시" onEscape={() => setShowCityInput(false)}>
-          <div className="bg-white dark:bg-[#2c2c2e] rounded-3xl shadow-2xl w-full max-w-[300px] max-h-[min(480px,100%)] flex flex-col overflow-hidden border border-[#DBEAFE]/60 dark:border-white/8">
-            {/* 헤더 */}
-            <div className="px-5 pt-5 pb-3">
-              <p className="text-sm font-bold text-[#0f172a] dark:text-white">날짜별 여행 도시</p>
-              <p className="text-xs text-[#0f172a]/65 dark:text-white/55 mt-0.5">비워두면 AI가 자동으로 도시를 배분해요</p>
-            </div>
-
-            {/* 날짜 목록 */}
-            <div className="flex-1 overflow-y-auto px-5 space-y-2 pb-3">
-              {dayPlans.map((dp, i) => (
-                <div key={dp.date} className="flex items-center gap-2">
-                  <span className="text-xs text-[#0f172a]/65 dark:text-white/55 w-12 flex-shrink-0">Day {i + 1}</span>
-                  <input
-                    type="text"
-                    value={dayCities[dp.date] ?? ''}
-                    onChange={(e) => setDayCities({ ...dayCities, [dp.date]: e.target.value })}
-                    placeholder={searchParams || '도시명'}
-                    className="flex-1 text-xs px-3 py-2 rounded-xl border border-[#DBEAFE] dark:border-white/10 bg-[#F8FAFF] dark:bg-[#252527] text-[#0f172a] dark:text-white/80 placeholder:text-gray-500 dark:placeholder:text-white/55 outline-none focus:border-[#2563EB]/50 dark:focus:border-[#3B82F6]/50 transition-colors"
-                  />
-                </div>
-              ))}
-            </div>
-
-            {/* 버튼 */}
-            <div className="px-5 pb-5 pt-2 flex gap-2">
-              <Button variant="ghost" onClick={() => setShowCityInput(false)} className="flex-1">취소</Button>
-              <Button
-                variant="primary"
-                className="flex-1"
-                onClick={() => {
-                  setShowCityInput(false);
-                  void handleGenerate();
-                }}
-              >
-                <Sparkles size={13} className="mr-1" />
-                생성하기
-              </Button>
-            </div>
-          </div>
-        </ModalOverlay>
+        <CityInputModal
+          onClose={() => setShowCityInput(false)}
+          onGenerate={() => {
+            setShowCityInput(false);
+            void handleGenerate();
+          }}
+        />
       )}
 
       {/* 하단 버튼 — 날짜가 없으면 누를 게 없으므로 통째로 숨긴다 */}
@@ -624,41 +247,11 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
 
       {/* 초기화 확인 모달 */}
       {showClearConfirm && (
-        <ModalOverlay
-          label={isAllView ? '전체 일정 초기화 확인' : '이 날의 장소 삭제 확인'}
-          onEscape={() => setShowClearConfirm(false)}
-        >
-          <div className="bg-white dark:bg-[#2c2c2e] rounded-2xl shadow-2xl w-full max-w-[300px] p-5 flex flex-col gap-4">
-            <div>
-              <p className="text-sm font-bold text-gray-900 dark:text-white/90">
-                {isAllView ? '전체 일정을 초기화할까요?' : '이 날의 장소를 모두 삭제할까요?'}
-              </p>
-              <p className="text-xs text-gray-500 dark:text-white/55 mt-1">
-                {isAllView ? '모든 날짜의 장소가 삭제됩니다.' : '삭제 후 되돌릴 수 없습니다.'}
-              </p>
-            </div>
-            <div className="flex gap-2">
-              <Button variant="ghost" onClick={() => setShowClearConfirm(false)} className="flex-1">
-                취소
-              </Button>
-              <Button
-                variant="danger"
-                onClick={() => {
-                  if (isAllView) {
-                    clearDayPlans();
-                  } else {
-                    // 슬롯은 유지하고 일반 장소만 삭제
-                    reorderDayPlan(selectedDate, currentPlaces.filter((p) => p.slotType));
-                  }
-                  setShowClearConfirm(false);
-                }}
-                className="flex-1"
-              >
-                삭제
-              </Button>
-            </div>
-          </div>
-        </ModalOverlay>
+        <ClearConfirmModal
+          isAllView={isAllView}
+          currentPlaces={currentPlaces}
+          onClose={() => setShowClearConfirm(false)}
+        />
       )}
     </div>
   );

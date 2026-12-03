@@ -7,7 +7,7 @@
 
 | 트리거 | 위임 대상 | 종류 | 위치 |
 |---|---|---|---|
-| "OO CRUD 만들어줘", 새 도메인 추가 | `crud-builder` | agent | `.claude/agents/` |
+| "OO CRUD 만들어줘", 새 도메인 추가 (도메인명·컬럼·권한을 먼저 사용자에게 확인해 넘긴다 — agent는 질문할 수 없다) | `crud-builder` | agent | `.claude/agents/` |
 | 코드 수정 완료 직후, "리뷰해줘", 커밋·push 직전 | `code-reviewer` | agent | `.claude/agents/` |
 | 화면 디자인 새로 만들기·바꾸기 (방향·기준, 가장 먼저) | `planit-modern-design` | skill | `.claude/skills/` |
 | 버튼·모달·드래그 등 움직임과 마감 | `emil-design-eng` | skill | `.claude/skills/` (외부) |
