@@ -34,6 +34,8 @@ export interface GooglePlace {
   priceLevel?: number | null;
   // 자동배치 슬롯 구분 — 일반 장소와 분리해 항상 첫/마지막에 고정
   slotType?: 'hotel' | 'airport_depart' | 'airport_arrive' | null;
+  // insertTransitStops가 넣은 하차역(화면 전용, 저장 안 함) — 다시 정렬할 때 빼고 새로 넣어 역이 쌓이지 않게
+  autoTransit?: boolean;
   // 일정 안 항목 구분용(화면 전용, 저장 안 함) — 같은 장소를 두 번 넣어도 따로 지우고 옮길 수 있게. utils/placeKey 참조
   uid?: string;
   // 사용자가 장소에 남긴 메모 — tb_day_plan.memo

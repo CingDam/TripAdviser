@@ -55,6 +55,7 @@ rules는 자동으로 읽히지 않는다(`harness.md`). 작업을 시작할 때
 | 모바일 드래그가 끊김 | `PointerSensor`만 사용 — 브라우저가 터치를 스크롤로 가져감 | `frontend/react-nextjs.md` 모바일 레이아웃 |
 | 모달이 패널 폭으로 잘림 | 패널(`overflow-hidden`) 안에 `absolute inset-0`으로 그림 | `frontend/react-nextjs.md` 모바일 레이아웃 |
 | 외부 이미지 500 | `next/image` `remotePatterns`에 도메인 없음 | `common/security.md` remotePatterns |
+| 입력창·AI 답변 글자 일부가 다른 글꼴(맑은 고딕 등)로 보임 | 글자 범위별 조각 글꼴을 쓰면 새 글자마다 조각을 받는 동안 기본 글꼴 | `frontend/ui-ux.md` 타이포그래피 |
 | 글꼴이 Arial로 보임 | `body` 등에 `font-family` 직접 지정 | `frontend/ui-ux.md` 타이포그래피 |
 | 테두리가 글자색으로 보임 | Tailwind v4는 색 없는 `border`가 글자색 | `frontend/ui-ux.md` 화면 구성 |
 | iOS에서 입력이 안 됨 | `user-select: none` 입력창 예외 규칙을 지움 | `frontend/ui-ux.md` 접근성 |
