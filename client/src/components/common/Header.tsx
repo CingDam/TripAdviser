@@ -10,11 +10,9 @@ import { useSnackbar } from './SnackbarProvider';
 import usePlanStore from '@/store/usePlanStore';
 import { useNotification } from '@/hook/useNotification';
 import { buttonClass } from '@/components/common/buttonStyles';
+import NewPlanLink from './NewPlanLink';
 
-// 여행 계획은 도시 고르기부터 일정 화면 첫 단계에서 한다 — 메뉴에서 도시 창을 따로 띄우면
-// 그 창에서 고른 도시가 첫 단계에서 고른 도시들을 덮어써 여러 도시가 마지막 하나로 바뀌었다
 const NAV_LINKS = [
-  { label: '여행 계획', href: '/plan' },
   { label: '인기 여행지', href: '/cities' },
   { label: '커뮤니티', href: '/community' },
 ];
@@ -103,6 +101,8 @@ export const Header = () => {
 
           {/* 데스크톱 네비게이션 — 가운데 고정 */}
           <nav className="hidden lg:flex items-center gap-0.5 bg-[#EFF6FF]/80 dark:bg-white/6 rounded-xl p-1">
+            {/* 도시는 일정 화면 첫 단계에서 고른다 — 도시 창을 따로 띄우면 고른 여러 도시를 하나로 덮어썼다 */}
+            <NewPlanLink className="px-4 py-1.5 rounded-lg text-sm font-medium text-[#0f172a]/60 dark:text-white/55 hover:text-[#0f172a] dark:hover:text-white hover:bg-white dark:hover:bg-white/10 hover:shadow-sm transition-surface duration-200">여행 계획</NewPlanLink>
             {NAV_LINKS.map(({ label, href }) => (
               <Link
                 key={href}
@@ -287,6 +287,7 @@ export const Header = () => {
           `}
         >
           <div className="p-2.5 flex flex-col gap-0.5">
+            <NewPlanLink onNavigate={() => setMenuOpen(false)} className="px-4 py-3 rounded-xl text-sm font-medium text-[#0f172a]/60 dark:text-white/60 hover:text-[#0f172a] dark:hover:text-white hover:bg-[#EFF6FF] dark:hover:bg-white/8 transition-colors">여행 계획</NewPlanLink>
             {NAV_LINKS.map(({ label, href }) => (
               <Link
                 key={href}

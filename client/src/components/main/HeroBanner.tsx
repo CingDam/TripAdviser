@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import CitySearchModal from './CitySearchModal';
+import { MapPin } from 'lucide-react';
+import NewPlanLink from '@/components/common/NewPlanLink';
 import PlanPreview from './PlanPreview';
 import { buttonClass } from '@/components/common/buttonStyles';
 import type { CityDto } from '@/constants/cities';
@@ -35,7 +36,10 @@ const HeroBanner = ({ photoCity }: { photoCity: CityDto | null }) => {
           </p>
 
           <div className="hero-animate flex flex-col sm:flex-row gap-3" style={{ animationDelay: '200ms' }}>
-            <CitySearchModal />
+            <NewPlanLink className={buttonClass('primary', 'xl')}>
+              <MapPin size={16} />
+              지금 일정 만들기
+            </NewPlanLink>
             <Link href="/cities" className={`${buttonClass('secondary', 'xl')} bg-white dark:bg-transparent`}>
               여행지 둘러보기
             </Link>
