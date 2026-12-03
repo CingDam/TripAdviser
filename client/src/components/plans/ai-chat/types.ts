@@ -60,6 +60,22 @@ export const STYLE_CHIPS = [
   { category: '카페', label: '카페 투어', value: '카페 투어 위주' },
 ];
 
+// 여행 스타일은 여러 개를 고를 수 있다 — 스토어·AI 요청에는 ', '로 이은 문자열 하나로 둔다(ai-server style은 문자열 필드)
+const STYLE_SEPARATOR = ', ';
+
+export function joinStyles(values: string[]): string | null {
+  return values.length > 0 ? values.join(STYLE_SEPARATOR) : null;
+}
+
+export function splitStyles(style: string | null): string[] {
+  return style ? style.split(STYLE_SEPARATOR).filter(Boolean) : [];
+}
+
+// 화면 표시용 짧은 이름 — '맛집 위주, 카페 투어 위주' → '맛집, 카페 투어'
+export function styleLabel(style: string): string {
+  return style.replaceAll(' 위주', '');
+}
+
 // 챗봇 대화 sessionStorage 키 — 일정 단위로 분리한다.
 // 고정 키를 쓰면 같은 도시의 다른 일정(저장 안 한 새 일정 포함)에 들어가도 이전 대화가 복원된다.
 // 수정 모드는 planNum, 신규는 도시명으로 구분 → 일정이 다르면 키가 달라 자연히 복원 안 됨.

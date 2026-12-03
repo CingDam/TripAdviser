@@ -1,8 +1,9 @@
 'use client';
+import { DAY_CITY_SKIP } from '../setup/dayCityAssign';
 import { useState, useRef, useEffect } from 'react';
 import { X, Send, Sparkles, RotateCcw, History, Wand2, Settings2 } from 'lucide-react';
 import usePlanStore from '@/store/usePlanStore';
-import { nowHHMM, GenerateAction } from './types';
+import { nowHHMM, GenerateAction, styleLabel } from './types';
 import { buildContextChips } from './utils/chips';
 import { getCoachingForDate } from './utils/coaching';
 import { useChatMessages } from './hooks/useChatMessages';
@@ -44,7 +45,7 @@ function GenerateCard({ generate, disabled, onConfirm, onCancel }: {
 }) {
   // LLM이 day_cities 키를 날짜순으로 주지 않을 수 있어 — 키(YYYY-MM-DD) 기준 정렬해야 "N일차" 라벨이 실제 날짜 순서와 맞는다
   const cityEntries = Object.entries(generate.day_cities ?? {})
-    .filter(([, c]) => c && c !== '_skip')
+    .filter(([, c]) => c && c !== DAY_CITY_SKIP)
     .sort(([a], [b]) => a.localeCompare(b));
   // 특정 날짜만 다시 짜는 재생성 — 기존 장소를 비우고 채우므로 카드에 명시해 사용자가 인지하게 한다
   const regenDates = [...(generate.regenerate_dates ?? [])].sort((a, b) => a.localeCompare(b));
@@ -223,7 +224,7 @@ export default function AiChatPanel({ city, onOpenSettings }: Props) {
               <p className="text-[13px] font-semibold tracking-tight text-[#0f172a] dark:text-zinc-100 leading-none">AI 여행 도우미</p>
               {travelStyle && (
                 <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-[#EFF6FF] dark:bg-white/[0.06] text-[#2563EB] dark:text-[#60A5FA] leading-none truncate max-w-[90px]">
-                  {travelStyle.replace(' 위주', '')}
+                  {styleLabel(travelStyle)}
                 </span>
               )}
             </div>
