@@ -1,9 +1,12 @@
 # Work Log
 
 > 세션 시작: 2026-04-16
-> 마지막 업데이트: 2026-12-03 15:59
+> 마지막 업데이트: 2026-12-03 16:05
 
 ## 기능 목록
+
+- [x] 챗봇 400 수정 (2026-12-03) — tool 호출 후 "Function call is missing a thought_signature"(Gemini 3). langchain-google-genai 2.1.12→4.0.0(서명 보존·Gemini 3 임시 서명), 응답 글자는 .text로(4.x는 content가 블록 목록일 수 있음). 운영 env의 AGENT_*_MODEL이 Gemini 3인지 확인 필요
+- [ ] ai-server → Nest 턴 기록 실패(ConnectError) — 운영 NEST_URL 확인
 
 - [x] 브랜치 이름 규칙 (2026-12-03) — git-workflow.md에 <type>/<영문-kebab-요약>, worktree 자동 브랜치는 첫 push 전에 git branch -m으로 변경
 
