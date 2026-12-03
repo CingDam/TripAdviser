@@ -8,6 +8,8 @@
 - [x] 일정 화면 정렬 버튼에 하차역 넣기 (2026-12-03) — 챗봇 생성·AI로 채우기와 달리 정렬만 하던 useDaySort에 insertTransitStops 추가, 자동 역은 autoTransit 표시로 재정렬 때 빼고 새로 넣음, 바로 앞과 같은 역은 넣지 않음
 - [x] 챗봇 입력창 폰트 불일치 (2026-12-03) — 원인은 Pretendard 글자 범위별 조각(92개): 새 글자마다 조각을 받는 동안 기본 글꼴로 보임(운영에서 입력 시 조각 11→19개 확인). 자주 쓰는 한글 2,350자 서브셋(굵기별 약 270KB)으로 교체, 입력 중 추가 다운로드 없음 확인
 - [ ] 불러온 일정의 역은 autoTransit 표시가 없어 재정렬 반복 시 역이 쌓일 수 있음 — 불러올 때 types로 역 표시 복원 검토
+- [x] 일정 품질·지연 개선 4종 (2026-12-03) — ①영업시간 Nest 7일 캐시(POST /place-search/opening-hours, Place Details Enterprise 과금을 사용자·세션 반복에서 장소당 7일 1회로) + 클라이언트 전환 ②정렬 시간대↔영업시간 코드 검사, 위반 시 한 번 재정렬(원본보다 나을 때만) ③챗봇 조회 tool 미리 실행(날씨·식당/카페 검색, 인자 같을 때만, prefetch_hit/miss flag) ④회귀 평가 세트 ai-server/evals(30문항, record/replay, 결정적 채점). 실제 효과는 배포 후 확인
+- [ ] 평가 세트 첫 녹화 — 키 있는 환경에서 run_eval.py --record, 1월 전 답변 모델 비교에 사용
 
 - [x] 하네스에 Skill-Venus 원리 적용 (2026-12-03) — rules/common/troubleshoot.md 증상 색인(실제 오류 문자열 → 원인 → 볼 절, 장애 40여 건), 막히면 그 순간 grep(harness), rules 추가 시 색인 행도(gc). 실제로 쓴 규칙은 커밋 트레일러 Rules-Used·로그 rules_used·append_log --rules로 기록 → 몇 주 뒤 git log로 집계해 규칙 정리 근거
 - [x] 챗봇 첫 응답 지연·입력 토큰 줄이기 (2026-12-03) — 옛 대화 요약 4턴 단위 캐시(매 턴 재요약 2초 제거), 후속 질문을 답변 스트리밍과 동시에, 답변 모델엔 tool 왕복 대신 결과 텍스트(tool 정의 6.4천 자 제외·서명 의존 제거), 요약을 시스템 지시 밖으로(앞부분 캐시). test_agent_flow 11개. 효과는 배포 후 턴 기록 llm ms·cached로 확인

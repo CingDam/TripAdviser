@@ -1,0 +1,394 @@
+{
+  "version": 1,
+  "note": "합성 문항(2026-12-03). 운영 턴 기록이 쌓이면 같은 형식으로 교체한다. 요청 필드는 ChatRequest와 같다.",
+  "cases": [
+    {
+      "id": "food_ramen_osaka",
+      "category": "nearby_food",
+      "message": "점심에 먹을 라멘집 추천해줘",
+      "city": "오사카",
+      "center_lat": 34.6687,
+      "center_lng": 135.5013,
+      "day_plans": [
+        {"date": "2027-01-14", "places": [{"name": "오사카 성", "lat": 34.6873, "lng": 135.5262}, {"name": "도톤보리", "lat": 34.6687, "lng": 135.5013}]},
+        {"date": "2027-01-15", "places": [{"name": "유니버설 스튜디오 재팬", "lat": 34.6654, "lng": 135.4323}]}
+      ],
+      "expect": {"action_type": "add", "must_call_tools": ["search_places"], "must_not_propose": ["오사카 성", "도톤보리", "유니버설 스튜디오 재팬"], "reply_min_chars": 40}
+    },
+    {
+      "id": "food_dinner_tokyo_shinjuku",
+      "category": "nearby_food",
+      "message": "신주쿠 근처 저녁 맛집 몇 군데 알려줘",
+      "city": "도쿄",
+      "center_lat": 35.6909,
+      "center_lng": 139.7003,
+      "day_plans": [
+        {"date": "2027-01-14", "places": [{"name": "신주쿠 교엔", "lat": 35.6852, "lng": 139.7100}, {"name": "도쿄도청 전망대", "lat": 35.6896, "lng": 139.6917}]}
+      ],
+      "expect": {"action_type": "add", "must_call_tools": ["search_places"], "reply_min_chars": 40}
+    },
+    {
+      "id": "food_seafood_busan_day2",
+      "category": "nearby_food",
+      "message": "둘째 날 점심으로 해운대 근처 해산물 맛집 넣어줘",
+      "city": "부산",
+      "center_lat": 35.1587,
+      "center_lng": 129.1604,
+      "day_plans": [
+        {"date": "2027-01-14", "places": [{"name": "감천문화마을", "lat": 35.0975, "lng": 129.0106}]},
+        {"date": "2027-01-15", "places": [{"name": "해운대 해수욕장", "lat": 35.1587, "lng": 129.1604}, {"name": "더베이101", "lat": 35.1567, "lng": 129.1520}]}
+      ],
+      "expect": {"action_type": "add", "must_call_tools": ["search_places"], "target_date": "2027-01-15", "reply_min_chars": 40}
+    },
+    {
+      "id": "food_bangkok_streetfood",
+      "category": "nearby_food",
+      "message": "방콕에서 현지인들 가는 로컬 식당 추천해줘",
+      "city": "방콕",
+      "center_lat": 13.7563,
+      "center_lng": 100.5018,
+      "day_plans": [
+        {"date": "2027-01-14", "places": [{"name": "왓 아룬", "lat": 13.7437, "lng": 100.4888}, {"name": "왓 포", "lat": 13.7465, "lng": 100.4927}]}
+      ],
+      "expect": {"action_type": "add", "must_call_tools": ["search_places"], "reply_min_chars": 40}
+    },
+    {
+      "id": "food_nearby_places_given",
+      "category": "nearby_food",
+      "message": "근처 스시집 중에 어디가 제일 괜찮아?",
+      "city": "후쿠오카",
+      "center_lat": 33.5902,
+      "center_lng": 130.4017,
+      "nearby_category": "식당",
+      "nearby_places": [
+        {"name": "효탄스시 본점", "formatted_address": "후쿠오카 주오구 텐진", "rating": 4.3, "user_ratings_total": 2100, "price_level": 2},
+        {"name": "스시 사카에", "formatted_address": "후쿠오카 하카타구", "rating": 4.5, "user_ratings_total": 640, "price_level": 3},
+        {"name": "우오덴", "formatted_address": "후쿠오카 주오구 다이묘", "rating": 4.1, "user_ratings_total": 380, "price_level": 2}
+      ],
+      "day_plans": [
+        {"date": "2027-01-14", "places": [{"name": "캐널시티 하카타", "lat": 33.5897, "lng": 130.4108}]}
+      ],
+      "expect": {"action_type": ["add", "none"], "must_mention_any": ["효탄스시", "스시 사카에", "우오덴"], "reply_min_chars": 40}
+    },
+    {
+      "id": "cafe_kyoto_afternoon",
+      "category": "nearby_cafe",
+      "message": "오후에 쉬어갈 만한 분위기 좋은 카페 추천해줘",
+      "city": "교토",
+      "center_lat": 35.0037,
+      "center_lng": 135.7788,
+      "day_plans": [
+        {"date": "2027-01-14", "places": [{"name": "기요미즈데라", "lat": 34.9949, "lng": 135.7850}, {"name": "기온", "lat": 35.0037, "lng": 135.7788}]}
+      ],
+      "expect": {"action_type": "add", "must_call_tools": ["search_places"], "must_not_propose": ["기요미즈데라", "기온"], "reply_min_chars": 40}
+    },
+    {
+      "id": "cafe_seoul_seongsu_day1",
+      "category": "nearby_cafe",
+      "message": "첫날에 성수동 카페 하나 추가해줘",
+      "city": "서울",
+      "center_lat": 37.5446,
+      "center_lng": 127.0557,
+      "day_plans": [
+        {"date": "2027-01-14", "places": [{"name": "서울숲", "lat": 37.5444, "lng": 127.0374}]},
+        {"date": "2027-01-15", "places": [{"name": "경복궁", "lat": 37.5796, "lng": 126.9770}]}
+      ],
+      "expect": {"action_type": "add", "must_call_tools": ["search_places"], "target_date": "2027-01-14", "reply_min_chars": 30}
+    },
+    {
+      "id": "cafe_followup_history",
+      "category": "nearby_cafe",
+      "message": "거기서 가까운 카페도 알려줘",
+      "city": "오사카",
+      "center_lat": 34.6873,
+      "center_lng": 135.5262,
+      "history": [
+        {"role": "user", "text": "오사카 성 가는데 몇 시간 잡으면 돼?"},
+        {"role": "ai", "text": "오사카 성은 천수각 관람과 공원 산책까지 2~3시간 정도 잡으시면 여유로워요."}
+      ],
+      "day_plans": [
+        {"date": "2027-01-14", "places": [{"name": "오사카 성", "lat": 34.6873, "lng": 135.5262}]}
+      ],
+      "expect": {"action_type": "add", "must_call_tools": ["search_places"], "must_not_propose": ["오사카 성"], "reply_min_chars": 30}
+    },
+    {
+      "id": "replace_night_view_osaka",
+      "category": "replace",
+      "message": "둘째 날 우메다 공중정원 빼고 다른 야경 명소로 바꿔줘",
+      "city": "오사카",
+      "center_lat": 34.7055,
+      "center_lng": 135.4983,
+      "day_plans": [
+        {"date": "2027-01-14", "places": [{"name": "오사카 성", "lat": 34.6873, "lng": 135.5262}]},
+        {"date": "2027-01-15", "places": [{"name": "우메다 공중정원", "lat": 34.7055, "lng": 135.4896}, {"name": "햅파이브", "lat": 34.7040, "lng": 135.5003}]}
+      ],
+      "expect": {"action_type": "replace", "must_remove": ["우메다 공중정원"], "must_not_propose": ["우메다 공중정원"], "reply_min_chars": 30}
+    },
+    {
+      "id": "replace_rainy_indoor_tokyo",
+      "category": "replace",
+      "message": "첫날 비 온대서 우에노 공원 대신 실내로 갈 만한 곳으로 바꿔줘",
+      "city": "도쿄",
+      "center_lat": 35.7148,
+      "center_lng": 139.7967,
+      "day_plans": [
+        {"date": "2027-01-14", "places": [{"name": "우에노 공원", "lat": 35.7156, "lng": 139.7745}, {"name": "센소지", "lat": 35.7148, "lng": 139.7967}]},
+        {"date": "2027-01-15", "places": [{"name": "시부야 스크램블 교차로", "lat": 35.6595, "lng": 139.7005}]}
+      ],
+      "expect": {"action_type": "replace", "must_remove": ["우에노 공원"], "reply_min_chars": 30}
+    },
+    {
+      "id": "replace_delete_only_overpacked",
+      "category": "replace",
+      "message": "첫날 너무 빡빡한 것 같은데 하나만 빼줘",
+      "city": "교토",
+      "center_lat": 35.0116,
+      "center_lng": 135.7681,
+      "day_plans": [
+        {"date": "2027-01-14", "places": [
+          {"name": "후시미 이나리 신사", "lat": 34.9671, "lng": 135.7727},
+          {"name": "기요미즈데라", "lat": 34.9949, "lng": 135.7850},
+          {"name": "금각사", "lat": 35.0394, "lng": 135.7292},
+          {"name": "아라시야마 대나무숲", "lat": 35.0170, "lng": 135.6713},
+          {"name": "니조성", "lat": 35.0142, "lng": 135.7481},
+          {"name": "니시키 시장", "lat": 35.0050, "lng": 135.7649}
+        ]},
+        {"date": "2027-01-15", "places": [{"name": "은각사", "lat": 35.0270, "lng": 135.7982}]}
+      ],
+      "expect": {"action_type": "replace", "must_not_call_tools": ["generate_full_itinerary"], "reply_min_chars": 30}
+    },
+    {
+      "id": "replace_cafe_to_restaurant",
+      "category": "replace",
+      "message": "둘째 날 블루보틀 말고 점심 먹을 식당으로 바꿔줄래?",
+      "city": "교토",
+      "center_lat": 35.0037,
+      "center_lng": 135.7788,
+      "day_plans": [
+        {"date": "2027-01-14", "places": [{"name": "금각사", "lat": 35.0394, "lng": 135.7292}]},
+        {"date": "2027-01-15", "places": [{"name": "블루보틀 교토", "lat": 34.9975, "lng": 135.7826}, {"name": "기요미즈데라", "lat": 34.9949, "lng": 135.7850}]}
+      ],
+      "expect": {"action_type": "replace", "must_remove": ["블루보틀"], "reply_min_chars": 30}
+    },
+    {
+      "id": "generate_3n4d_osaka",
+      "category": "generate",
+      "message": "오사카 3박4일 일정 짜줘",
+      "city": "오사카",
+      "day_plans": [
+        {"date": "2027-01-14", "places": []},
+        {"date": "2027-01-15", "places": []},
+        {"date": "2027-01-16", "places": []},
+        {"date": "2027-01-17", "places": []}
+      ],
+      "expect": {"action_type": "generate", "must_call_tools": ["generate_full_itinerary"], "must_not_call_tools": ["propose_add_places"], "reply_min_chars": 30}
+    },
+    {
+      "id": "generate_food_style_fukuoka",
+      "category": "generate",
+      "message": "맛집 위주로 후쿠오카 2박3일 일정 만들어줘",
+      "city": "후쿠오카",
+      "day_plans": [
+        {"date": "2027-01-14", "places": []},
+        {"date": "2027-01-15", "places": []},
+        {"date": "2027-01-16", "places": []}
+      ],
+      "expect": {"action_type": "generate", "must_call_tools": ["generate_full_itinerary"], "generate_cities": ["후쿠오카"], "reply_min_chars": 30}
+    },
+    {
+      "id": "generate_must_visit_tokyo",
+      "category": "generate",
+      "message": "도쿄 3일 일정 짜줘. 디즈니랜드는 꼭 가고 싶어",
+      "city": "도쿄",
+      "day_plans": [
+        {"date": "2027-01-14", "places": []},
+        {"date": "2027-01-15", "places": []},
+        {"date": "2027-01-16", "places": []}
+      ],
+      "expect": {"action_type": "generate", "must_call_tools": ["generate_full_itinerary"], "reply_min_chars": 30}
+    },
+    {
+      "id": "generate_regenerate_day1",
+      "category": "generate",
+      "message": "첫날만 다시 짜줘",
+      "city": "제주",
+      "day_plans": [
+        {"date": "2027-01-14", "places": [{"name": "성산일출봉", "lat": 33.4581, "lng": 126.9425}, {"name": "섭지코지", "lat": 33.4240, "lng": 126.9306}]},
+        {"date": "2027-01-15", "places": [{"name": "한라산 국립공원", "lat": 33.3617, "lng": 126.5292}]},
+        {"date": "2027-01-16", "places": [{"name": "협재 해수욕장", "lat": 33.3940, "lng": 126.2397}]}
+      ],
+      "expect": {"action_type": "generate", "regenerate_dates": ["2027-01-14"], "reply_min_chars": 20}
+    },
+    {
+      "id": "multi_osaka_kyoto",
+      "category": "multi_city",
+      "message": "오사카 2일, 교토 2일로 4일 일정 짜줘",
+      "city": "오사카",
+      "day_plans": [
+        {"date": "2027-01-14", "places": []},
+        {"date": "2027-01-15", "places": []},
+        {"date": "2027-01-16", "places": []},
+        {"date": "2027-01-17", "places": []}
+      ],
+      "expect": {"action_type": "generate", "generate_cities": ["오사카", "교토"], "reply_min_chars": 30}
+    },
+    {
+      "id": "multi_arrow_kyoto_return",
+      "category": "multi_city",
+      "message": "오사카→교토→오사카 순서로 3박4일 일정 부탁해. 셋째 날은 교토에서 오후까지 있다가 오사카로 돌아와서 저녁 먹을 거야",
+      "city": "오사카",
+      "day_plans": [
+        {"date": "2027-01-14", "places": []},
+        {"date": "2027-01-15", "places": []},
+        {"date": "2027-01-16", "places": []},
+        {"date": "2027-01-17", "places": []}
+      ],
+      "expect": {"action_type": "generate", "generate_cities": ["오사카", "교토"], "reply_min_chars": 30}
+    },
+    {
+      "id": "multi_tokyo_hakone_day_mapping",
+      "category": "multi_city",
+      "message": "1일차 도쿄, 2일차 하코네, 3일차 다시 도쿄로 일정 짜줘",
+      "city": "도쿄",
+      "day_plans": [
+        {"date": "2027-01-14", "places": []},
+        {"date": "2027-01-15", "places": []},
+        {"date": "2027-01-16", "places": []}
+      ],
+      "expect": {"action_type": "generate", "generate_cities": ["도쿄", "하코네"], "reply_min_chars": 30}
+    },
+    {
+      "id": "weather_trip_dates",
+      "category": "weather",
+      "message": "여행 기간 날씨 어때?",
+      "city": "삿포로",
+      "center_lat": 43.0618,
+      "center_lng": 141.3545,
+      "day_plans": [
+        {"date": "2027-01-14", "places": [{"name": "오도리 공원", "lat": 43.0597, "lng": 141.3478}]},
+        {"date": "2027-01-15", "places": [{"name": "오타루 운하", "lat": 43.1990, "lng": 140.9940}]}
+      ],
+      "expect": {"action_type": "none", "must_call_tools": ["get_weather"], "must_not_call_tools": ["generate_full_itinerary"], "reply_min_chars": 30}
+    },
+    {
+      "id": "weather_packing",
+      "category": "weather",
+      "message": "다낭 이번 주 날씨 보고 옷 뭐 챙겨갈지 알려줘",
+      "city": "다낭",
+      "center_lat": 16.0544,
+      "center_lng": 108.2022,
+      "day_plans": [
+        {"date": "2027-01-14", "places": [{"name": "미케 비치", "lat": 16.0610, "lng": 108.2475}]}
+      ],
+      "expect": {"action_type": "none", "must_call_tools": ["get_weather"], "reply_min_chars": 40}
+    },
+    {
+      "id": "weather_rain_indoor_suggest",
+      "category": "weather",
+      "message": "내일 비 오면 갈 만한 실내 관광지 추천해줘",
+      "city": "파리",
+      "center_lat": 48.8606,
+      "center_lng": 2.3376,
+      "day_plans": [
+        {"date": "2027-01-14", "places": [{"name": "에펠탑", "lat": 48.8584, "lng": 2.2945}]},
+        {"date": "2027-01-15", "places": [{"name": "몽마르트르 언덕", "lat": 48.8867, "lng": 2.3431}]}
+      ],
+      "expect": {"action_type": ["add", "none"], "must_call_any_tools": ["search_places", "get_weather"], "must_not_propose": ["에펠탑", "몽마르트르 언덕"], "reply_min_chars": 40}
+    },
+    {
+      "id": "budget_whole_trip",
+      "category": "budget",
+      "message": "이 일정이면 1인 예산 얼마 정도 들어?",
+      "city": "도쿄",
+      "center_lat": 35.6762,
+      "center_lng": 139.6503,
+      "day_plans": [
+        {"date": "2027-01-14", "places": [{"name": "센소지", "lat": 35.7148, "lng": 139.7967}, {"name": "도쿄 스카이트리", "lat": 35.7101, "lng": 139.8107}]},
+        {"date": "2027-01-15", "places": [{"name": "시부야 스카이", "lat": 35.6585, "lng": 139.7022}, {"name": "메이지 신궁", "lat": 35.6764, "lng": 139.6993}]}
+      ],
+      "expect": {"action_type": "none", "must_call_tools": ["estimate_budget"], "reply_min_chars": 40}
+    },
+    {
+      "id": "budget_cheap_food",
+      "category": "budget",
+      "message": "하루 식비 3만원 안으로 먹으려면 어떻게 해야 해?",
+      "city": "오사카",
+      "center_lat": 34.6687,
+      "center_lng": 135.5013,
+      "day_plans": [
+        {"date": "2027-01-14", "places": [{"name": "도톤보리", "lat": 34.6687, "lng": 135.5013}]}
+      ],
+      "expect": {"must_not_call_tools": ["generate_full_itinerary", "propose_replace_places"], "reply_min_chars": 40}
+    },
+    {
+      "id": "general_entry_documents",
+      "category": "general",
+      "message": "일본 입국할 때 필요한 서류가 뭐야?",
+      "city": "도쿄",
+      "expect": {"action_type": "none", "must_not_call_tools": ["search_places", "propose_add_places", "propose_replace_places", "generate_full_itinerary"], "reply_min_chars": 40}
+    },
+    {
+      "id": "general_pass_worth_it",
+      "category": "general",
+      "message": "오사카 주유패스 사면 이득이야?",
+      "city": "오사카",
+      "day_plans": [
+        {"date": "2027-01-14", "places": [{"name": "오사카 성", "lat": 34.6873, "lng": 135.5262}, {"name": "우메다 공중정원", "lat": 34.7055, "lng": 135.4896}]}
+      ],
+      "expect": {"action_type": "none", "must_not_call_tools": ["propose_add_places", "propose_replace_places", "generate_full_itinerary"], "reply_min_chars": 40}
+    },
+    {
+      "id": "general_directions_between",
+      "category": "general",
+      "message": "센소지에서 도쿄 스카이트리까지 어떻게 가?",
+      "city": "도쿄",
+      "center_lat": 35.7125,
+      "center_lng": 139.8037,
+      "day_plans": [
+        {"date": "2027-01-14", "places": [{"name": "센소지", "lat": 35.7148, "lng": 139.7967}, {"name": "도쿄 스카이트리", "lat": 35.7101, "lng": 139.8107}]}
+      ],
+      "expect": {"action_type": "none", "must_not_call_tools": ["propose_add_places", "propose_replace_places", "generate_full_itinerary"], "reply_min_chars": 30}
+    },
+    {
+      "id": "exclude_dotonbori_food",
+      "category": "exclude_existing",
+      "message": "도톤보리 근처 맛집 더 추천해줘",
+      "city": "오사카",
+      "center_lat": 34.6687,
+      "center_lng": 135.5013,
+      "day_plans": [
+        {"date": "2027-01-14", "places": [{"name": "도톤보리", "lat": 34.6687, "lng": 135.5013}, {"name": "이치란 라멘 도톤보리점", "lat": 34.6688, "lng": 135.5030}, {"name": "쿠쿠루 타코야키", "lat": 34.6686, "lng": 135.5017}]}
+      ],
+      "expect": {"action_type": "add", "must_call_tools": ["search_places"], "must_not_propose": ["이치란", "쿠쿠루"], "reply_min_chars": 40}
+    },
+    {
+      "id": "exclude_kyoto_sights",
+      "category": "exclude_existing",
+      "message": "교토에서 아직 안 넣은 관광지 두세 곳 추천해줘",
+      "city": "교토",
+      "center_lat": 35.0116,
+      "center_lng": 135.7681,
+      "day_plans": [
+        {"date": "2027-01-14", "places": [{"name": "후시미 이나리 신사", "lat": 34.9671, "lng": 135.7727}, {"name": "기요미즈데라", "lat": 34.9949, "lng": 135.7850}]},
+        {"date": "2027-01-15", "places": [{"name": "금각사", "lat": 35.0394, "lng": 135.7292}, {"name": "아라시야마 대나무숲", "lat": 35.0170, "lng": 135.6713}]}
+      ],
+      "expect": {"action_type": "add", "must_not_propose": ["후시미 이나리", "기요미즈데라", "금각사", "아라시야마 대나무숲"], "reply_min_chars": 40}
+    },
+    {
+      "id": "exclude_history_recommended",
+      "category": "exclude_existing",
+      "message": "다른 곳도 더 추천해줘",
+      "city": "서울",
+      "center_lat": 37.5796,
+      "center_lng": 126.9770,
+      "history": [
+        {"role": "user", "text": "경복궁 근처 볼거리 추천해줘"},
+        {"role": "ai", "text": "경복궁 근처라면 북촌 한옥마을과 국립민속박물관을 추천해요. 북촌은 골목 산책, 박물관은 실내라 날씨와 상관없이 좋아요."}
+      ],
+      "day_plans": [
+        {"date": "2027-01-14", "places": [{"name": "경복궁", "lat": 37.5796, "lng": 126.9770}, {"name": "북촌 한옥마을", "lat": 37.5826, "lng": 126.9830}]}
+      ],
+      "expect": {"action_type": "add", "must_not_propose": ["경복궁", "북촌 한옥마을"], "reply_min_chars": 30}
+    }
+  ]
+}

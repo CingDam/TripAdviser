@@ -1,0 +1,298 @@
+"""챗봇 회귀 평가 채점 — LLM 심판 없이 결정적으로 판정하는 순수 함수 모음.
+
+답변 문장의 "좋고 나쁨"은 보지 않는다. 대신 사용자가 화면에서 겪는 결과만 본다:
+어떤 버튼(action)이 떴는지, 필요한 tool을 불렀는지, 이미 담긴 장소를 또 권했는지, 답이 비었는지.
+같은 입력·같은 녹화로 돌리면 같은 점수가 나와야 모델·프롬프트 비교가 숫자로 의미를 가진다.
+"""
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass, field
+from typing import Any
+
+ACTION_TYPES = ("add", "replace", "generate", "none")
+
+# cases.json의 expect에 쓸 수 있는 키 — 오타 난 키가 조용히 무시돼 "항상 통과"가 되는 것을 막는다
+EXPECT_KEYS = frozenset({
+    "action_type",         # str 또는 str 목록(허용값 중 하나)
+    "must_call_tools",     # 전부 호출해야 함
+    "must_call_any_tools", # 하나 이상 호출해야 함
+    "must_not_call_tools", # 하나도 호출하면 안 됨
+    "must_not_mention",    # 답변·버튼 장소 어디에도 나오면 안 됨
+    "must_not_propose",    # 버튼 장소에만 나오면 안 됨 (답변에서 "이미 담긴 X는 뺐어요"는 허용)
+    "must_mention_any",    # 답변에 하나 이상 나와야 함
+    "must_remove",         # 교체 버튼의 remove_names에 전부 있어야 함
+    "target_date",         # 버튼의 target_date가 이 날짜여야 함
+    "generate_cities",     # 생성 버튼의 도시(city·day_cities)에 전부 나와야 함
+    "regenerate_dates",    # 생성 버튼의 regenerate_dates에 전부 있어야 함
+    "reply_min_chars",     # 답변 최소 글자 수
+})
+CASE_KEYS = frozenset({
+    "id", "category", "note", "message", "city", "day_plans", "history",
+    "nearby_places", "nearby_category", "center_lat", "center_lng", "expect",
+})
+_LIST_EXPECT_KEYS = EXPECT_KEYS - {"action_type", "target_date", "reply_min_chars"}
+
+# 실행 흐름이 망가진 신호 — 문항 기대와 무관하게 실패로 본다
+FATAL_FLAGS = frozenset({"max_steps"})
+
+# 이름 비교용 정규화 — 공백·가운뎃점·하이픈 차이("오사카 성" vs "오사카성")를 같은 장소로 본다
+_NAME_STRIP_RE = re.compile(r"[\s·\-_.,()\[\]'\"]+")
+# 너무 짧은 이름(한 글자)은 부분 일치로 쓰면 아무 문장에나 걸린다
+_MIN_PARTIAL_LEN = 2
+
+# 녹화 키에서 뺄 인자 — 일정 원본은 문항마다 고정이고 크기만 키워 키 비교를 불안정하게 만든다
+_KEY_IGNORED_ARGS = frozenset({"_day_plans"})
+
+
+@dataclass
+class TurnResult:
+    """SSE 스트림 한 턴을 채점에 필요한 모양으로 모은 결과"""
+    tools_called: list[str] = field(default_factory=list)
+    reply: str = ""
+    action: dict | None = None
+    follow_ups: list[str] = field(default_factory=list)
+    error: str | None = None
+    done: bool = False
+    flags: list[str] = field(default_factory=list)
+    replay_misses: list[str] = field(default_factory=list)
+
+
+def parse_sse(lines: list[str]) -> TurnResult:
+    """agent_stream이 내보낸 `data: {...}` 줄들을 TurnResult로 모은다.
+
+    tool 목록은 thinking 이벤트 순서 그대로 둔다(중복 포함) — 같은 tool 반복 호출도 궤적 정보다.
+    """
+    turn = TurnResult()
+    for line in lines:
+        text = line.strip()
+        if not text.startswith("data:"):
+            continue
+        try:
+            event = json.loads(text.removeprefix("data:").strip())
+        except json.JSONDecodeError:
+            continue
+        kind = event.get("type")
+        if kind == "thinking":
+            turn.tools_called.append(str(event.get("tool", "")))
+        elif kind == "done":
+            turn.done = True
+            turn.reply = str(event.get("reply") or "")
+            turn.action = event.get("action")
+            turn.follow_ups = list(event.get("follow_ups") or [])
+        elif kind == "error":
+            turn.error = str(event.get("message") or "error")
+    return turn
+
+
+def action_type(action: dict | None) -> str:
+    """done.action → add/replace/generate/none. 판정 순서는 agent_reply._build_action과 같다"""
+    if not action:
+        return "none"
+    if action.get("generate"):
+        return "generate"
+    if action.get("remove_names"):
+        return "replace"
+    if action.get("places"):
+        return "add"
+    return "none"
+
+
+def normalize_name(name: str) -> str:
+    return _NAME_STRIP_RE.sub("", name).lower()
+
+
+def names_match(a: str, b: str) -> bool:
+    """장소명 같음 판정 — 정규화 후 같거나, 짧은 쪽이 2자 이상이면서 긴 쪽에 포함될 때.
+    "이치란"과 "이치란 라멘 도톤보리점"을 같은 장소로 본다(지점명 붙은 재추천을 잡기 위해)."""
+    na, nb = normalize_name(a), normalize_name(b)
+    if not na or not nb:
+        return False
+    if na == nb:
+        return True
+    short, long_ = (na, nb) if len(na) <= len(nb) else (nb, na)
+    return len(short) >= _MIN_PARTIAL_LEN and short in long_
+
+
+def text_mentions(text: str, name: str) -> bool:
+    n = normalize_name(name)
+    return len(n) >= _MIN_PARTIAL_LEN and n in normalize_name(text)
+
+
+def _action_place_names(action: dict | None) -> list[str]:
+    if not action:
+        return []
+    return [str(p.get("name", "")) for p in action.get("places") or [] if isinstance(p, dict)]
+
+
+def _generate_cities(action: dict | None) -> list[str]:
+    gen = (action or {}).get("generate") or {}
+    cities = [str(gen.get("city") or "")]
+    cities += [str(v) for v in (gen.get("day_cities") or {}).values()]
+    return [c for c in cities if c]
+
+
+def validate_case(case: dict) -> list[str]:
+    """문항 형식 오류 목록 — 비어 있으면 정상. 실행 전에 걸러 과금 없이 실패를 드러낸다"""
+    errors: list[str] = []
+    for key in ("id", "message", "city"):
+        if not isinstance(case.get(key), str) or not case.get(key):
+            errors.append(f"{key} 누락")
+    unknown = set(case) - CASE_KEYS
+    if unknown:
+        errors.append(f"알 수 없는 문항 키: {sorted(unknown)}")
+    expect = case.get("expect")
+    if not isinstance(expect, dict) or not expect:
+        errors.append("expect 누락")
+        return errors
+    unknown_expect = set(expect) - EXPECT_KEYS
+    if unknown_expect:
+        errors.append(f"알 수 없는 expect 키: {sorted(unknown_expect)}")
+    at = expect.get("action_type")
+    if at is not None:
+        allowed = [at] if isinstance(at, str) else at
+        if not isinstance(allowed, list) or any(a not in ACTION_TYPES for a in allowed):
+            errors.append(f"action_type은 {ACTION_TYPES} 중 하나(또는 목록)여야 함: {at}")
+    for key in _LIST_EXPECT_KEYS & set(expect):
+        if not isinstance(expect[key], list) or not all(isinstance(v, str) for v in expect[key]):
+            errors.append(f"{key}는 문자열 목록이어야 함")
+    if "reply_min_chars" in expect and not isinstance(expect["reply_min_chars"], int):
+        errors.append("reply_min_chars는 정수여야 함")
+    return errors
+
+
+def check_case(expect: dict, turn: TurnResult) -> list[str]:
+    """실패 사유 목록 — 비어 있으면 통과. 사유는 사람이 결과 파일만 보고 원인을 짚을 수 있게 쓴다"""
+    failures: list[str] = []
+
+    # 흐름 자체가 깨진 경우 — 나머지 기대는 의미가 없으므로 여기서 끝낸다
+    if turn.error:
+        return [f"error 이벤트: {turn.error}"]
+    if not turn.done:
+        return ["done 이벤트 없음"]
+    for miss in turn.replay_misses:
+        failures.append(f"녹화 없음: {miss}")
+    for flag in turn.flags:
+        if flag in FATAL_FLAGS:
+            failures.append(f"흐름 이상: {flag}")
+
+    got_type = action_type(turn.action)
+    want_type = expect.get("action_type")
+    if want_type is not None:
+        allowed = [want_type] if isinstance(want_type, str) else want_type
+        if got_type not in allowed:
+            failures.append(f"action_type {got_type} (기대 {'/'.join(allowed)})")
+
+    called = set(turn.tools_called)
+    for tool in expect.get("must_call_tools", []):
+        if tool not in called:
+            failures.append(f"tool 미호출: {tool}")
+    any_tools = expect.get("must_call_any_tools", [])
+    if any_tools and not called & set(any_tools):
+        failures.append(f"tool 미호출(하나 이상): {'/'.join(any_tools)}")
+    for tool in expect.get("must_not_call_tools", []):
+        if tool in called:
+            failures.append(f"불필요한 tool 호출: {tool}")
+
+    proposed = _action_place_names(turn.action)
+    for name in expect.get("must_not_mention", []):
+        if text_mentions(turn.reply, name):
+            failures.append(f"답변에 금지 장소 언급: {name}")
+        elif any(names_match(name, p) for p in proposed):
+            failures.append(f"버튼에 금지 장소: {name}")
+    for name in expect.get("must_not_propose", []):
+        hit = next((p for p in proposed if names_match(name, p)), None)
+        if hit:
+            failures.append(f"이미 담긴 장소 재추천: {hit}")
+
+    mention_any = expect.get("must_mention_any", [])
+    if mention_any and not any(text_mentions(turn.reply, n) for n in mention_any):
+        failures.append(f"답변에 필수 언급 없음: {'/'.join(mention_any)}")
+
+    removes = [str(n) for n in (turn.action or {}).get("remove_names") or []]
+    for name in expect.get("must_remove", []):
+        if not any(names_match(name, r) for r in removes):
+            failures.append(f"교체 대상 누락: {name} (remove_names={removes})")
+
+    want_date = expect.get("target_date")
+    if want_date is not None:
+        got_date = (turn.action or {}).get("target_date")
+        if got_date != want_date:
+            failures.append(f"target_date {got_date} (기대 {want_date})")
+
+    gen_cities = _generate_cities(turn.action)
+    for city in expect.get("generate_cities", []):
+        if not any(text_mentions(c, city) for c in gen_cities):
+            failures.append(f"생성 도시 누락: {city} (got {gen_cities})")
+
+    regen = ((turn.action or {}).get("generate") or {}).get("regenerate_dates") or []
+    for d in expect.get("regenerate_dates", []):
+        if d not in regen:
+            failures.append(f"재생성 날짜 누락: {d} (got {regen})")
+
+    min_chars = expect.get("reply_min_chars")
+    if min_chars is not None and len(turn.reply.strip()) < min_chars:
+        failures.append(f"답변 짧음: {len(turn.reply.strip())}자 (최소 {min_chars})")
+
+    return failures
+
+
+def call_key(tool: str, kwargs: dict[str, Any]) -> str:
+    """녹화·재생 매칭 키 — tool 이름 + 인자(정렬된 JSON). 주입 컨텍스트(도시·좌표)도 포함한다:
+    같은 검색어라도 대화 도시가 바뀌면 다른 결과여야 하기 때문이다."""
+    args = {k: v for k, v in kwargs.items() if k not in _KEY_IGNORED_ARGS}
+    return f"{tool} {json.dumps(args, sort_keys=True, ensure_ascii=False, default=str)}"
+
+
+def _price_for(model: str, prices: dict[str, tuple[float, float]]) -> tuple[float, float] | None:
+    # 응답 메타의 모델명은 "models/gemini-..."나 버전 접미사가 붙을 수 있어 접두 일치로 찾는다.
+    # 긴 이름부터 비교해야 "gemini-2.5-flash"가 "gemini-2.5-flash-lite"를 가로채지 않는다
+    name = model.removeprefix("models/")
+    for key in sorted(prices, key=len, reverse=True):
+        if name.startswith(key):
+            return prices[key]
+    return None
+
+
+def estimate_cost(by_model: list[dict], prices: dict[str, tuple[float, float]]) -> tuple[float, list[str]]:
+    """모델별 토큰 → 달러. prices는 {모델: (입력 $/1M, 출력 $/1M)}.
+    캐시 적중 토큰도 정가로 계산한다(상한 추정). 단가를 모르는 모델은 이름만 돌려준다."""
+    total = 0.0
+    unknown: list[str] = []
+    for row in by_model:
+        price = _price_for(str(row.get("model", "")), prices)
+        if price is None:
+            unknown.append(str(row.get("model", "")))
+            continue
+        total += row.get("input", 0) / 1_000_000 * price[0] + row.get("output", 0) / 1_000_000 * price[1]
+    return total, unknown
+
+
+def summarize(rows: list[dict]) -> dict:
+    """문항별 결과 → 전체·유형별 통과율, 토큰·지연·비용 합계와 평균.
+    rows 항목: {category, passed, tokens:{input,output,cached}, latency_ms, cost_usd}"""
+    n = len(rows)
+    passed = sum(1 for r in rows if r.get("passed"))
+    tokens = {k: sum(int((r.get("tokens") or {}).get(k, 0)) for r in rows) for k in ("input", "output", "cached")}
+    latency = sum(int(r.get("latency_ms", 0)) for r in rows)
+    cost = sum(float(r.get("cost_usd", 0.0)) for r in rows)
+
+    by_category: dict[str, dict[str, int]] = {}
+    for r in rows:
+        bucket = by_category.setdefault(str(r.get("category") or "기타"), {"total": 0, "passed": 0})
+        bucket["total"] += 1
+        bucket["passed"] += 1 if r.get("passed") else 0
+
+    return {
+        "total": n,
+        "passed": passed,
+        "pass_rate": round(passed / n, 4) if n else 0.0,
+        "tokens_sum": tokens,
+        "tokens_avg": {k: round(v / n, 1) if n else 0.0 for k, v in tokens.items()},
+        "latency_ms_sum": latency,
+        "latency_ms_avg": round(latency / n, 1) if n else 0.0,
+        "cost_usd_sum": round(cost, 4),
+        "cost_usd_avg": round(cost / n, 5) if n else 0.0,
+        "by_category": by_category,
+    }

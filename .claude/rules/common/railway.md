@@ -57,7 +57,8 @@ NEXT_PUBLIC_FASTAPI_URL=https://<fastApi Railway 도메인>
 > 링크 미리보기 절대 주소는 `NEXT_PUBLIC_SITE_URL`(없으면 `https://tripit.up.railway.app`). 일정 미리보기 이미지(`opengraph-image.tsx`)는
 > `node_modules/pretendard`의 OTF를 읽으므로 `pretendard`를 dependencies에서 빼지 않는다.
 
-> 일정 화면의 영업시간 충돌 경고는 Places `regularOpeningHours`(Place Details 상위 SKU)를 부른다 — 시간대가 붙은 장소만, 세션당 1회.
+> 영업시간(`regularOpeningHours`)은 Place Details **Enterprise**($20/1천 건, 무료 월 1천 건)라 Nest `OpeningHoursService`가 Redis에 7일 캐시하고,
+> 일정 화면 경고와 ai-server 정렬 검사가 이걸 같이 쓴다. 장소 검색(resolve) 필드에 섞지 않는다 — 요청 전체가 Enterprise로 과금된다.
 > Cloud Console 할당량에서 Places 상세 호출 상한을 함께 설정한다.
 
 > 환율은 open.er-api.com(무인증·무료)을 쓰므로 API 키 환경변수가 필요 없다.
