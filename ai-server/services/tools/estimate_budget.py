@@ -91,7 +91,7 @@ async def execute_estimate_budget(
 
     try:
         response = await _llm.ainvoke(prompt)
-        raw = response.content if hasattr(response, "content") else str(response)
+        raw = response.text
         parsed = _extract_json(raw)
         return {"date": date, "city": city or "미설정", **parsed}
     except Exception as e:

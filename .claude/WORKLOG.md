@@ -1,9 +1,14 @@
 # Work Log
 
 > 세션 시작: 2026-04-16
-> 마지막 업데이트: 2026-12-03 15:45
+> 마지막 업데이트: 2026-12-03 16:05
 
 ## 기능 목록
+
+- [x] 챗봇 400 수정 (2026-12-03) — tool 호출 후 "Function call is missing a thought_signature"(Gemini 3). langchain-google-genai 2.1.12→4.0.0(서명 보존·Gemini 3 임시 서명), 응답 글자는 .text로(4.x는 content가 블록 목록일 수 있음). 운영 env의 AGENT_*_MODEL이 Gemini 3인지 확인 필요
+- [ ] ai-server → Nest 턴 기록 실패(ConnectError) — 운영 NEST_URL 확인
+
+- [x] 브랜치 이름 규칙 (2026-12-03) — git-workflow.md에 <type>/<영문-kebab-요약>, worktree 자동 브랜치는 첫 push 전에 git branch -m으로 변경
 
 - [x] 파일 500줄 상한 규칙 (2026-12-03) — rules/common/typescript.md·ai-server/python.md에 500줄(빈 줄·주석 제외, 테스트 예외), client·server eslint max-lines를 경고로. 현재 초과: CityHubClient 722 · CommunityDetailClient 602 · PlanContainer 602 · useChatMessages 529 · ai-server agent_service 약 520 (server는 없음)
 - [x] 500줄 초과 파일 5개 나누기 (2026-12-03) — 동작 변화 없는 분리. CityHubClient 722→288 · CommunityDetailClient 602→308 · PlanContainer 602→212 · useChatMessages 529→336 · agent_service 520→259(agent_prompt·agent_reply). eslint max-lines를 error로. tsc·lint·build·pytest 58 통과, code-reviewer 통과. 브라우저 확인은 안 함

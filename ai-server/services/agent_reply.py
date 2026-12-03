@@ -27,7 +27,7 @@ async def _force_plain_reply(
     ))
     try:
         response = await reply_llm_with_tools.ainvoke(messages + [no_tool])
-        text = response.content if hasattr(response, "content") else ""
+        text = response.text
         if isinstance(text, str) and text.strip():
             return text.strip()
     except Exception as e:
@@ -58,7 +58,7 @@ async def _generate_follow_ups(
     data = HumanMessage(content=f"사용자: {user_msg[:300]}\nAI: {reply_text[:600]}")
     try:
         response = await llm.ainvoke([instruction, data])
-        raw = response.content if hasattr(response, "content") else ""
+        raw = response.text
         if not isinstance(raw, str):
             return []
     except Exception as e:

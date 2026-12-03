@@ -9,6 +9,7 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 from fastapi import HTTPException
+from langchain_core.messages import AIMessage
 
 from core.models import Place, Location, SortRequest
 from services import sort_service
@@ -25,11 +26,23 @@ def make_place(place_id: str, name: str = "장소") -> Place:
     )
 
 
-def llm_returning(payload: object) -> AsyncMock:
-    """chain.ainvoke가 주어진 payload를 content로 반환하도록 흉내낸다"""
+def llm_returning(payload: object, as_blocks: bool = False) -> AsyncMock:
+    """chain.ainvoke가 주어진 payload를 담은 AIMessage를 반환하도록 흉내낸다.
+
+    as_blocks=True면 Gemini 3·서명 포함 응답처럼 content를 블록 목록으로 준다
+    (langchain-google-genai 4.x는 이 경우 문자열 대신 블록 목록을 돌려준다)
+    """
     raw = payload if isinstance(payload, str) else json.dumps(payload, ensure_ascii=False)
-    response = type("Resp", (), {"content": raw})()
-    return AsyncMock(return_value=response)
+    if as_blocks:
+        half = len(raw) // 2
+        content: str | list[dict[str, object]] = [
+            {"type": "thinking", "thinking": "내부 추론 — 답에 섞이면 안 된다"},
+            {"type": "text", "text": raw[:half], "extras": {"signature": "c2ln"}},
+            {"type": "text", "text": raw[half:]},
+        ]
+    else:
+        content = raw
+    return AsyncMock(return_value=AIMessage(content=content))
 
 
 # ── _extract_json ────────────────────────────────────────────────────────────
@@ -59,12 +72,12 @@ class TestSortGuardrails:
     transit_service는 정렬과 무관한 별도 호출이므로 전체 모킹한다.
     """
 
-    async def _run(self, llm_payload: object, places: list[Place]):
+    async def _run(self, llm_payload: object, places: list[Place], as_blocks: bool = False):
         # sort_places는 `sort_prompt | _llm`으로 체인을 만든다.
         # __or__는 인스턴스가 아니라 ChatPromptTemplate 클래스에 정의돼 있어
         # patch.object(sort_prompt, "__or__")로는 가로채지 못하고 실제 Gemini를 호출한다.
         # 클래스 자체에 패치해야 파이프 연산이 가짜 체인을 반환한다
-        chain = type("Chain", (), {"ainvoke": llm_returning(llm_payload)})()
+        chain = type("Chain", (), {"ainvoke": llm_returning(llm_payload, as_blocks)})()
         with patch.object(type(sort_service.sort_prompt), "__or__",
                           return_value=chain), \
              patch.object(sort_service, "infer_transit_modes",
@@ -84,6 +97,21 @@ class TestSortGuardrails:
             "ChIJaaaaaaaaaa", "ChIJbbbbbbbbbb",
         ]
         assert result.places[0].time_slot == "오전"
+
+    async def test_block_content_response_passes(self):
+        """content가 블록 목록이어도(Gemini 3·서명 포함) 글자만 이어 붙여 파싱한다 — thinking은 제외"""
+        places = [make_place("ChIJaaaaaaaaaa"), make_place("ChIJbbbbbbbbbb")]
+        result = await self._run(
+            {"places": [
+                {"place_id": "ChIJaaaaaaaaaa", "time_slot": "오전"},
+                {"place_id": "ChIJbbbbbbbbbb", "time_slot": "오후"},
+            ]},
+            places,
+            as_blocks=True,
+        )
+        assert [sp.place.place_id for sp in result.places] == [
+            "ChIJaaaaaaaaaa", "ChIJbbbbbbbbbb",
+        ]
 
     async def test_unknown_place_id_rejected(self):
         """LLM이 입력에 없는 장소를 만들어내면 거부 — 환각 장소가 일정에 들어가면 안 된다"""

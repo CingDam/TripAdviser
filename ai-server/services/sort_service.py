@@ -81,7 +81,7 @@ async def sort_places(req: SortRequest) -> SortResponse:
             "date": req.date,
             "places": _serialize_places_for_prompt(req.places),
         })
-        raw = response.content if hasattr(response, "content") else str(response)
+        raw = response.text
         parsed = _extract_json(raw)
     except json.JSONDecodeError:
         logger.error("AI 응답 파싱 실패 — date:%s", req.date)
