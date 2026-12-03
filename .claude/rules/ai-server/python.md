@@ -82,6 +82,7 @@ raw = response.text          # 스트리밍도 chunk.text
 
 - tool 모듈 하나가 `TOOL = ToolSpec(schema, execute, label, summarize)`를 export하고 `services/tools/__init__.py`의 `TOOLS`에 한 줄 추가한다 — agent_service는 고치지 않는다
 - `summarize`는 정상 결과만 다룬다(`"error"` 키는 agent_service가 공통 처리). 문구를 바꾸면 `tests/test_tool_registry.py`도 함께 갱신
+- 흐름 규칙(`tests/test_agent_flow.py`가 고정): 시스템 지시는 모든 요청에서 같게(대화 요약은 사용자 컨텍스트에 — 앞부분 캐시), 답변 모델에는 tool 왕복 대신 `_to_reply_messages`의 결과 텍스트만(tool 정의 없음), 후속 질문은 답변 스트리밍과 동시에
 
 ## Nest 호출·관측
 

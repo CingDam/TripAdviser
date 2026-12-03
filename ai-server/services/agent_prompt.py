@@ -1,10 +1,12 @@
 """챗봇 Agent의 프롬프트·초기 메시지 조립 — 시스템 프롬프트, 답변 톤 지시, history 요약, 사용자 컨텍스트."""
+import hashlib
 import logging
+from collections import OrderedDict
 
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_google_genai import ChatGoogleGenerativeAI
 
-from core.models import ChatRequest
+from core.models import ChatHistory, ChatRequest
 from services.chat_service import (
     _collect_existing_places,
     _format_day_plans,
@@ -119,6 +121,29 @@ AGENT_SYSTEM_PROMPT = """당신은 7년간 30개국을 다닌 경험을 가진 P
 
 # 직접 LLM에 넣는 최근 턴 수 — 그 이전은 요약으로 압축
 RECENT_HISTORY_TURNS = 6
+# 요약 경계를 이 턴 수 단위로 끊는다 — 매 턴 경계가 1칸씩 밀리면 요약 대상이 매번 달라져
+# 캐시가 한 번도 맞지 않는다. 4턴 단위면 요약은 4턴에 한 번, 나머지 턴은 캐시로 즉시 처리
+HISTORY_SUMMARY_CHUNK = 4
+# 요약 캐시 상한 — 대화 1개당 1~4개 키. 프로세스 메모리라 재배포 시 비워지지만 캐시라 무해하다
+_SUMMARY_CACHE_MAX = 256
+_summary_cache: OrderedDict[str, str] = OrderedDict()
+
+
+def _split_history(history: list[ChatHistory]) -> tuple[list[ChatHistory], list[ChatHistory]]:
+    """(요약할 옛 턴, 그대로 넣을 최근 턴)으로 나눈다.
+
+    최근 RECENT_HISTORY_TURNS턴은 항상 그대로 두고, 그보다 오래된 턴은 HISTORY_SUMMARY_CHUNK
+    배수까지만 요약으로 보낸다 — 남는 턴은 최근 쪽에 붙어 최대 RECENT+CHUNK-1턴이 된다.
+    """
+    old_count = max(0, len(history) - RECENT_HISTORY_TURNS)
+    boundary = (old_count // HISTORY_SUMMARY_CHUNK) * HISTORY_SUMMARY_CHUNK
+    return history[:boundary], history[boundary:]
+
+
+def _summary_cache_key(old_turns: list[ChatHistory]) -> str:
+    """요약 대상 턴의 역할·본문으로 키를 만든다 — 같은 대화의 같은 구간이면 같은 키"""
+    raw = "\n".join(f"{t.role}:{t.text}" for t in old_turns)
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
 # 답변 단계 전용 톤 지시 — 답변 직전에 messages 끝에 붙여 톤 붕괴를 막는다.
@@ -144,6 +169,13 @@ async def _summarize_old_history(old_turns: list, llm: ChatGoogleGenerativeAI) -
     if not old_turns:
         return ""
 
+    # 같은 구간은 이미 요약했다 — 첫 응답 전에 LLM을 한 번 더 기다리지 않는다
+    key = _summary_cache_key(old_turns)
+    cached = _summary_cache.get(key)
+    if cached is not None:
+        _summary_cache.move_to_end(key)
+        return cached
+
     # 요약용 프롬프트 — 사용자 의도·결정사항·언급된 장소 위주로 압축
     convo_text = "\n".join(
         f"{'사용자' if t.role == 'user' else 'AI'}: {t.text[:300]}"
@@ -156,13 +188,17 @@ async def _summarize_old_history(old_turns: list, llm: ChatGoogleGenerativeAI) -
     )
     try:
         response = await llm.ainvoke([HumanMessage(content=prompt)])
-        summary = response.text
-        if not isinstance(summary, str):
-            summary = str(summary)
-        return summary.strip()
+        summary = response.text.strip()
     except Exception as e:
         logger.warning("history 요약 실패 — error:%s", type(e).__name__)
         return ""
+
+    # 빈 요약은 캐시하지 않는다 — 다음 턴에 다시 시도할 기회를 남긴다
+    if summary:
+        _summary_cache[key] = summary
+        if len(_summary_cache) > _SUMMARY_CACHE_MAX:
+            _summary_cache.popitem(last=False)
+    return summary
 
 
 def _build_user_context(req: ChatRequest, conversation_city: str) -> str:
