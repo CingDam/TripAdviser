@@ -50,6 +50,14 @@ const SkeletonCard = () => (
 
 const SearchContainer = ({ initialQuery }: { initialQuery?: string | null }) => {
   const [inputVal, setInputVal] = useState(initialQuery ?? '');
+  // 도시 이름이 늦게 오면(수정 화면은 저장된 일정을 불러온 뒤에야 도시를 안다) 비어 있는 입력창에 채운다.
+  // 새 일정은 처음부터 채워져 검색 버튼만 누르면 됐는데, 수정 화면은 빈칸이라 눌러도 아무 일이 없었다.
+  // 사용자가 이미 입력했으면 건드리지 않는다
+  const [prevQuery, setPrevQuery] = useState(initialQuery);
+  if (initialQuery !== prevQuery) {
+    setPrevQuery(initialQuery);
+    if (initialQuery && !inputVal.trim()) setInputVal(initialQuery);
+  }
   const inputRef = useRef<HTMLInputElement>(null);
   // 검색을 한 번이라도 실행했는지 — 미검색(진입 직후) 안내와 '결과 없음'을 구분
   const [hasSearched, setHasSearched] = useState(false);
