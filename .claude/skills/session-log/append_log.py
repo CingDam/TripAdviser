@@ -7,7 +7,8 @@ date·completed_at은 시스템 시각으로 자동 채운다 (수동 입력 시
 사용 예:
   python append_log.py --id add_plan_crud --title "여행 일정 CRUD" \
     --area backend --summary "plan 도메인 8단계 생성" \
-    --files server/src/plan/plan.service.ts server/src/plan/plan.controller.ts
+    --files server/src/plan/plan.service.ts server/src/plan/plan.controller.ts \
+    --rules server/crud.md server/transaction.md#find-or-create
 """
 
 import argparse
@@ -28,6 +29,8 @@ def main() -> None:
     parser.add_argument("--area", required=True, choices=VALID_AREAS)
     parser.add_argument("--summary", required=True, help="무엇을+왜 요약")
     parser.add_argument("--files", nargs="*", default=[], help="수정·생성한 파일 경로")
+    # 실제로 판단에 쓴 rules 절 — 어떤 규칙이 자주 쓰이는지 모아 정리 근거로 삼는다 (session.md)
+    parser.add_argument("--rules", nargs="*", default=[], help="참고한 rules 절 (파일#절)")
     args = parser.parse_args()
 
     now = datetime.now()
@@ -41,6 +44,7 @@ def main() -> None:
         "area": args.area,
         "files_changed": args.files,
         "summary": args.summary,
+        "rules_used": args.rules,
         "completed_at": now.strftime("%H:%M"),
     }
 

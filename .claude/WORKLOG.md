@@ -1,10 +1,11 @@
 # Work Log
 
 > 세션 시작: 2026-04-16
-> 마지막 업데이트: 2026-12-03 17:03
+> 마지막 업데이트: 2026-12-03 17:10
 
 ## 기능 목록
 
+- [x] 하네스에 Skill-Venus 원리 적용 (2026-12-03) — rules/common/troubleshoot.md 증상 색인(실제 오류 문자열 → 원인 → 볼 절, 장애 40여 건), 막히면 그 순간 grep(harness), rules 추가 시 색인 행도(gc). 실제로 쓴 규칙은 커밋 트레일러 Rules-Used·로그 rules_used·append_log --rules로 기록 → 몇 주 뒤 git log로 집계해 규칙 정리 근거
 - [x] 챗봇 첫 응답 지연·입력 토큰 줄이기 (2026-12-03) — 옛 대화 요약 4턴 단위 캐시(매 턴 재요약 2초 제거), 후속 질문을 답변 스트리밍과 동시에, 답변 모델엔 tool 왕복 대신 결과 텍스트(tool 정의 6.4천 자 제외·서명 의존 제거), 요약을 시스템 지시 밖으로(앞부분 캐시). test_agent_flow 11개. 효과는 배포 후 턴 기록 llm ms·cached로 확인
 - [x] Gemini 모델 명시 교체 (2026-12-03) — 2.5-flash 5곳·보정 → 3.5-flash-lite(단가 동일), 답변 2.5-pro → 3.8-flash(입력이 출력의 10배 넘을 때만 비쌈, 1월부터 정가), tool 판단 2.5-flash-lite 유지(가장 쌈·종료 일정 없음). 모델명 config.llm_light_model로 모음, Gemini 3 temperature 제거, thinking_budget → thinking_level low
 - [ ] 1월 정가 전 답변 모델 비용 확인 — 턴 기록 모델별 토큰으로 3.8-flash vs 3.5-flash-lite 비교

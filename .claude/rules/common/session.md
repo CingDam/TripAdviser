@@ -78,6 +78,7 @@
         "server/src/plan/plan.service.ts"
       ],
       "summary": "무엇을 왜 변경했는지 한두 줄로 요약",
+      "rules_used": ["ai-server/python.md#서명", "common/troubleshoot.md"],
       "completed_at": "HH:MM"  // 시스템 현재 시각 — PowerShell: (Get-Date).ToString('HH:mm')
     }
   ]
@@ -92,6 +93,7 @@
 | `area` | 주로 변경된 레이어 — 둘 이상이면 가장 비중 높은 쪽 |
 | `files_changed` | 실제로 수정·생성한 파일만. 읽기만 한 파일 제외 |
 | `summary` | "무엇을" + "왜" 두 정보를 포함. git 커밋 메시지 수준으로 |
+| `rules_used` | 실제로 판단에 쓴 rules 절만(`파일#절`). 없으면 빈 배열. 커밋 `Rules-Used:` 트레일러와 같은 값 (`git-workflow.md`) |
 | `completed_at` | 시스템 현재 시각 HH:MM — `(Get-Date).ToString('HH:mm')`으로 조회 후 기록 |
 
 ---

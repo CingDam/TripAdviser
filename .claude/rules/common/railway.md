@@ -74,6 +74,8 @@ CLIENT_URL=https://tripit.up.railway.app
 ```
 
 `NEST_URL`이 없으면 기본값 `localhost:3001`로 가서 턴 기록이 `ConnectError`로 조용히 실패한다(2026-12-03 확인).
+값에 `http://`가 빠지거나 따옴표가 들어가면 `UnsupportedProtocol`이 난다. 바꾼 뒤엔 Railway에서 Deploy를 눌러야 반영된다.
+둘 다 정렬의 근처 역·도보시간 조회도 막아, 이동수단을 AI 추정으로 대신 채운다(로그 `이동수단 판단 완료 — … AI폴백:N`이 커진다).
 모델 이름(`AGENT_*_MODEL` 등)은 `config.py` 기본값을 쓰므로 넣지 않는다.
 
 ## 헬스체크 · API 문서 (Nest)
