@@ -2,7 +2,7 @@
 
 Google은 2026-12-01부터 gemini-2.5-pro·2.5-flash를 Gemini 3.x로 대신 처리해, 대화 기록의
 functionCall에 서명이 없으면 400으로 거부한다. 챗봇은 tool 판단(flash-lite, 서명 없음)이 만든
-functionCall을 답변 모델(2.5-pro)에 넘기므로, 래퍼가 검사 건너뛰기 값을 채워 줘야 동작한다.
+functionCall을 상위 모델(당시 답변 2.5-pro, 지금은 보정 모델)에 넘기므로, 래퍼가 검사 건너뛰기 값을 채워 줘야 동작한다.
 
 네트워크 없이 요청 본문만 만들어 확인한다. 래퍼 내부(`_prepare_request`, `RunnableBinding`의
 `.bound`·`.kwargs`)에 기대므로 버전을 올리면 깨질 수 있다 — AttributeError면 내부 이름이 바뀐 것,

@@ -27,18 +27,20 @@ from core.llm_errors import user_message
 from core.models import ChatRequest
 from services.agent_prompt import (
     AGENT_SYSTEM_PROMPT,
-    RECENT_HISTORY_TURNS,
     _REPLY_TONE_NUDGE,
     _build_user_context,
+    _split_history,
     _summarize_old_history,
 )
 from services.agent_reply import (
+    _answer_basis,
     _build_action,
     _force_plain_reply,
     _force_propose,
     _generate_follow_ups,
     _mentions_button,
     _strip_button_promise,
+    _to_reply_messages,
 )
 from services.chat_service import _build_history_messages, _extract_conversation_city
 from services.agent_trace import AgentTrace
@@ -81,13 +83,13 @@ async def agent_stream(req: ChatRequest) -> AsyncGenerator[str, None]:
     # 턴 기록 — tool 궤적·실패 신호·모델별 토큰. 아래 LLM 3개에 callbacks로 붙여 사용량을 모은다
     trace = AgentTrace(req.message, conversation_city or req.city, len(req.history), len(req.day_plans))
 
-    # 하이브리드 — tool 호출(JSON 생성)은 빠르고 싼 Flash-Lite, 사용자가 읽는 최종 답변은 Pro
-    # tool step에는 Pro를 쓰지 않으므로 비용·지연 영향 최소, 품질이 드러나는 답변만 Pro
+    # 하이브리드 — tool 호출(JSON 생성)은 가장 싼 tool 판단 모델, 사용자가 읽는 최종 답변만 상위 답변 모델
+    # step마다 부르는 tool 판단에는 답변 모델을 쓰지 않아 비용·지연 영향 최소 (모델은 config.py)
     # max_retries=0 — 타임아웃 시 즉시 실패, LangChain 자동 retry 비활성화
     # thinking_budget — Lite의 추론을 낮은 값으로 묶어 화살표 다도시 매핑·_skip 판단 안정성 유지
     # tool 판단은 "어떤 tool을 부를지" 결정적 작업 — temperature가 높으면 화살표 다도시 매핑·
     # _skip 판단·버튼 누락이 흔들린다. sort가 thinking_budget으로 폭주를 막듯, 여기는 낮은
-    # temperature로 판단을 고정한다 (답변 단계만 표현 다양성을 위해 높게)
+    # temperature로 판단을 고정한다 (tool 판단 모델이 2.5라 temperature를 받는다 — Gemini 3은 무시)
     tool_llm = ChatGoogleGenerativeAI(
         model=settings.agent_tool_model,
         google_api_key=settings.gemini_api_key,
@@ -97,38 +99,32 @@ async def agent_stream(req: ChatRequest) -> AsyncGenerator[str, None]:
         callbacks=[trace.usage],
         thinking_budget=settings.agent_tool_thinking_budget,
     )
-    # 답변은 사용자가 읽는 문장 — 톤·묘사 다양성을 위해 판단 단계보다 높게 둔다
+    # 답변은 사용자가 읽는 문장 — Gemini 3 모델이라 temperature 없이 모델 기본 샘플링을 쓴다
     reply_llm = ChatGoogleGenerativeAI(
         model=settings.agent_reply_model,
         google_api_key=settings.gemini_api_key,
-        temperature=settings.agent_reply_temperature,
         request_timeout=settings.llm_timeout_chat,
         max_retries=0,
         callbacks=[trace.usage],
     )
-    # 버튼 누락 보정 전용 — Lite가 propose를 빠뜨렸을 때만 Flash로 한 번 더 강제한다.
-    # 정상 tool 판단(Lite)보다 판단력이 높아 누락된 propose를 더 확실히 끌어낸다.
-    # 보정도 판단 작업이라 tool_llm과 같은 낮은 temperature를 쓴다
+    # 버튼 누락 보정 전용 — Lite가 propose를 빠뜨렸을 때만 상위 모델로 한 번 더 강제한다.
+    # 정상 tool 판단(Lite)보다 판단력이 높아 누락된 propose를 더 확실히 끌어낸다
     force_llm = ChatGoogleGenerativeAI(
         model=settings.agent_force_propose_model,
         google_api_key=settings.gemini_api_key,
-        temperature=settings.agent_tool_temperature,
         request_timeout=settings.llm_timeout_chat,
         max_retries=0,
         callbacks=[trace.usage],
-        thinking_budget=settings.agent_tool_thinking_budget,
+        thinking_level=settings.agent_force_propose_thinking_level,
     )
     tools_payload = _format_tools_for_gemini()
     llm_with_tools = tool_llm.bind_tools(tools_payload)
     force_llm_with_tools = force_llm.bind_tools(tools_payload)
-    # reply_llm에도 tool을 bind한다 — messages에 functionResponse(ToolMessage)가 섞인 상태에서
-    # functionDeclarations 없이 호출하면 Gemini가 400 INVALID_ARGUMENT로 거부하기 때문.
-    # 답변 단계에선 tool 결과가 이미 다 있어 Pro가 tool을 재호출할 일은 사실상 없다.
-    reply_llm_with_tools = reply_llm.bind_tools(tools_payload)
+    # reply_llm에는 tool을 붙이지 않는다 — tool 왕복을 _to_reply_messages가 텍스트로 바꿔 넘기므로
+    # functionResponse가 없어 tool 정의 없이도 400이 나지 않는다 (입력 토큰 절약)
 
-    # history 분할 — 오래된 턴은 요약하고, 최근 RECENT_HISTORY_TURNS개만 그대로 messages에 추가
-    old_history = req.history[:-RECENT_HISTORY_TURNS] if len(req.history) > RECENT_HISTORY_TURNS else []
-    recent_history = req.history[-RECENT_HISTORY_TURNS:] if len(req.history) > RECENT_HISTORY_TURNS else req.history
+    # history 분할 — 오래된 턴은 요약(4턴 단위로 캐시), 최근 턴은 그대로 messages에 추가
+    old_history, recent_history = _split_history(req.history)
 
     history_summary = ""
     if old_history:
@@ -141,13 +137,16 @@ async def agent_stream(req: ChatRequest) -> AsyncGenerator[str, None]:
             trace.flag("history_summary_failed")
             recent_history = old_history[-2:] + recent_history
 
-    # 초기 메시지 — system + (요약된 옛 history) + 최근 history + 현재 user
-    messages: list = [SystemMessage(content=AGENT_SYSTEM_PROMPT)]
+    # 초기 메시지 — system + 사용자 컨텍스트(요약된 옛 history 포함) + 최근 history + 현재 user
+    # 요약을 SystemMessage로 두면 래퍼가 시스템 지시에 합쳐 대화마다 앞부분이 달라진다 —
+    # 시스템 지시·tool 정의를 모든 요청에서 똑같이 둬야 Gemini의 앞부분 캐시가 걸린다
+    user_context = _build_user_context(req, conversation_city)
     if history_summary:
-        messages.append(SystemMessage(
-            content=f"이전 대화 요약 (오래된 {len(old_history)}턴): {history_summary}"
-        ))
-    messages.append(HumanMessage(content=_build_user_context(req, conversation_city)))
+        user_context += f"\n이전 대화 요약 (오래된 {len(old_history)}턴): {history_summary}\n"
+    messages: list = [
+        SystemMessage(content=AGENT_SYSTEM_PROMPT),
+        HumanMessage(content=user_context),
+    ]
     messages.extend(_build_history_messages(recent_history))
     messages.append(HumanMessage(content=f"질문: {req.message}"))
 
@@ -167,44 +166,47 @@ async def agent_stream(req: ChatRequest) -> AsyncGenerator[str, None]:
     # key: (tool_name, json.dumps(sorted_args)) — args 순서 무관하게 동일 인자 인식
     tool_cache: dict[tuple[str, str], dict] = {}
     started_at = time.monotonic()
+    follow_task: asyncio.Task[list[str]] | None = None
 
     try:
         for step in range(1, settings.agent_max_steps + 1):
-            # tool 판단 단계 — Flash로 tool_calls 여부만 결정한다. 토큰은 사용자에게 흘리지 않는다.
-            # (Flash가 섞어 보내는 텍스트는 버리고, 최종 답변은 아래 Pro 스트리밍으로 일원화)
+            # tool 판단 단계 — tool_calls 여부만 결정한다. 토큰은 사용자에게 흘리지 않는다.
+            # (섞어 보내는 텍스트는 버리고, 최종 답변은 아래 답변 모델 스트리밍으로 일원화)
             response = await llm_with_tools.ainvoke(messages)
             tool_calls = getattr(response, "tool_calls", None) or []
 
             if not tool_calls:
-                # 최종 답변 — Pro로 다시 호출해 사용자가 읽는 문장을 생성·스트리밍한다.
-                # tool 결과는 이미 messages에 누적돼 있으므로 Pro는 답변 텍스트만 만든다.
+                # 최종 답변 — 답변 모델로 다시 호출해 사용자가 읽는 문장을 생성·스트리밍한다.
+                # tool 결과는 이미 messages에 누적돼 있으므로 답변 모델은 답변 텍스트만 만든다.
                 # 답변 단계 전용 톤 지시 — system 프롬프트의 톤 규칙은 대화 맨 앞 1회뿐이라,
-                # tool 왕복이 길어지면 Pro가 톤을 잃고 JSON 결과를 무미건조하게 요약한다.
+                # tool 왕복이 길어지면 답변 모델이 톤을 잃고 JSON 결과를 무미건조하게 요약한다.
                 # 답변 직전에 짧은 SystemMessage로 톤·구성을 다시 못박아 단조로움을 막는다.
-                reply_messages = messages + [_REPLY_TONE_NUDGE]
+                reply_messages = _to_reply_messages(messages) + [_REPLY_TONE_NUDGE]
+                # 후속 질문은 답변 스트리밍과 동시에 만든다 — 답변이 끝난 뒤 따로 부르면 버튼이 1~3초 늦게 뜬다
+                follow_task = asyncio.create_task(
+                    _generate_follow_ups(req.message, _answer_basis(messages), tool_llm)
+                )
                 final_tokens: list[str] = []
-                async for chunk in reply_llm_with_tools.astream(reply_messages):
+                async for chunk in reply_llm.astream(reply_messages):
                     token = chunk.text
-                    if isinstance(token, str) and token:
+                    if token:
                         final_tokens.append(token)
                         yield _sse("token", text=token)
 
                 final_text = "".join(final_tokens).strip()
-                # Pro가 텍스트 없이 또 tool_call만 반환한 드문 경우 — tool bind 탓에 생긴다.
-                # 빈 응답 대신, tool을 호출하지 말고 답변만 내라고 강제해 실제 문장을 한 번 더 받아낸다.
-                # (messages에 ToolMessage가 섞여 있어 tool 미바인드 호출은 400 위험 → bind된 인스턴스 유지)
+                # 답변 스트림이 비는 드문 경우 — 빈 응답 대신 답변만 한 번 더 받아낸다
                 if not final_text:
                     logger.info("답변 토큰 없음 — 답변 강제 재생성")
                     trace.flag("forced_plain_reply")
-                    final_text = await _force_plain_reply(reply_messages, reply_llm_with_tools)
+                    final_text = await _force_plain_reply(reply_messages, reply_llm)
 
                 action = _build_action(proposals, city=conversation_city or req.city)
 
                 # 일관성 보정 — 답변은 [적용]·[생성] 버튼을 약속했는데 정작 action이 없으면
-                # (Flash가 propose를 빠뜨렸거나, propose는 했지만 빈 places로 _build_action이 None)
-                # tool 단계를 한 번 더 강제해 누락된 proposal을 채운다 (Flash/Pro 분리로 생기는 불일치)
+                # (tool 판단 모델이 propose를 빠뜨렸거나, propose는 했지만 빈 places로 _build_action이 None)
+                # tool 단계를 한 번 더 강제해 누락된 proposal을 채운다 (판단·답변 모델 분리로 생기는 불일치)
                 if action is None and _mentions_button(final_text):
-                    logger.info("propose 누락 감지 — Flash로 강제 재호출")
+                    logger.info("propose 누락 감지 — 보정 모델로 강제 재호출")
                     trace.flag("force_propose")
                     forced = await _force_propose(messages, force_llm_with_tools, tool_context)
                     if forced:
@@ -217,9 +219,8 @@ async def agent_stream(req: ChatRequest) -> AsyncGenerator[str, None]:
                     logger.warning("버튼 약속했으나 action 생성 실패 — 약속 문구 제거")
                     trace.flag("button_promise_stripped")
                     final_text = _strip_button_promise(final_text)
-                # 후속 질문 — 답변 맥락에 맞는 2개를 경량 호출(Lite)로 뽑는다.
-                # 스트림 본문(Pro)에 섞으면 JSON이 화면에 노출되므로 별도 호출로 분리한다.
-                follow_ups = await _generate_follow_ups(req.message, final_text, tool_llm)
+                # 후속 질문 — 스트리밍 동안 이미 끝났을 가능성이 높다 (실패하면 빈 리스트 → 클라이언트 규칙 칩)
+                follow_ups = await follow_task
 
                 ms = int((time.monotonic() - started_at) * 1000)
                 logger.info("agent 완료 — steps:%d llm:%dms proposals:%d", step - 1, ms, len(proposals))
@@ -347,6 +348,9 @@ async def agent_stream(req: ChatRequest) -> AsyncGenerator[str, None]:
         trace.finish("error", error_type=type(e).__name__)
         yield _sse("error", message=user_message(e))
     finally:
+        # 중간에 끊기면 아무도 결과를 안 받는 후속 질문 호출을 멈춘다 (과금·자원 낭비 방지)
+        if follow_task is not None and not follow_task.done():
+            follow_task.cancel()
         # 클라이언트가 중간에 끊으면(GeneratorExit) 위 분기를 못 탄다 — 그래도 한 건은 남긴다
         if not trace.finished:
             trace.finish("aborted")

@@ -13,6 +13,7 @@ rules는 자동으로 읽히지 않는다(`harness.md`). 작업을 시작할 때
 |---|---|---|
 | `Function call is missing a thought_signature` · 챗봇 tool 호출 다음 400 | Google이 2.5 모델을 Gemini 3.x로 대신 처리 + 래퍼가 서명을 못 채움 | `ai-server/python.md` 서명 절 |
 | `DeadlineExceeded` · 정렬 35초 초과 | 추론(thinking) 폭주 | `ai-server/python.md` Gemini 호출 안정성 |
+| `uses fixed sampling defaults` · `temperature will be ignored` | Gemini 3은 고정 샘플링이라 temperature를 받지 않음 | `ai-server/python.md` Gemini 호출 안정성 |
 | JSON 파싱 실패 · 스트리밍 글자에 `[{'type': 'text'` | 4.x 래퍼는 `content`가 블록 목록 | `ai-server/python.md` 서명 절 |
 | `ConnectError` (턴 기록·근처 역·도보시간) | 운영 `NEST_URL` 없음 → localhost로 감 | `common/railway.md` fastApi 환경변수 |
 | `UnsupportedProtocol` (같은 곳) | `NEST_URL`에 `http://` 빠짐·따옴표 포함 | `common/railway.md` fastApi 환경변수 |
