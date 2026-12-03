@@ -88,6 +88,8 @@ raw = response.text          # 스트리밍도 chunk.text
 - ai-server → Nest 호출은 항상 `config.nest_headers()` 헤더를 쓴다 (내부 인증 + 전역 rate limit 제외)
 - 챗봇 턴 기록은 `services/agent_trace.AgentTrace` — 새 LLM 인스턴스에는 `callbacks=[trace.usage]`, 새 실패 분기에는 `trace.flag(...)`를 추가한다. 기록 실패가 응답을 막으면 안 되므로 전송은 fire-and-forget
 - 이동수단은 `transit_service.infer_transit_modes`(실제 데이터 우선, 못 정한 구간만 AI). 정렬 후 순서 보정은 `route_refine` — AI가 정한 시간대·교통 거점 위치는 바꾸지 않는다
+- 정렬 시간대 ↔ 영업시간은 `hours_check`가 코드로 검사하고, 위반이 있을 때만 사유를 붙여 한 번 재정렬한다 — 수선은 원본보다 나을 때만 쓰고 실패해도 원본 유지
+- 챗봇 tool 미리 실행(`agent_prefetch`)은 조회용(`get_weather`·`search_places`)만, 인자가 예측과 같을 때만 결과를 쓴다. 상태를 바꾸는 tool은 넣지 않는다
 
 ## 주석
 

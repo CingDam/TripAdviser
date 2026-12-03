@@ -81,6 +81,8 @@ class TestSortGuardrails:
         with patch.object(type(sort_service.sort_prompt), "__or__",
                           return_value=chain), \
              patch.object(sort_service, "infer_transit_modes",
+                          AsyncMock(return_value={})), \
+             patch.object(sort_service, "fetch_opening_hours",
                           AsyncMock(return_value={})):
             return await sort_places(SortRequest(places=places, date="2026-01-01"))
 
