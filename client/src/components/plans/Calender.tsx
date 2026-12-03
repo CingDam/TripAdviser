@@ -81,7 +81,7 @@ const Calendar = () => {
   const slideClass = slideDir === 'next' ? 'animate-cal-next' : slideDir === 'prev' ? 'animate-cal-prev' : '';
 
   // 스토어 날짜를 range에 동기화 — 수정 모드는 PlanEditLoader가 비동기로 채우고,
-  // 달력이 여러 개(마법사·여행 설정 창·좌측 패널)라 한쪽에서 고르면 나머지도 따라가야 한다
+  // 마법사·여행 설정 창이 각자 달력을 띄우므로, 한쪽에서 고른 날짜를 다시 열 때 그대로 보여야 한다
   useEffect(() => {
     if (currentStartDate && currentEndDate) {
       // parseISO — new Date('YYYY-MM-DD')는 UTC 자정(한국 09:00)이라 날짜 반복이 마지막 날을 빠뜨린다

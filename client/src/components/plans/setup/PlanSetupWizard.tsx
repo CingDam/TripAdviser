@@ -21,6 +21,9 @@ const STEPS = [
 
 const LAST = STEPS.length - 1;
 
+// 설정 창을 특정 단계로 열 때 쓰는 번호 — STEPS 순서와 같다
+export const SETUP_STEP = { city: 0, dates: 1, style: 2, transport: 3 } as const;
+
 // 교통·숙소 설정을 값으로 비교 — 입력 중 새 객체가 만들어져도 내용이 같으면 같은 설정이다
 function sameTripConfig(a: TripConfig, b: TripConfig): boolean {
   return a.hotel?.place_id === b.hotel?.place_id
@@ -41,9 +44,11 @@ interface Props {
   onCityChange: (city: PickedCity) => void;
   onFinish: (how: SetupFinish) => void;
   onClose?: () => void;
+  // 설정 창을 특정 단계로 열 때(SETUP_STEP) — 날짜 줄·교통 아이콘이 바로 그 단계로 연다
+  initialStep?: number;
 }
 
-export default function PlanSetupWizard({ mode, initialCity, onCityChange, onFinish, onClose }: Props) {
+export default function PlanSetupWizard({ mode, initialCity, onCityChange, onFinish, onClose, initialStep }: Props) {
   const isEdit = mode === 'edit';
   const dayCount = usePlanStore((s) => s.dayPlans.length);
   const storeStyle = usePlanStore((s) => s.travelStyle);
@@ -53,7 +58,7 @@ export default function PlanSetupWizard({ mode, initialCity, onCityChange, onFin
   const applyTripConfig = usePlanStore((s) => s.applyTripConfig);
 
   // 도시가 이미 정해져 들어왔으면(여행지 카드·메인 검색) 날짜부터 묻는다
-  const [step, setStep] = useState(() => (!isEdit && initialCity ? 1 : 0));
+  const [step, setStep] = useState(() => (isEdit ? initialStep ?? 0 : initialCity ? 1 : 0));
   const [city, setCity] = useState<PickedCity | null>(initialCity);
   const [style, setStyle] = useState<string | null>(storeStyle);
   // 교통·숙소는 확정할 때 한 번에 반영 — 반영(applyTripConfig)이 날짜별로 바꾼 숙소 칸까지 다시 깔기 때문

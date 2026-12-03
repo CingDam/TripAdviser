@@ -8,7 +8,6 @@ import { ClipboardList, Sparkles, ChevronRight, Settings2, Hourglass } from 'luc
 import usePlanStore, { GooglePlace } from '@/store/usePlanStore'
 import PlaceDetailContainer from './PlaceDetailContainer'
 import SavePlanModal from './SavePlanModal'
-import TripSetupModal from './TripSetupModal'
 import { useDaySort } from './hooks/useDaySort'
 import { useAutoFill } from './hooks/useAutoFill'
 import SlotEditModal from './SlotEditModal'
@@ -24,9 +23,11 @@ import Button from '@/components/common/Button'
 interface PlanContainerProps {
   isCollapsed: boolean;
   onCollapse: (v: boolean) => void;
+  // 교통편·숙소 아이콘 — 별도 창 대신 '여행 설정' 창의 교통 단계를 연다(설정 입구를 하나로)
+  onOpenTripSetup: () => void;
 }
 
-const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
+const PlanContainer = ({ isCollapsed, onCollapse, onOpenTripSetup }: PlanContainerProps) => {
   const dayPlans             = usePlanStore((s) => s.dayPlans);
   const selectedDate         = usePlanStore((s) => s.selectedDate);
   const markSaved            = usePlanStore((s) => s.markSaved);
@@ -39,7 +40,6 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
   const [showSaveModal, setShowSaveModal] = useState(false);
   // 저장 직후 '계속 편집 / 마이페이지로' 선택 창
   const [showSavedChoice, setShowSavedChoice] = useState(false);
-  const [showTripSetup, setShowTripSetup] = useState(false);
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [showCityInput, setShowCityInput] = useState(false);
   // 슬롯 변경: 특정 날짜의 특정 슬롯 타입만 교체하는 모달
@@ -191,9 +191,11 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
         {/* 여행 설정 버튼 — 날짜가 설정된 경우에만 표시 */}
         {dayPlans.length > 0 && (
           <button
-            onClick={() => setShowTripSetup(true)}
-            title="공항·호텔 설정"
-            className="p-2 rounded-xl border border-gray-200 dark:border-white/10 text-gray-500 dark:text-white/55 hover:border-[#2563EB]/40 hover:text-[#2563EB] dark:hover:border-[#3B82F6]/40 dark:hover:text-[#60A5FA] transition-colors cursor-pointer"
+            onClick={onOpenTripSetup}
+            disabled={aiBusy}
+            title="교통편·숙소 설정"
+            aria-label="교통편·숙소 설정"
+            className="p-2 rounded-xl border border-gray-200 dark:border-white/10 text-gray-500 dark:text-white/55 hover:border-[#2563EB]/40 hover:text-[#2563EB] dark:hover:border-[#3B82F6]/40 dark:hover:text-[#60A5FA] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <Settings2 size={16} />
           </button>
@@ -224,8 +226,6 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
       {/* 장소 상세 패널 */}
       {detailPlace && <PlaceDetailContainer />}
 
-      {/* 여행 기본 설정 모달 */}
-      {showTripSetup && <TripSetupModal onClose={() => setShowTripSetup(false)} />}
 
       {/* 슬롯 개별 변경 모달 */}
       {slotEdit && (

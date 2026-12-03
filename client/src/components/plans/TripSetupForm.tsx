@@ -66,7 +66,7 @@ function PlaceChip({ place, label, icon, onRemove }: { place: GooglePlace; label
   );
 }
 
-// 교통편·숙소·예산 입력 — 새 일정 마법사 4단계와 일정 화면의 '공항·호텔 설정' 창이 같이 쓴다.
+// 교통편·숙소·예산 입력 — 마법사 4단계(새 일정 화면·일정 화면의 '여행 설정' 창)에서 쓴다.
 // 값은 부모의 draft에만 쓰고, 일정에 반영(applyTripConfig)은 부모가 확정 버튼에서 한다
 const TripSetupForm = ({ draft, setDraft, isDayTrip }: Props) => {
   const [tab, setTab] = useState<Tab>('transport');

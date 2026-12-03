@@ -138,8 +138,7 @@ interface PlanState {
   // 플랜 페이지 이탈 확인 모달 표시 여부 — Header·layout 간 공유
   showExitGuard: boolean;
   setShowExitGuard: (visible: boolean) => void;
-  // 이탈 확정 시 플랜 전체 초기화 — Calendar 로컬 상태 리셋용 카운터 포함
-  calendarResetKey: number;
+  // 이탈 확정 시 플랜 전체 초기화
   fullReset: () => void;
 
   // 기존 일정 수정 시 설정 — null이면 신규 생성, 숫자면 PUT /api/plan/:id/full 호출
@@ -278,7 +277,7 @@ const usePlanStore = create<PlanState>((set) => ({
   resetDayPlans: (dates) => set((state) => {
     const existing = new Map(state.dayPlans.map((d) => [d.date, d.places]));
     // 날짜 범위 변경 시 기존 장소 보존 — 범위 밖 날짜만 제거, 새 날짜는 빈 배열로 추가
-    // 시작·종료일도 함께 바꾼다 — 달력이 여러 곳(마법사·좌측 패널)에 있어 모두 이 값으로 범위를 맞춘다
+    // 시작·종료일도 함께 바꾼다 — 좌측 패널 날짜 요약과 마법사·설정 창 달력이 모두 이 값을 본다
     return {
       dayPlans: dates.map((date) => ({
         date,
@@ -298,9 +297,8 @@ const usePlanStore = create<PlanState>((set) => ({
   setDayCities: (dayCities) => set({ dayCities }),
   showExitGuard: false,
   setShowExitGuard: (visible) => set({ showExitGuard: visible }),
-  calendarResetKey: 0,
-  // 이탈 시 검색·일정 상태 전체 초기화 — calendarResetKey 증가로 Calendar 로컬 상태도 리셋
-  fullReset: () => set((state) => ({
+  // 이탈 시 검색·일정 상태 전체 초기화
+  fullReset: () => set(() => ({
     dayPlans: [],
     selectedDate: '',
     searchResults: [],
@@ -316,7 +314,6 @@ const usePlanStore = create<PlanState>((set) => ({
     showExitGuard: false,
     aiBusy: false,
     dayCities: {},
-    calendarResetKey: state.calendarResetKey + 1,
     currentPlanNum: null,
     currentPlanName: null,
     currentIsPublic: false,

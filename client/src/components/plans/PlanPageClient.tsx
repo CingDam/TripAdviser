@@ -8,7 +8,7 @@ import AiChatPanel from './AiChatPanel';
 import PlanEditLoader from './PlanEditLoader';
 import usePlanStore from '@/store/usePlanStore';
 import { planHrefForCity, type PickedCity } from '@/hook/useCityAutocomplete';
-import PlanSetupWizard, { type SetupFinish } from './setup/PlanSetupWizard';
+import PlanSetupWizard, { SETUP_STEP, type SetupFinish } from './setup/PlanSetupWizard';
 import { clearAllChatSessions } from './ai-chat/types';
 
 type Tab = 'ai' | 'search' | 'plan' | 'map';
@@ -44,7 +44,8 @@ export default function PlanPageClient({ initialQuery, initialCenter, editPlanNu
   const selectedPlace = usePlanStore((s) => s.selectedPlace);
   // 새 일정은 마법사(도시→날짜→스타일→교통·숙소)부터. 수정 모드나 이미 날짜가 잡힌 상태로 돌아오면 바로 편집 화면
   const [setupDone, setSetupDone] = useState(() => editPlanNum !== null || usePlanStore.getState().dayPlans.length > 0);
-  const [showSettings, setShowSettings] = useState(false);
+  // 여행 설정 창 — 열린 단계 번호, 닫혀 있으면 null
+  const [settingsStep, setSettingsStep] = useState<number | null>(null);
   // 좌측 패널 첫 탭 — 마법사에서 '직접 만들기'를 골랐으면 검색부터
   const [leftStartTab, setLeftStartTab] = useState<'ai' | 'search' | null>(null);
 
@@ -108,13 +109,14 @@ export default function PlanPageClient({ initialQuery, initialCenter, editPlanNu
           <PlanSetupWizard mode="create" initialCity={pickedCity} onCityChange={handleCityChange} onFinish={handleSetupFinish} />
         </div>
       )}
-      {showSettings && (
+      {settingsStep !== null && (
         <PlanSetupWizard
           mode="edit"
+          initialStep={settingsStep}
           initialCity={pickedCity}
           onCityChange={handleCityChange}
-          onFinish={() => setShowSettings(false)}
-          onClose={() => setShowSettings(false)}
+          onFinish={() => setSettingsStep(null)}
+          onClose={() => setSettingsStep(null)}
         />
       )}
 
@@ -129,12 +131,12 @@ export default function PlanPageClient({ initialQuery, initialCenter, editPlanNu
                 isEdit={editPlanNum !== null}
                 isDesktop={isDesktop}
                 startTab={leftStartTab}
-                onOpenSettings={() => setShowSettings(true)}
+                onOpenSettings={setSettingsStep}
               />
             </div>
             {/* 접힌 상태에서 lg:w-10, 펼쳐진 상태에서 lg:w-[20%] — 모바일은 항상 inset-0 fullscreen */}
             <div className={`${panelClass(activeTab === 'plan')} ${isPlanCollapsed ? 'lg:w-10' : 'lg:w-[20%] lg:min-w-[280px]'} lg:flex-shrink-0 lg:transition-[width,min-width] lg:duration-300 lg:motion-reduce:transition-none`}>
-              <PlanContainer isCollapsed={isPlanCollapsed} onCollapse={setIsPlanCollapsed} />
+              <PlanContainer isCollapsed={isPlanCollapsed} onCollapse={setIsPlanCollapsed} onOpenTripSetup={() => setSettingsStep(SETUP_STEP.transport)} />
             </div>
             <div className={`${panelClass(activeTab === 'map')} lg:flex-1 lg:min-w-0`}>
               <MapContainer initialCenter={tripCenter} initialQuery={tripQuery} />
@@ -142,7 +144,7 @@ export default function PlanPageClient({ initialQuery, initialCenter, editPlanNu
             {/* AI 탭 — 모바일 전용. 데스크톱에서는 좌측 패널의 AI 탭으로 접근 */}
             {!isDesktop && (
               <div className={panelClass(activeTab === 'ai')}>
-                <AiChatPanel key={tripCity ?? ''} city={tripCity ?? ''} onOpenSettings={() => setShowSettings(true)} />
+                <AiChatPanel key={tripCity ?? ''} city={tripCity ?? ''} onOpenSettings={() => setSettingsStep(SETUP_STEP.city)} />
               </div>
             )}
           </div>
