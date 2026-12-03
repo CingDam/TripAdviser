@@ -4,7 +4,7 @@ import { DayPlan, GooglePlace } from '@/store/usePlanStore';
 // AI 호출 없이 클라 휴리스틱으로만 판단한다(비용·지연 0).
 
 // 동선 고립 판정 — 최근접 이웃까지 이 거리를 넘으면 외딴 장소로 본다.
-// useChatMessages의 OUTLIER_NN_KM(3km)과 같은 기준 — 자동생성 동선 검증과 체감 일치시킴
+// utils/routeOutlier의 OUTLIER_NN_KM(3km)과 같은 기준 — 자동생성 동선 검증과 체감 일치시킴
 const OUTLIER_NN_KM = 3;
 // 하루 과밀 판정 — 일반 장소가 이 수를 넘으면 빡빡하다고 본다(식당·카페·교통·슬롯 제외 후)
 const CROWDED_LIMIT = 8;
