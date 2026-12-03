@@ -1,5 +1,5 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { CalendarDays, MapPin, Search, Settings2, Sparkles } from 'lucide-react';
 import { differenceInCalendarDays, format, parseISO } from 'date-fns';
 import usePlanStore from '@/store/usePlanStore';
@@ -45,6 +45,12 @@ const LeftPanel = ({ initialQuery, city, isEdit, isDesktop, startTab, onOpenSett
     const hasPlaces = usePlanStore.getState().dayPlans.some((d) => d.places.length > 0);
     return isEdit || hasPlaces ? 'search' : 'ai';
   });
+
+  // 'AI로 채우기' 요청이 오면 AI 탭으로 — 생성을 맡은 챗봇 패널이 마운트돼야 요청을 받는다
+  const pendingAutoGenerate = usePlanStore((s) => s.pendingAutoGenerate);
+  useEffect(() => {
+    if (pendingAutoGenerate) setTab('ai');
+  }, [pendingAutoGenerate]);
 
   const showAi = isDesktop && tab === 'ai';
 

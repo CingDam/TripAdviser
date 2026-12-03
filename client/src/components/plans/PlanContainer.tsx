@@ -9,13 +9,11 @@ import usePlanStore, { GooglePlace } from '@/store/usePlanStore'
 import PlaceDetailContainer from './PlaceDetailContainer'
 import SavePlanModal from './SavePlanModal'
 import { useDaySort } from './hooks/useDaySort'
-import { useAutoFill } from './hooks/useAutoFill'
 import SlotEditModal from './SlotEditModal'
 import SlotItem from './SlotItem'
 import PlanDayTabs from './PlanDayTabs'
 import AllDaysPlaceList from './AllDaysPlaceList'
 import DayPlaceList from './DayPlaceList'
-import CityInputModal from './CityInputModal'
 import ClearConfirmModal from './ClearConfirmModal'
 import SavedChoiceModal from './SavedChoiceModal'
 import Button from '@/components/common/Button'
@@ -25,15 +23,16 @@ interface PlanContainerProps {
   onCollapse: (v: boolean) => void;
   // 교통편·숙소 아이콘 — 별도 창 대신 '여행 설정' 창의 교통 단계를 연다(설정 입구를 하나로)
   onOpenTripSetup: () => void;
+  // 'AI로 채우기' — AI 탭으로 넘겨 챗봇이 빈 날을 채우게 한다
+  onAutoFill: () => void;
 }
 
-const PlanContainer = ({ isCollapsed, onCollapse, onOpenTripSetup }: PlanContainerProps) => {
+const PlanContainer = ({ isCollapsed, onCollapse, onOpenTripSetup, onAutoFill }: PlanContainerProps) => {
   const dayPlans             = usePlanStore((s) => s.dayPlans);
   const selectedDate         = usePlanStore((s) => s.selectedDate);
   const markSaved            = usePlanStore((s) => s.markSaved);
   const fullReset            = usePlanStore((s) => s.fullReset);
   const detailPlace          = usePlanStore((s) => s.detailPlace);
-  const setDayCities         = usePlanStore((s) => s.setDayCities);
   const aiBusy               = usePlanStore((s) => s.aiBusy);
 
   const router = useRouter();
@@ -41,7 +40,6 @@ const PlanContainer = ({ isCollapsed, onCollapse, onOpenTripSetup }: PlanContain
   // 저장 직후 '계속 편집 / 마이페이지로' 선택 창
   const [showSavedChoice, setShowSavedChoice] = useState(false);
   const [showClearConfirm, setShowClearConfirm] = useState(false);
-  const [showCityInput, setShowCityInput] = useState(false);
   // 슬롯 변경: 특정 날짜의 특정 슬롯 타입만 교체하는 모달
   const [slotEdit, setSlotEdit] = useState<{ date: string; slotType: NonNullable<GooglePlace['slotType']>; isBeforeSlot: boolean } | null>(null);
   const handleEditSlot: ComponentProps<typeof SlotItem>['onEditSlot'] = (date, slotType, isBeforeSlot) => setSlotEdit({ date, slotType, isBeforeSlot });
@@ -65,9 +63,8 @@ const PlanContainer = ({ isCollapsed, onCollapse, onOpenTripSetup }: PlanContain
   const hasEmptyNormalDay = dayPlans.some((d) => d.places.filter((p) => !p.slotType).length === 0);
   const canSortSelectedDay = !isAllView && normalPlaces.length >= 2;
 
-  // 정렬·AI로 채우기 동작은 훅으로 분리 — 이 컴포넌트는 화면과 상호작용 연결만 맡는다
+  // 정렬 동작은 훅으로 분리 — 이 컴포넌트는 화면과 상호작용 연결만 맡는다
   const { isSorting, handleSort } = useDaySort(selectedDate, currentPlaces);
-  const { isGenerating, generateProgress, handleGenerate } = useAutoFill();
 
   const newPlaceId = useNewPlaceHighlight(currentPlaces, isAllView);
 
@@ -106,7 +103,7 @@ const PlanContainer = ({ isCollapsed, onCollapse, onOpenTripSetup }: PlanContain
         <div className="absolute inset-0 bg-white/75 dark:bg-black/60 flex flex-col items-center justify-center z-10 gap-3">
           <div className="w-9 h-9 border-4 border-[#DBEAFE] dark:border-[#1e3a5f] border-t-[#2563EB] rounded-full animate-spin" />
           <span className="text-sm font-bold text-[#2563EB] dark:text-[#60A5FA]">
-            {isSorting ? 'AI 정렬 중...' : isGenerating ? (generateProgress ?? 'AI 일정 생성 중...') : 'AI가 일정을 만드는 중...'}
+            {isSorting ? 'AI 정렬 중...' : 'AI가 일정을 만드는 중...'}
           </span>
         </div>
       )}
@@ -147,7 +144,7 @@ const PlanContainer = ({ isCollapsed, onCollapse, onOpenTripSetup }: PlanContain
       </HoursWarningContext.Provider>
 
       {/* FAB: AI 정렬 — 날짜 선택 + 일반 장소 2개 이상 + 작업 중이 아닐 때만 표시 */}
-      {canSortSelectedDay && !isSorting && !isGenerating && (
+      {canSortSelectedDay && !isSorting && (
         <button
           onClick={handleSort}
           title="AI 자동 정렬"
@@ -158,13 +155,10 @@ const PlanContainer = ({ isCollapsed, onCollapse, onOpenTripSetup }: PlanContain
         </button>
       )}
 
-      {/* FAB: AI 일정 자동생성 — 빈 날짜가 있고 현재 날짜를 정렬할 수 없을 때 표시 */}
-      {hasEmptyNormalDay && !canSortSelectedDay && !isGenerating && !isSorting && (
+      {/* FAB: 빈 날 채우기 — 생성은 AI 탭 챗봇 한 곳이 맡는다(진행·취소·결과가 대화에 남는다) */}
+      {hasEmptyNormalDay && !canSortSelectedDay && !isSorting && (
         <button
-          onClick={() => {
-            setDayCities({});
-            setShowCityInput(true);
-          }}
+          onClick={onAutoFill}
           title="AI로 일정 채우기"
           className="absolute bottom-16 right-4 w-auto px-4 h-12 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] dark:bg-[#2563EB] dark:hover:bg-[#2563EB] active:scale-[0.97] text-white text-sm font-bold shadow-xl flex items-center gap-2 transition-press cursor-pointer z-10"
           style={{ boxShadow: '0 4px 20px rgba(37,99,235,0.35)' }}
@@ -172,17 +166,6 @@ const PlanContainer = ({ isCollapsed, onCollapse, onOpenTripSetup }: PlanContain
           <Sparkles size={16} />
           AI로 채우기
         </button>
-      )}
-
-      {/* 날짜별 도시 입력 모달 */}
-      {showCityInput && (
-        <CityInputModal
-          onClose={() => setShowCityInput(false)}
-          onGenerate={() => {
-            setShowCityInput(false);
-            void handleGenerate();
-          }}
-        />
       )}
 
       {/* 하단 버튼 — 날짜가 없으면 누를 게 없으므로 통째로 숨긴다 */}
@@ -225,7 +208,6 @@ const PlanContainer = ({ isCollapsed, onCollapse, onOpenTripSetup }: PlanContain
 
       {/* 장소 상세 패널 */}
       {detailPlace && <PlaceDetailContainer />}
-
 
       {/* 슬롯 개별 변경 모달 */}
       {slotEdit && (

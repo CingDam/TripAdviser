@@ -72,6 +72,16 @@ export default function PlanPageClient({ initialQuery, initialCenter, editPlanNu
     }
   };
 
+  // 'AI로 채우기' — 생성은 챗봇 한 곳이 맡는다. 도시를 모르면 생성할 수 없으니 도시 단계부터 연다
+  const handleAutoFill = () => {
+    if (!tripCity) {
+      setSettingsStep(SETUP_STEP.city);
+      return;
+    }
+    usePlanStore.getState().setPendingAutoGenerate(true);
+    setActiveTab('ai');
+  };
+
   const handleSetupFinish = (how: SetupFinish) => {
     // 새 일정이다 — 새로고침으로 남은 같은 도시의 예전 대화가 챗봇에 되살아나지 않게 비운다
     clearAllChatSessions();
@@ -102,7 +112,7 @@ export default function PlanPageClient({ initialQuery, initialCenter, editPlanNu
     <div className="flex flex-col lg:flex-row w-full h-full bg-gray-50 dark:bg-[#252527]">
       {/* 화면에는 패널 제목들이 있지만 페이지 전체 제목이 없어 화면낭독기용 h1만 둔다 */}
       <h1 className="sr-only">{editPlanNum ? '여행 일정 수정' : '여행 일정 만들기'}</h1>
-      {editPlanNum && <PlanEditLoader planNum={editPlanNum} />}
+      {editPlanNum && <PlanEditLoader planNum={editPlanNum} onCity={setCityChoice} />}
 
       {!setupDone && (
         <div className="flex-1 min-h-0">
@@ -136,7 +146,7 @@ export default function PlanPageClient({ initialQuery, initialCenter, editPlanNu
             </div>
             {/* 접힌 상태에서 lg:w-10, 펼쳐진 상태에서 lg:w-[20%] — 모바일은 항상 inset-0 fullscreen */}
             <div className={`${panelClass(activeTab === 'plan')} ${isPlanCollapsed ? 'lg:w-10' : 'lg:w-[20%] lg:min-w-[280px]'} lg:flex-shrink-0 lg:transition-[width,min-width] lg:duration-300 lg:motion-reduce:transition-none`}>
-              <PlanContainer isCollapsed={isPlanCollapsed} onCollapse={setIsPlanCollapsed} onOpenTripSetup={() => setSettingsStep(SETUP_STEP.transport)} />
+              <PlanContainer isCollapsed={isPlanCollapsed} onCollapse={setIsPlanCollapsed} onOpenTripSetup={() => setSettingsStep(SETUP_STEP.transport)} onAutoFill={handleAutoFill} />
             </div>
             <div className={`${panelClass(activeTab === 'map')} lg:flex-1 lg:min-w-0`}>
               <MapContainer initialCenter={tripCenter} initialQuery={tripQuery} />

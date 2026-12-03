@@ -5,7 +5,7 @@ import { sortDayPlaces } from '@/utils/aiSort';
 import { arrangeWithSlots } from '@/utils/slotLayout';
 import { insertTransitStops } from '@/utils/transitStops';
 
-// 선택한 날의 일반 장소 AI 정렬 + 하차역 넣기 — 챗봇 생성·'AI로 채우기'와 같은 순서(정렬 → 역)를 쓴다.
+// 선택한 날의 일반 장소 AI 정렬 + 하차역 넣기 — 챗봇 생성과 같은 순서(정렬 → 역)를 쓴다.
 // 슬롯(호텔·공항)은 정렬 대상이 아니고 제자리에 다시 붙인다
 export function useDaySort(selectedDate: string, dayPlaces: GooglePlace[]) {
   const dayPlans       = usePlanStore((s) => s.dayPlans);

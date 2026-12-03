@@ -130,7 +130,7 @@ const PlaceItem = ({
       </div>
 
       {/* 오른쪽: 카드 */}
-      <div className={`flex-1 min-w-0 ${isLast ? 'pb-2' : 'pb-4'}`}>
+      <div className={`group/item flex-1 min-w-0 ${isLast ? 'pb-2' : 'pb-4'}`}>
         <div
           className="flex gap-2.5 items-start cursor-pointer group"
           onClick={() => setDetailPlace(place)}
@@ -201,6 +201,7 @@ const PlaceItem = ({
           <button
             type="button"
             onClick={() => onMemoChange && setEditingMemo(true)}
+            title="눌러서 메모 고치기"
             className="mt-1.5 w-full flex items-start gap-1.5 rounded-xl bg-amber-50 dark:bg-amber-400/10 px-2.5 py-1.5 text-left text-xs leading-relaxed text-amber-900 dark:text-amber-100 cursor-pointer"
           >
             <StickyNote size={12} className="mt-[3px] shrink-0" aria-hidden />
@@ -211,22 +212,24 @@ const PlaceItem = ({
           <MemoEditor initial={place.memo ?? ''} onSave={onMemoChange} onClose={() => setEditingMemo(false)} />
         )}
 
-        {/* 삭제 · 메모 버튼 */}
-        <div className="mt-1.5 flex gap-1.5">
+        {/* 삭제 · 메모 버튼 — 마우스가 있는 기기에선 카드에 올리거나 키보드로 들어왔을 때만 보인다(목록이 버튼으로 시끄럽지 않게).
+            터치 기기는 호버가 없어 늘 보인다. 자리는 남겨 둬 나타날 때 목록이 밀리지 않는다 */}
+        <div className="mt-1.5 flex gap-1.5 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/item:opacity-100 [@media(hover:hover)]:group-focus-within/item:opacity-100">
           <button
             onClick={onRemove}
             className="text-[11px] px-2 py-0.5 rounded-lg border border-gray-200 dark:border-white/10 text-gray-500 dark:text-white/55 hover:border-red-200 dark:hover:border-red-500/40 hover:text-red-400 transition-colors cursor-pointer"
           >
             삭제
           </button>
-          {onMemoChange && !editingMemo && (
+          {/* 메모가 있으면 메모 칸을 눌러 고친다 — '메모 수정' 버튼은 따로 두지 않는다 */}
+          {onMemoChange && !editingMemo && !place.memo && (
             <button
               type="button"
               onClick={() => setEditingMemo(true)}
               className="flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-lg border border-gray-200 dark:border-white/10 text-gray-500 dark:text-white/55 hover:border-[#93C5FD] hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors cursor-pointer"
             >
               <StickyNote size={11} aria-hidden />
-              {place.memo ? '메모 수정' : '메모'}
+              메모
             </button>
           )}
         </div>

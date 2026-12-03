@@ -1,7 +1,7 @@
 import { nestApi } from '@/config/api.config';
 import { GooglePlace } from '@/store/usePlanStore';
 
-// 일정 구간마다 하차역을 넣는 공용 로직 — 챗봇 일정 생성과 일정 탭 'AI로 채우기'가 같은 기준을 쓴다.
+// 일정 구간마다 하차역을 넣는 공용 로직 — 챗봇 일정 생성(일정 탭 'AI로 채우기'도 챗봇이 맡는다)과 정렬 버튼이 같은 기준을 쓴다.
 // ai-server의 이동수단 판단(transit_service.infer_transit_modes)도 같은 거리·도보시간 기준이다.
 
 // 직선거리는 강·산 우회를 반영하지 못해 역 삽입 판단이 부정확하다 — 이중 임계값으로 구간을 나눈다
