@@ -1,5 +1,6 @@
 import HeroBanner from '@/components/main/HeroBanner';
 import HowItWorks from '@/components/main/HowItWorks';
+import LatestUpdate from '@/components/main/LatestUpdate';
 import PopularCities from '@/components/main/PopularCities';
 import ExchangeRate from '@/components/main/ExchangeRate';
 import Community from '@/components/main/Community';
@@ -16,6 +17,8 @@ export default async function Home() {
 
   return (
     <>
+      {/* 새 소식은 첫 화면 맨 위 — 첫 화면(히어로)이 화면보다 길어 아래에 두면 스크롤해야 보인다 */}
+      <LatestUpdate />
       <HeroBanner photoCity={photoCity} />
       <HowItWorks />
       <PopularCities cities={cities} />

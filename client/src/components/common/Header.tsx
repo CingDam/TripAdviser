@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
-import { Globe, Menu, X, Sun, Moon, UserCircle, LogOut, Bell, Heart, MessageSquare, ShieldCheck } from 'lucide-react';
+import { Globe, Menu, X, Sun, Moon, UserCircle, LogOut, Bell, Heart, MessageSquare, ShieldCheck, ChevronRight } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { useTheme } from './ThemeProvider';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -322,20 +322,25 @@ export const Header = () => {
               </Link>
             </div>
           )}
-          <div className="px-2.5 pb-2.5 flex gap-2 border-t border-[#DBEAFE]/50 dark:border-white/8 pt-2">
+          <div className={`px-2.5 pb-2.5 flex gap-2 border-t border-[#DBEAFE]/50 dark:border-white/8 pt-2 ${isLoggedIn ? 'flex-col' : ''}`}>
             {!mounted ? null : isLoggedIn ? (
               <>
+                {/* 계정 행 — 이메일만 있으면 눌러서 어디로 가는지 알 수 없어 '마이페이지'를 제목으로, 이메일은 보조로 둔다 */}
                 <Link
                   href="/mypage"
                   onClick={() => setMenuOpen(false)}
-                  className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm text-[#0f172a]/65 dark:text-white/55 hover:text-[#0f172a] dark:hover:text-white hover:bg-[#EFF6FF] dark:hover:bg-white/8 transition-colors"
+                  className="flex items-center gap-3 px-3 min-h-14 rounded-xl hover:bg-[#EFF6FF] dark:hover:bg-white/8 transition-colors group"
                 >
-                  <UserCircle size={15} />
-                  {userEmail}
+                  <UserCircle size={22} className="flex-shrink-0 text-[#2563EB] dark:text-[#60A5FA]" />
+                  <span className="flex-1 min-w-0">
+                    <span className="block text-sm font-semibold text-[#0f172a] dark:text-white/90">마이페이지</span>
+                    <span className="block text-xs text-[#0f172a]/65 dark:text-white/55 truncate">{userEmail} · 내 일정·프로필</span>
+                  </span>
+                  <ChevronRight size={16} className="flex-shrink-0 text-[#0f172a]/65 dark:text-white/55 group-hover:text-[#2563EB] dark:group-hover:text-[#60A5FA]" />
                 </Link>
                 <button
                   onClick={() => { setMenuOpen(false); handleLogout(); }}
-                  className="flex-1 py-2.5 text-center rounded-xl text-sm font-semibold border border-[#DBEAFE] dark:border-white/10 text-red-400 hover:border-red-300 dark:hover:border-red-500/40 transition-colors cursor-pointer"
+                  className="min-h-11 py-2.5 text-center rounded-xl text-sm font-semibold border border-[#DBEAFE] dark:border-white/10 text-red-500 dark:text-red-400 hover:border-red-300 dark:hover:border-red-500/40 transition-colors cursor-pointer"
                 >
                   로그아웃
                 </button>

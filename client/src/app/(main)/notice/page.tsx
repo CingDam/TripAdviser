@@ -1,10 +1,8 @@
 import type { Metadata } from 'next';
 import { InfoPage } from '@/components/info/InfoPage';
+import { NOTICES } from '@/lib/notices';
 
 export const metadata: Metadata = { title: '공지사항 | Planit' };
-
-// 공지 데이터 — 공지 게시판(백엔드)이 생기기 전까지 여기에 직접 추가한다. 최신이 위로
-const NOTICES: { date: string; title: string; body: string }[] = [];
 
 export default function NoticePage() {
   return (
