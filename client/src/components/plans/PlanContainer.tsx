@@ -3,7 +3,6 @@ import { HoursWarningContext } from './hoursWarningContext';
 import { usePlanWarnings } from './hooks/usePlanWarnings';
 import { useNewPlaceHighlight } from './hooks/useNewPlaceHighlight';
 import { useState, useMemo, ComponentProps } from 'react'
-import { useRouter } from 'next/navigation'
 import { ClipboardList, Sparkles, ChevronRight, Settings2, Hourglass } from 'lucide-react'
 import usePlanStore, { GooglePlace } from '@/store/usePlanStore'
 import PlaceDetailContainer from './PlaceDetailContainer'
@@ -28,12 +27,11 @@ interface PlanContainerProps {
 const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
   const dayPlans             = usePlanStore((s) => s.dayPlans);
   const selectedDate         = usePlanStore((s) => s.selectedDate);
-  const fullReset            = usePlanStore((s) => s.fullReset);
+  const markSaved            = usePlanStore((s) => s.markSaved);
   const detailPlace          = usePlanStore((s) => s.detailPlace);
   const setDayCities         = usePlanStore((s) => s.setDayCities);
   const aiBusy               = usePlanStore((s) => s.aiBusy);
 
-  const router = useRouter();
   const [showSaveModal, setShowSaveModal] = useState(false);
   const [showTripSetup, setShowTripSetup] = useState(false);
   const [showClearConfirm, setShowClearConfirm] = useState(false);
@@ -237,10 +235,13 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
       {showSaveModal && (
         <SavePlanModal
           onClose={() => setShowSaveModal(false)}
-          onSaved={() => {
+          onSaved={(meta) => {
             setShowSaveModal(false);
-            fullReset();
-            router.push('/mypage');
+            // 저장 뒤에도 편집을 이어 간다 — 다음 저장은 수정(PUT)이 된다
+            markSaved(meta.planNum, meta.planName, meta.isPublic, meta.cityNum);
+            // 새로고침해도 이 일정을 다시 열도록 주소만 ?edit=로 바꾼다. router.replace는 편집 로더를 다시 돌려
+            // DB 값으로 덮어써 화면 전용 정보(시간대·이동수단·카테고리)가 사라지므로 history로만 바꾼다
+            window.history.replaceState(window.history.state, '', `/plan?edit=${meta.planNum}`);
           }}
         />
       )}

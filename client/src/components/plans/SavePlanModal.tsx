@@ -15,10 +15,21 @@ interface CityOption {
   country: string;
 }
 
+// 저장된 일정 정보 — 저장 뒤에도 편집 화면에 머무르며 다음 저장을 수정(PUT)으로 이어 가는 데 쓴다
+export interface SavedPlanMeta {
+  planNum: number;
+  planName: string;
+  isPublic: boolean;
+  cityNum: number | null;
+}
+
 interface SavePlanModalProps {
   onClose: () => void;
-  onSaved: () => void;
+  onSaved: (meta: SavedPlanMeta) => void;
 }
+
+// POST·PUT /plan/.../full 응답 중 쓰는 부분 — 직접 입력한 새 도시는 서버가 만든 cityNum을 여기서 받는다
+type SavePlanResponse = { planNum: number; city?: { cityNum: number } | null };
 
 // Zustand DayPlan 배열을 서버 SavePlanDto.dayPlans 형태로 변환
 function buildDayPlanItems(dayPlans: DayPlan[]) {
@@ -141,14 +152,17 @@ const SavePlanModal = ({ onClose, onSaved }: SavePlanModalProps) => {
         dayPlans: buildDayPlanItems(dayPlans),
       };
 
-      if (isEditMode) {
-        await nestApi.put(`/plan/${currentPlanNum}/full`, body);
-        show('일정이 수정되었습니다!', 'success');
-      } else {
-        await nestApi.post('/plan/full', body);
-        show('일정이 저장되었습니다!', 'success');
-      }
-      onSaved();
+      const res = isEditMode
+        ? await nestApi.put<SavePlanResponse>(`/plan/${currentPlanNum}/full`, body)
+        : await nestApi.post<SavePlanResponse>('/plan/full', body);
+      show(isEditMode ? '일정이 수정되었습니다!' : '일정이 저장되었습니다!', 'success');
+      onSaved({
+        planNum: res.data.planNum,
+        planName: body.planName,
+        isPublic,
+        // 응답에 도시가 없으면 고른 값 유지 — null로 두면 다음 저장 때 도시가 지워진다
+        cityNum: res.data.city?.cityNum ?? cityNum,
+      });
     } catch {
       show(`${isEditMode ? '수정' : '저장'}에 실패했습니다. 다시 시도해주세요.`, 'error');
     } finally {

@@ -153,6 +153,11 @@ interface PlanState {
   currentEndDate: string | null;
   // 저장된 일정 데이터를 에디터에 로드 — SavedDayPlanItem[]을 DayPlan[]으로 변환
   loadPlanData: (planNum: number, planName: string, isPublic: boolean, items: SavedDayPlanItem[], cityNum?: number | null) => void;
+  // 마지막으로 저장(또는 불러온) 시점의 dayPlans — 같은 참조면 그 뒤로 바뀐 게 없다는 뜻(스토어는 바꿀 때마다 새 배열을 만든다).
+  // 이탈 경고를 '저장 안 한 변경이 있을 때'만 띄우는 데 쓴다
+  savedDayPlans: DayPlan[] | null;
+  // 저장 직후 편집 화면에 머무를 때 — 다음 저장이 수정(PUT)이 되도록 일정 번호·이름·도시를 기록한다
+  markSaved: (planNum: number, planName: string, isPublic: boolean, cityNum: number | null) => void;
 
   // 여행 공항/호텔 설정
   tripConfig: TripConfig;
@@ -309,6 +314,7 @@ const usePlanStore = create<PlanState>((set) => ({
     currentCityNum: null,
     currentStartDate: null,
     currentEndDate: null,
+    savedDayPlans: null,
     tripConfig: { hotel: null, airportDepart: null, airportArrive: null, arrivalTime: null, departureTime: null, budget: null, useCar: true },
   })),
 
@@ -318,6 +324,14 @@ const usePlanStore = create<PlanState>((set) => ({
   currentCityNum: null,
   currentStartDate: null,
   currentEndDate: null,
+  savedDayPlans: null,
+  markSaved: (planNum, planName, isPublic, cityNum) => set((state) => ({
+    currentPlanNum: planNum,
+    currentPlanName: planName,
+    currentIsPublic: isPublic,
+    currentCityNum: cityNum,
+    savedDayPlans: state.dayPlans,
+  })),
 
   tripConfig: { hotel: null, airportDepart: null, airportArrive: null, arrivalTime: null, departureTime: null, budget: null, useCar: true },
   setTripConfig: (config) => set({ tripConfig: config }),
@@ -412,6 +426,7 @@ const usePlanStore = create<PlanState>((set) => ({
       currentStartDate: startDate,
       currentEndDate: endDate,
       dayPlans,
+      savedDayPlans: dayPlans,
       selectedDate: dayPlans[0]?.date ?? '',
     });
   },

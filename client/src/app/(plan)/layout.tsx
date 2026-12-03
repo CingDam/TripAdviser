@@ -43,14 +43,15 @@ const ExitConfirmModal = ({
 export default function PlanLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const dayPlans = usePlanStore((s) => s.dayPlans);
+  const savedDayPlans = usePlanStore((s) => s.savedDayPlans);
   const showExitGuard = usePlanStore((s) => s.showExitGuard);
   const setShowExitGuard = usePlanStore((s) => s.setShowExitGuard);
   const fullReset = usePlanStore((s) => s.fullReset);
 
   // ref로 최신 dayPlans 값 참조 — popstate 핸들러 클로저 재생성 없이 최신 상태 조회
-  // 날짜만 설정된 경우도 포함 — 플랜 페이지를 떠날 때 항상 초기화 확인
+  // 날짜만 설정된 경우도 포함 — 단, 저장한 뒤 바뀐 게 없으면(같은 참조) 잃을 것이 없으니 묻지 않는다
   const hasPlanDataRef = useRef(false);
-  hasPlanDataRef.current = dayPlans.length > 0;
+  hasPlanDataRef.current = dayPlans.length > 0 && dayPlans !== savedDayPlans;
 
   // 레이아웃 언마운트 시 항상 fullReset — 이탈 경로(로고·뒤로가기·가드 확인)와 무관하게 상태 정리
   // 챗봇 대화도 함께 정리 — sessionStorage는 탭이 살아있는 한 유지돼 재진입 시 이전 대화가 복원되던 문제
