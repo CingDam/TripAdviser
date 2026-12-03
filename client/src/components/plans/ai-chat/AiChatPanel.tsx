@@ -1,6 +1,6 @@
 'use client';
 import { useState, useRef, useEffect } from 'react';
-import { X, Send, Sparkles, RotateCcw, History, Wand2 } from 'lucide-react';
+import { X, Send, Sparkles, RotateCcw, History, Wand2, Settings2 } from 'lucide-react';
 import usePlanStore from '@/store/usePlanStore';
 import { nowHHMM, GenerateAction } from './types';
 import { buildContextChips } from './utils/chips';
@@ -14,6 +14,8 @@ import ActionCard from './ActionCard';
 // 부모(데스크톱 LeftPanel AI 탭 / 모바일 하단 AI 탭)가 표시 영역을 결정 — 패널은 항상 열린 상태
 interface Props {
   city: string;
+  // 여행 설정 창 열기 — 모바일 AI 탭에서만 넘긴다(데스크톱은 좌측 패널 위에 같은 버튼이 늘 보인다)
+  onOpenSettings?: () => void;
 }
 
 // 스크롤이 바닥에서 이 거리(px) 안이면 '바닥에 붙어 있다'고 보고 자동 스크롤을 따라가게 한다
@@ -92,7 +94,7 @@ function GenerateCard({ generate, disabled, onConfirm, onCancel }: {
   );
 }
 
-export default function AiChatPanel({ city }: Props) {
+export default function AiChatPanel({ city, onOpenSettings }: Props) {
   const [historyCollapsed, setHistoryCollapsed] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -229,6 +231,17 @@ export default function AiChatPanel({ city }: Props) {
           </div>
         </div>
         <div className="flex items-center gap-0.5">
+          {onOpenSettings && (
+            <button
+              onClick={onOpenSettings}
+              disabled={aiBusy}
+              className="w-8 h-8 rounded-lg hover:bg-[#EFF6FF] dark:hover:bg-white/[0.06] flex items-center justify-center transition-colors cursor-pointer text-[#0f172a]/65 hover:text-[#2563EB] dark:text-zinc-400 dark:hover:text-zinc-100 disabled:opacity-40 disabled:cursor-not-allowed"
+              aria-label="여행 설정"
+              title="여행 설정"
+            >
+              <Settings2 size={15} strokeWidth={2} />
+            </button>
+          )}
           {messages.length >= 3 && (
             <button
               onClick={() => setHistoryCollapsed((v) => !v)}

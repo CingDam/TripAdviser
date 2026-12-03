@@ -142,7 +142,7 @@ export default function PlanPageClient({ initialQuery, initialCenter, editPlanNu
             {/* AI 탭 — 모바일 전용. 데스크톱에서는 좌측 패널의 AI 탭으로 접근 */}
             {!isDesktop && (
               <div className={panelClass(activeTab === 'ai')}>
-                <AiChatPanel key={tripCity ?? ''} city={tripCity ?? ''} />
+                <AiChatPanel key={tripCity ?? ''} city={tripCity ?? ''} onOpenSettings={() => setShowSettings(true)} />
               </div>
             )}
           </div>
