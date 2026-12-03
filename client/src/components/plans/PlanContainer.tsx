@@ -3,6 +3,7 @@ import { HoursWarningContext } from './hoursWarningContext';
 import { usePlanWarnings } from './hooks/usePlanWarnings';
 import { useNewPlaceHighlight } from './hooks/useNewPlaceHighlight';
 import { useState, useMemo, ComponentProps } from 'react'
+import { useRouter } from 'next/navigation'
 import { ClipboardList, Sparkles, ChevronRight, Settings2, Hourglass } from 'lucide-react'
 import usePlanStore, { GooglePlace } from '@/store/usePlanStore'
 import PlaceDetailContainer from './PlaceDetailContainer'
@@ -17,6 +18,7 @@ import AllDaysPlaceList from './AllDaysPlaceList'
 import DayPlaceList from './DayPlaceList'
 import CityInputModal from './CityInputModal'
 import ClearConfirmModal from './ClearConfirmModal'
+import SavedChoiceModal from './SavedChoiceModal'
 import Button from '@/components/common/Button'
 
 interface PlanContainerProps {
@@ -28,11 +30,15 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
   const dayPlans             = usePlanStore((s) => s.dayPlans);
   const selectedDate         = usePlanStore((s) => s.selectedDate);
   const markSaved            = usePlanStore((s) => s.markSaved);
+  const fullReset            = usePlanStore((s) => s.fullReset);
   const detailPlace          = usePlanStore((s) => s.detailPlace);
   const setDayCities         = usePlanStore((s) => s.setDayCities);
   const aiBusy               = usePlanStore((s) => s.aiBusy);
 
+  const router = useRouter();
   const [showSaveModal, setShowSaveModal] = useState(false);
+  // 저장 직후 '계속 편집 / 마이페이지로' 선택 창
+  const [showSavedChoice, setShowSavedChoice] = useState(false);
   const [showTripSetup, setShowTripSetup] = useState(false);
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [showCityInput, setShowCityInput] = useState(false);
@@ -242,6 +248,19 @@ const PlanContainer = ({ isCollapsed, onCollapse }: PlanContainerProps) => {
             // 새로고침해도 이 일정을 다시 열도록 주소만 ?edit=로 바꾼다. router.replace는 편집 로더를 다시 돌려
             // DB 값으로 덮어써 화면 전용 정보(시간대·이동수단·카테고리)가 사라지므로 history로만 바꾼다
             window.history.replaceState(window.history.state, '', `/plan?edit=${meta.planNum}`);
+            setShowSavedChoice(true);
+          }}
+        />
+      )}
+
+      {/* 저장 후 이어서 편집할지 묻는 창 */}
+      {showSavedChoice && (
+        <SavedChoiceModal
+          onStay={() => setShowSavedChoice(false)}
+          onLeave={() => {
+            // 방금 저장해 잃을 것이 없다 — 이탈 확인 없이 정리하고 이동
+            fullReset();
+            router.push('/mypage');
           }}
         />
       )}
