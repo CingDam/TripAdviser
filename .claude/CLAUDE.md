@@ -43,7 +43,7 @@ ai-server/  FastAPI + Gemini 2.5 (챗봇 Agent: tool=Flash·답변=Pro 하이브
 | `frontend/` | `react-nextjs` · `tailwind` · `shared-components` · `timing` · `ui-ux` · `rendering-strategy` |
 | `server/` | `nestjs` · `database` · `crud` · `transaction` · `websocket-chat` · `testing-jest` |
 | `ai-server/` | `python` · `testing-pytest` |
-| `common/` | `comments` · `typescript` · `verify` · `testing` · `gc` · `session` · `security` · `git-workflow` · `railway` · `harness` |
+| `common/` | `comments` · `typescript` · `verify` · `testing` · `gc` · `session` · `security` · `git-workflow` · `railway` · `harness` · `troubleshoot`(증상 색인 — 막히면 오류 문자열로 grep) |
 
 ## Harness Workflow
 

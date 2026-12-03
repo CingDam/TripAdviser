@@ -48,6 +48,13 @@ chore:   빌드·설정·의존성
 - 여러 작업을 묶어서 커밋하지 않는다 — 되돌리기와 리뷰가 어려워진다
 - 커밋 전 `verify.md` 체크리스트를 확인한다 (console.log, any 타입 등)
 - `Co-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>` 트레일러를 포함한다
+- 이번 작업에서 **실제로 참고해 판단에 쓴** rules 절을 `Rules-Used:` 트레일러로 남긴다(없으면 생략). 읽기만 하고 안 쓴 절은 빼고, `파일#절` 형식으로 쉼표 구분
+  ```
+  Rules-Used: ai-server/python.md#서명, common/troubleshoot.md
+  ```
+  `Co-Authored-By`와 같은 마지막 블록에 빈 줄 없이 붙인다 — 사이에 빈 줄이 있으면 git이 트레일러로 인식하지 못한다.
+  집계(Git Bash): `git log --format='%(trailers:key=Rules-Used,valueonly)' | grep -v '^$' | tr ',' '\n' | sed 's/^ *//' | sort | uniq -c | sort -rn`
+  — 로그 JSON(`.claude/logs/`)은 gitignore라 작업 폴더마다 흩어지므로, 공유되는 기록은 커밋 트레일러로 둔다
 
 ### 여러 줄 메시지는 파일(`-F`)로 — here-string `@'...'@` 금지
 

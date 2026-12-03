@@ -13,12 +13,15 @@
 | 버튼·모달·드래그 등 움직임과 마감 | `emil-design-eng` | skill | `.claude/skills/` (외부) |
 | 디자인 점검, 남은 AI 티 찾기 | `impeccable` (`audit`) | skill | `.claude/skills/` (외부, 자동 훅 미사용) |
 | 작업 완료 (커밋 직전 로그 기록) | `session-log` | skill | `.claude/skills/` |
+| 같은 오류 두 번째, 원인 모를 오류·로그, 배포 후 장애 로그 | `common/troubleshoot.md` (증상 색인) | rules | 오류 문자열로 grep → 볼 곳 Read |
 
 ## 원칙
 
 - agent/skill은 `rules/`를 **참조**한다 — 규칙 원문은 rules에만 두고 중복 서술하지 않는다 (`gc.md`)
 - 테스트는 `common/testing.md`(판단 기준) + `server/testing-jest.md`·`ai-server/testing-pytest.md`(작성 패턴) 참조
 - `.claude/rules/`는 자동 로드되지 않는다. 필요할 때 Read로 직접 열어야 컨텍스트에 들어온다 — 폴더 위치(common/·frontend/ 등)는 로드 비용과 무관하다
+- 작업 시작 때만 읽지 않는다 — 막히면 그 순간 `troubleshoot.md`로 다시 찾는다. 처음 읽은 규칙만으로는 중간에 생긴 문제를 못 잡는다
+- 실제로 참고한 rules 절은 커밋 트레일러 `Rules-Used:`로 남긴다(`git-workflow.md`) — 자주 쓰이는 규칙과 안 쓰이는 규칙을 가려 정리하는 근거
 
 ## 자동 감독 (settings.json hooks)
 
