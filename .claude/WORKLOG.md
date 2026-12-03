@@ -1,9 +1,11 @@
 # Work Log
 
 > 세션 시작: 2026-04-16
-> 마지막 업데이트: 2026-12-03 17:56
+> 마지막 업데이트: 2026-12-03 17:58
 
 ## 기능 목록
+
+- [x] 챗봇 답변 추론 low (2026-12-03) — 3.8-flash 기본 추론이 tool 없는 질문에도 첫 글자까지 13초·출력 3,700토큰. agent_reply_thinking_level=low로 지연·출력 비용 축소. 배포 후 턴 기록 llm ms·tokens out으로 확인
 
 - [x] 챗봇 두 번째 질문부터 422 (2026-12-03) — 답변이 1,000자를 넘자 history 상한(ChatHistory.text 1000)에 걸려 요청 전체 거부. ai-server는 잘라서 받고(clip), 클라이언트도 기록 1,000자·질문 500자로 맞춰 보냄. Nest DTO는 history 안쪽을 검사하지 않음(@ValidateNested 없음)
 
