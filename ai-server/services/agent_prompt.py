@@ -156,7 +156,7 @@ async def _summarize_old_history(old_turns: list, llm: ChatGoogleGenerativeAI) -
     )
     try:
         response = await llm.ainvoke([HumanMessage(content=prompt)])
-        summary = response.content if hasattr(response, "content") else ""
+        summary = response.text
         if not isinstance(summary, str):
             summary = str(summary)
         return summary.strip()

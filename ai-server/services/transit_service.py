@@ -92,7 +92,7 @@ async def estimate_transit_modes(ordered_places: list[Place], use_car: bool = Tr
             "places": _serialize_for_prompt(ordered_places),
             "car_rule": "" if use_car else NO_CAR_RULE,
         })
-        raw = response.content if hasattr(response, "content") else str(response)
+        raw = response.text
         parsed = _extract_json(raw)
     except Exception as e:
         # quota는 운영 가시성을 위해 경고로, 그 외는 info — 어느 쪽이든 배지만 누락하고 정렬은 산다

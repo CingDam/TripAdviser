@@ -58,6 +58,22 @@ ChatGoogleGenerativeAI(
 원인: thinking_budget을 지정하지 않으면 Gemini가 추론 토큰을 동적으로 생성하는데,
 순열 탐색이 필요한 작업(동선 최적화 등)에서 이 양이 급증해 request_timeout을 초과한다.
 
+### tool 호출 대화는 thought_signature를 되돌려 줘야 한다 — langchain-google-genai 4.x 유지
+
+Gemini 3 계열은 대화 기록의 functionCall에 서명이 없으면 400으로 거부한다
+(`Function call is missing a thought_signature`). 2.x 래퍼는 서명을 버려서 tool을 한 번 부른 뒤
+다음 호출에서 챗봇이 통째로 실패했다(2026-12-03 운영). 4.x는 서명을 보존하고, 다른 모델이 만든
+호출처럼 서명이 없으면 Gemini 3에 한해 임시 서명을 채운다. `requirements.txt`를 2.x로 내리지 않는다.
+
+4.x는 서명이 붙거나 Gemini 3이면 `content`를 **블록 목록**으로 준다 — 응답 글자는 `.text`로 읽는다.
+
+```python
+# X — content가 list면 json 파싱·스트리밍이 깨진다
+raw = response.content
+# O — 글자 블록만 이어 붙인 문자열 (thinking 블록 제외)
+raw = response.text          # 스트리밍도 chunk.text
+```
+
 ## 챗봇 tool 추가
 
 - tool 모듈 하나가 `TOOL = ToolSpec(schema, execute, label, summarize)`를 export하고 `services/tools/__init__.py`의 `TOOLS`에 한 줄 추가한다 — agent_service는 고치지 않는다

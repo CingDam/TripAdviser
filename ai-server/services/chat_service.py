@@ -286,7 +286,7 @@ async def chat(req: ChatRequest) -> ChatResponse:
     started_at = time.monotonic()
     try:
         response = await _chat_llm.ainvoke(all_msgs)
-        raw = response.content if hasattr(response, "content") else str(response)
+        raw = response.text
     except Exception as e:
         # 사용자에겐 사유별 안내만, 본문은 서버 로그에만 기록 (크레딧 소진 등 식별용)
         logger.error("채팅 LLM 호출 실패 — city:%s error_type:%s detail:%s", req.city, type(e).__name__, e)
@@ -378,7 +378,7 @@ async def select_transit(req: SelectTransitRequest) -> SelectTransitResponse:
     started_at = time.monotonic()
     try:
         response = await _gen_llm.ainvoke(prompt)
-        raw = response.content if hasattr(response, "content") else str(response)
+        raw = response.text
         parsed = _extract_json(raw)
         name = str(parsed.get("name", "")).strip()
         if not name:
@@ -424,7 +424,7 @@ async def generate(req: GenerateRequest) -> GenerateResponse:
             "must_visit_text": must_visit_text,
             "budget_text": budget_text,
         })
-        raw = response.content if hasattr(response, "content") else str(response)
+        raw = response.text
         parsed = _extract_json(raw)
     except json.JSONDecodeError:
         logger.error("일정 생성 파싱 실패 — city:%s", req.city)

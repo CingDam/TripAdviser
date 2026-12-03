@@ -184,7 +184,7 @@ async def agent_stream(req: ChatRequest) -> AsyncGenerator[str, None]:
                 reply_messages = messages + [_REPLY_TONE_NUDGE]
                 final_tokens: list[str] = []
                 async for chunk in reply_llm_with_tools.astream(reply_messages):
-                    token = chunk.content if hasattr(chunk, "content") else ""
+                    token = chunk.text
                     if isinstance(token, str) and token:
                         final_tokens.append(token)
                         yield _sse("token", text=token)
