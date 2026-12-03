@@ -5,6 +5,8 @@ import type { PickedCity } from "@/hook/useCityAutocomplete";
 
 // AI 자동정렬이 부여하는 이동수단 — ai-server VALID_TRANSIT_MODES와 동기화
 export type TransitMode = '도보' | '전철' | '버스' | '기차' | '차량';
+// 여행 속도 — ai-server가 하루 가용 시간을 정해 장소 수를 고른다(services/day_selector.PACES)
+export type TravelPace = 'relaxed' | 'normal' | 'packed';
 
 export interface GooglePlace {
   place_id: string;
@@ -165,6 +167,9 @@ interface PlanState {
   // 여행 스타일(STYLE_CHIPS의 value) — 새 일정 마법사에서 고르고 일정 화면 설정에서 바꾼다. 자동생성·챗봇 요청에 붙는다
   travelStyle: string | null;
   setTravelStyle: (style: string | null) => void;
+  // 교통·숙소(tripConfig)와 따로 둔다 — 거기 넣으면 속도만 바꿔도 날짜별 숙소·공항 칸을 다시 깐다
+  travelPace: TravelPace;
+  setTravelPace: (pace: TravelPace) => void;
   // 마법사의 'AI로 일정 만들기' — 일정 화면의 챗봇 패널이 마운트되면 한 번 읽고 끈 뒤 자동생성을 시작한다
   pendingAutoGenerate: boolean;
   setPendingAutoGenerate: (value: boolean) => void;
@@ -329,6 +334,7 @@ const usePlanStore = create<PlanState>((set) => ({
     currentEndDate: null,
     savedDayPlans: null,
     travelStyle: null,
+    travelPace: 'normal',
     pendingAutoGenerate: false,
     tripConfig: { hotel: null, airportDepart: null, airportArrive: null, arrivalTime: null, departureTime: null, budget: null, useCar: true },
   })),
@@ -350,6 +356,8 @@ const usePlanStore = create<PlanState>((set) => ({
 
   travelStyle: null,
   setTravelStyle: (style) => set({ travelStyle: style }),
+  travelPace: 'normal',
+  setTravelPace: (pace) => set({ travelPace: pace }),
   pendingAutoGenerate: false,
   setPendingAutoGenerate: (value) => set({ pendingAutoGenerate: value }),
 

@@ -1,5 +1,5 @@
 import { nestApi } from '@/config/api.config';
-import type { GooglePlace, DayPlan } from '@/store/usePlanStore';
+import usePlanStore, { type GooglePlace, type DayPlan } from '@/store/usePlanStore';
 import { relativeDayLabel } from '../types';
 import { insertTransitStops } from '@/utils/transitStops';
 import { sortDayPlaces } from '@/utils/aiSort';
@@ -12,6 +12,8 @@ export interface BudgetEstimate {
   over_budget: boolean;
   note: string;
 }
+
+type GeneratedPlace = { name: string; category: string; city?: string; reason: string };
 
 export async function runFullGenerate(
   city: string,
@@ -38,7 +40,8 @@ export async function runFullGenerate(
   const res = await nestApi.post<{
     city: string;
     // places[].city — 하루 안에서 도시가 바뀌는 날(교토 오후→오사카 저녁)의 장소별 도시
-    day_plans: { date: string; city?: string; places: { name: string; category: string; city?: string; reason: string }[] }[];
+    // reserves — ai-server가 시간 예산에 못 넣은 후보(점수 높은 순). 장소 확인에 실패한 자리를 채운다
+    day_plans: { date: string; city?: string; places: GeneratedPlace[]; reserves?: GeneratedPlace[] }[];
     budget_estimate?: BudgetEstimate | null;
   }>('/ai/generate', {
     city,
@@ -52,6 +55,8 @@ export async function runFullGenerate(
     ...(dates.length > 1 && departureTime ? { departure_time: departureTime } : {}),
     // 예산이 없으면 필드 자체를 보내지 않는다(ai-server는 0원을 거부)
     ...(budgetKrw ? { budget_krw: budgetKrw } : {}),
+    // 하루 장소 수는 ai-server가 이 속도와 장소 사이 거리로 정한다 — 호출 시점 값을 읽는다
+    pace: usePlanStore.getState().travelPace,
   }, { signal });
 
   let totalAdded = 0;
@@ -96,8 +101,15 @@ export async function runFullGenerate(
     const dayCityFallback = dayCityRaw.split('→')[0].split('(')[0].trim() || city;
     const resolvedPlaces: GooglePlace[] = [];
 
-    for (const place of dp.places) {
+    // 확인에 실패하거나 이미 넣은 곳이면 예비로 자리를 채운다 — 빠진 만큼 줄어 하루 장소가 6~7곳이 되던 문제.
+    // 같은 종류를 먼저 쓴다(식당이 빠지면 식당으로), 없으면 점수가 가장 높은 예비
+    const reserves = [...(dp.reserves ?? [])];
+    const queue = [...dp.places];
+    for (let i = 0; i < queue.length; i++) {
       if (signal?.aborted) break;
+      const place = queue[i];
+      let filled = false;
+      let notFound = false;
       try {
         // 장소별 도시(place.city)가 있으면 우선 — 하루 내 도시 전환 시 각 장소를 올바른 도시로 검색
         const resolveCity = place.city?.trim() || dayCityFallback;
@@ -114,13 +126,20 @@ export async function runFullGenerate(
           addPlaceToDayPlan(dp.date, gp);
           resolvedPlaces.push(gp);
           totalAdded++;
+          filled = true;
         } else {
-          totalFailed++;
+          notFound = true;
         }
       } catch {
         if (signal?.aborted) break; // 취소로 끊긴 요청은 실패로 세지 않는다
-        totalFailed++;
+        notFound = true;
       }
+      if (filled) continue;
+      const sameKind = reserves.findIndex((r) => r.category === place.category);
+      const next = reserves.splice(sameKind >= 0 ? sameKind : 0, 1)[0];
+      if (next) queue.push(next);
+      // 예비로 메웠으면 사용자에게는 빠진 게 없다 — 못 메운 것만 실패로 센다
+      else if (notFound) totalFailed++;
     }
     // 취소 — 이미 추가된 장소는 그대로 두고 교정·정렬 없이 종료
     if (signal?.aborted) break;

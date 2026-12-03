@@ -15,14 +15,15 @@ const CITY_RADIUS_KM = 80;
 // searchText locationBias.circle.radius는 Google이 최대 50,000m까지만 허용 — 초과 시 400.
 // 검증 반경(CITY_RADIUS_KM)과 분리: bias는 50km로 선호만 주고, 최종 폐기는 80km로 판정
 const BIAS_RADIUS_M = 50_000;
-// 공항·호텔·역 검색 결과 UI(PlaceSearch.tsx)는 이름·주소만 표시하고 rating을 안 띄운다 —
-// rating·userRatingCount를 빼 Basic 티어(무료·무제한)로 과금, Pro($32/1000) 회피
+// 공항·호텔·역 검색 결과 UI(PlaceSearch.tsx)는 이름·주소만 표시하고 rating을 안 띄운다.
+// 요금은 field mask로 정해진다 — displayName·formattedAddress·location은 Text Search **Pro** 필드라 무료가 아니다
+// (무료에 가까운 Essentials(IDs Only)는 places.id·places.name만 받을 때). rating을 더하면 더 비싼 등급이 되므로 뺀다
 const FIELD_MASK =
   'places.id,places.displayName,places.formattedAddress,places.location,places.types';
 const NEARBY_FIELD_MASK =
   'places.id,places.displayName,places.formattedAddress,places.location,places.types,places.rating,places.userRatingCount,places.priceLevel';
-// rating·userRatingCount를 빼면 Google이 Basic 티어(무료·무제한)로 과금 — resolve·transit은
-// 좌표/place_id만 쓰고 평점을 화면에 안 띄우므로 Pro 과금($32/1000)을 피한다
+// resolve·transit용 — 좌표·place_id만 쓰고 평점을 화면에 안 띄우므로 rating을 빼 Pro 등급에 머문다.
+// (예전 주석의 'Basic 무료'는 옛 가격 체계 기준이었다 — 2026-12 확인)
 const BASIC_FIELD_MASK =
   'places.id,places.displayName,places.formattedAddress,places.location,places.types';
 
@@ -83,8 +84,9 @@ const NEARBY_TYPE_MAP: Record<string, string[]> = {
 // 도시명이 사용자 자유 입력이라 키 공간이 무한한데, 기존 Map에는 TTL·상한이 없어
 // 오타·장난 입력까지 프로세스 메모리에 영구 적재됐다
 const GEOCODE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
-// resolve 결과 캐시 TTL — 장소 폐업·이전을 하루 단위로 반영. 무료(Basic) 티어라
-// 비용보다 자동생성 반복 시 레이턴시·할당량 절감이 목적
+// resolve 결과 캐시 TTL — resolve는 Text Search Pro로 유료라 캐시가 곧 비용 절감이다.
+// 더 길게 두지 않는 이유: 캐시에 이름·주소까지 들어가는데, Google 약관이 좌표 외 장소 정보를 얼마나 오래
+// 보관하게 허용하는지 확인 전이다. 늘리려면 약관을 확인하거나 place_id·좌표만 따로 오래 두는 방식으로 바꾼다
 const RESOLVE_TTL_MS = 24 * 60 * 60 * 1000;
 // nearby 결과 캐시 TTL — 신규 가게·평점 변동 신선도 고려해 resolve보다 짧게
 const NEARBY_TTL_MS = 60 * 60 * 1000;
@@ -347,7 +349,7 @@ export class PlaceSearchService {
           headers: {
             'Content-Type': 'application/json',
             'X-Goog-Api-Key': apiKey,
-            // 교통 거점은 평점을 화면에 안 띄우므로 Basic 티어(무료)로 조회
+            // 교통 거점은 평점을 화면에 안 띄우므로 rating 없이 조회 — 상위 등급 과금을 피한다
             'X-Goog-FieldMask': BASIC_FIELD_MASK,
           },
           timeout: 8_000,
@@ -492,7 +494,7 @@ export class PlaceSearchService {
           headers: {
             'Content-Type': 'application/json',
             'X-Goog-Api-Key': apiKey,
-            // resolve는 좌표·place_id·타입만 쓰고 평점을 화면에 안 띄우므로 Basic 티어(무료)
+            // resolve는 좌표·place_id·타입만 쓰고 평점을 화면에 안 띄우므로 rating 없이(Pro 등급)
             'X-Goog-FieldMask': BASIC_FIELD_MASK,
           },
           timeout: 10_000,

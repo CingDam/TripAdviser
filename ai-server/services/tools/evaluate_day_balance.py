@@ -31,7 +31,8 @@ EVALUATE_DAY_BALANCE_SCHEMA = {
 }
 
 
-# 이상적인 하루 일정 — generate_prompt 기준과 동일하게 유지
+# 이상적인 하루 일정 — 생성은 services/day_selector가 시간 예산으로 개수를 정한다(보통 속도 7~8곳 안팎).
+# 여기 값은 챗봇이 "빡빡한가"를 말할 때 쓰는 대략적인 기준이다
 IDEAL_TOURIST_RANGE = (2, 3)
 IDEAL_RESTAURANT = 2
 IDEAL_CAFE = 1
