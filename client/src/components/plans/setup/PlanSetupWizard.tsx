@@ -8,7 +8,7 @@ import type { PickedCity } from '@/hook/useCityAutocomplete';
 import Calendar from '../Calender';
 import CategoryIcon from '../CategoryIcon';
 import TripSetupForm from '../TripSetupForm';
-import { STYLE_CHIPS, joinStyles, splitStyles } from '../ai-chat/types';
+import { PACE_OPTIONS, STYLE_CHIPS, joinStyles, splitStyles } from '../ai-chat/types';
 import CityStep from './CityStep';
 import DayCityPicker from './DayCityPicker';
 import { DAY_CITY_SKIP, bareCityName, resolveDayCities } from './dayCityAssign';
@@ -17,7 +17,7 @@ import { DAY_CITY_SKIP, bareCityName, resolveDayCities } from './dayCityAssign';
 const STEPS = [
   { label: '어디로', title: '어디로 떠나세요?', hint: '여러 도시를 도는 여행이면 도시를 더 추가하세요. 날짜별 도시는 다음 단계에서 정해요.' },
   { label: '언제', title: '언제 가세요?', hint: '출발일과 돌아오는 날을 차례로 누르세요.' },
-  { label: '어떤 여행', title: '어떤 여행을 좋아하세요?', hint: '여러 개 골라도 돼요. 고른 곳을 AI가 더 많이 넣어요. 건너뛰어도 돼요.' },
+  { label: '어떤 여행', title: '어떤 여행을 좋아하세요?', hint: '하루 속도를 고르고, 좋아하는 종류를 골라요. 종류는 여러 개 골라도 되고 건너뛰어도 돼요.' },
   { label: '더 맞춤', title: '교통편·숙소·예산', hint: '넣으면 일정 앞뒤와 하루 동선이 더 정확해져요. 비워 둬도 돼요.' },
 ] as const;
 
@@ -57,6 +57,8 @@ export default function PlanSetupWizard({ mode, initialCity, onCityChange, onFin
   const storeStyle = usePlanStore((s) => s.travelStyle);
   const tripConfig = usePlanStore((s) => s.tripConfig);
   const setTravelStyle = usePlanStore((s) => s.setTravelStyle);
+  const storePace = usePlanStore((s) => s.travelPace);
+  const setTravelPace = usePlanStore((s) => s.setTravelPace);
   const setTripConfig = usePlanStore((s) => s.setTripConfig);
   const applyTripConfig = usePlanStore((s) => s.applyTripConfig);
   const setTripCities = usePlanStore((s) => s.setTripCities);
@@ -84,6 +86,7 @@ export default function PlanSetupWizard({ mode, initialCity, onCityChange, onFin
   const dayCityMap = useMemo(() => resolveDayCities(dates, cityNames, chosenDayCities), [dates, cityNames, chosenDayCities]);
   // 여러 개를 고를 수 있다 — 반영할 때 ', '로 이어 스토어에 넣는다
   const [styles, setStyles] = useState<string[]>(() => splitStyles(storeStyle));
+  const [pace, setPace] = useState(storePace);
   // 교통·숙소는 확정할 때 한 번에 반영 — 반영(applyTripConfig)이 날짜별로 바꾼 숙소 칸까지 다시 깔기 때문
   const [tripDraft, setTripDraft] = useState<TripConfig>(tripConfig);
 
@@ -106,6 +109,7 @@ export default function PlanSetupWizard({ mode, initialCity, onCityChange, onFin
       setDayCities(cities.length > 1 ? dayCityMap : {});
     }
     setTravelStyle(joinStyles(styles));
+    setTravelPace(pace);
     // 새 일정은 항상, 설정 창은 교통·숙소 값이 실제로 바뀌었을 때만 다시 깐다 — 반영하면 날짜별로 고친 슬롯이 초기화된다
     if (!isEdit || !sameTripConfig(tripDraft, tripConfig)) {
       setTripConfig(tripDraft);
@@ -138,26 +142,50 @@ export default function PlanSetupWizard({ mode, initialCity, onCityChange, onFin
       )}
 
       {step === 2 && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-          {STYLE_CHIPS.map((chip) => {
-            const active = styles.includes(chip.value);
-            return (
-              <button
-                key={chip.value}
-                aria-pressed={active}
-                onClick={() => toggleStyle(chip.value)}
-                className={`min-h-14 flex items-center gap-2.5 px-4 rounded-2xl border text-sm font-semibold text-left transition-colors cursor-pointer
-                  ${active
-                    ? 'bg-[#EFF6FF] dark:bg-[#2563EB]/20 border-[#2563EB] dark:border-[#60A5FA] text-[#2563EB] dark:text-[#60A5FA]'
-                    : 'bg-white dark:bg-white/5 border-[#DBEAFE] dark:border-white/10 text-gray-800 dark:text-white/80 hover:border-[#2563EB]'
-                  }`}
-              >
-                <CategoryIcon category={chip.category} size={16} className="flex-shrink-0" />
-                <span className="flex-1 min-w-0">{chip.label}</span>
-                {active && <Check size={15} className="flex-shrink-0" />}
-              </button>
-            );
-          })}
+        <div className="flex flex-col gap-5">
+          {/* 속도 — 하루에 몇 곳을 넣을지는 이 값과 장소 사이 거리로 AI 서버가 정한다 */}
+          <div role="radiogroup" aria-label="하루 일정 속도" className="grid grid-cols-3 gap-2">
+            {PACE_OPTIONS.map((opt) => {
+              const active = pace === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => setPace(opt.value)}
+                  className={`min-h-14 flex flex-col items-center justify-center gap-0.5 px-2 rounded-2xl border transition-colors cursor-pointer
+                    ${active
+                      ? 'bg-[#EFF6FF] dark:bg-[#2563EB]/20 border-[#2563EB] dark:border-[#60A5FA] text-[#2563EB] dark:text-[#60A5FA]'
+                      : 'bg-white dark:bg-white/5 border-[#DBEAFE] dark:border-white/10 text-gray-800 dark:text-white/80 hover:border-[#2563EB]'
+                    }`}
+                >
+                  <span className="text-sm font-semibold">{opt.label}</span>
+                  <span className="text-xs tabular-nums text-gray-500 dark:text-white/55">{opt.hint}</span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            {STYLE_CHIPS.map((chip) => {
+              const active = styles.includes(chip.value);
+              return (
+                <button
+                  key={chip.value}
+                  aria-pressed={active}
+                  onClick={() => toggleStyle(chip.value)}
+                  className={`min-h-14 flex items-center gap-2.5 px-4 rounded-2xl border text-sm font-semibold text-left transition-colors cursor-pointer
+                    ${active
+                      ? 'bg-[#EFF6FF] dark:bg-[#2563EB]/20 border-[#2563EB] dark:border-[#60A5FA] text-[#2563EB] dark:text-[#60A5FA]'
+                      : 'bg-white dark:bg-white/5 border-[#DBEAFE] dark:border-white/10 text-gray-800 dark:text-white/80 hover:border-[#2563EB]'
+                    }`}
+                >
+                  <CategoryIcon category={chip.category} size={16} className="flex-shrink-0" />
+                  <span className="flex-1 min-w-0">{chip.label}</span>
+                  {active && <Check size={15} className="flex-shrink-0" />}
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
 

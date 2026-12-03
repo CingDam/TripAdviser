@@ -61,6 +61,9 @@ NEXT_PUBLIC_FASTAPI_URL=https://<fastApi Railway 도메인>
 > 일정 화면 경고와 ai-server 정렬 검사가 이걸 같이 쓴다. 장소 검색(resolve) 필드에 섞지 않는다 — 요청 전체가 Enterprise로 과금된다.
 > Cloud Console 할당량에서 Places 상세 호출 상한을 함께 설정한다.
 
+> 자동생성의 장소 확인(resolve)은 `displayName`·`formattedAddress`·`location`을 받아 **Text Search Pro**(유료)다 — 옛 주석의 'Basic 무료'는 틀렸다.
+> 생성은 ai-server가 고른 장소만 확인한다(못 찾으면 예비 후보로 대체, `day_selector`). resolve 캐시는 24시간 — 이름·주소까지 담겨 약관 확인 전에는 늘리지 않는다.
+
 > 환율은 open.er-api.com(무인증·무료)을 쓰므로 API 키 환경변수가 필요 없다.
 
 > `NEXT_PUBLIC_` 접두사는 빌드 시 번들에 포함되므로 **빌드 전**에 Railway에 설정해야 한다.

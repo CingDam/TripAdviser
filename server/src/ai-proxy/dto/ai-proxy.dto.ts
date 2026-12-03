@@ -1,6 +1,7 @@
 import {
   IsArray,
   IsBoolean,
+  IsIn,
   IsNumber,
   IsOptional,
   IsString,
@@ -13,6 +14,8 @@ import {
 
 // 항공편 시각 "HH:mm" (24시간) — 첫날/마지막날 가용시간 판단용
 const TIME_HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
+// 여행 속도 — ai-server GenerateRequest.pace와 같은 값
+const TRAVEL_PACES = ['relaxed', 'normal', 'packed'] as const;
 
 // ai-server core/models.py의 Pydantic 모델과 동일한 구조 — 클라이언트 입력 검증용
 
@@ -169,6 +172,11 @@ export class GenerateRequest {
   @Min(1)
   @Max(100_000_000)
   budget_krw?: number;
+
+  // 여행 속도 — ai-server가 하루 가용 시간을 정해 장소 수를 고른다. DTO 누락 시 whitelist가 잘라내 항상 '보통'이 된다
+  @IsOptional()
+  @IsIn(TRAVEL_PACES)
+  pace?: (typeof TRAVEL_PACES)[number];
 }
 
 export class SortPlace {

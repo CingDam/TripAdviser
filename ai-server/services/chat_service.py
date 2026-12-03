@@ -17,6 +17,7 @@ from core.models import (
     SelectTransitRequest, SelectTransitResponse,
 )
 from core.prompts import chat_prompt, generate_prompt
+from services.day_selector import apply_to_days
 
 # 허용 카테고리 집합 — 프롬프트 규칙과 동기화
 ALLOWED_CATEGORIES = {"관광지", "식당", "카페", "쇼핑", "자연", "문화", "교통"}
@@ -395,6 +396,28 @@ async def select_transit(req: SelectTransitRequest) -> SelectTransitResponse:
     return SelectTransitResponse(name=name)
 
 
+def _must_by_date(req: GenerateRequest) -> dict[str, list[str]]:
+    # 날짜 무관 필수 방문 + 그 날짜에 괄호로 지정한 장소('오사카 (오사카 성, 우메다)')
+    out: dict[str, list[str]] = {}
+    for date in req.dates:
+        # 괄호가 여럿일 수 있다('오사카 (A) → 교토 (B)') — 괄호마다 따로 읽는다
+        pinned = [n.strip() for group in re.findall(r"\(([^)]*)\)", req.day_cities.get(date, ""))
+                  for n in group.split(",") if n.strip()]
+        out[date] = list(req.must_visit) + pinned
+    return out
+
+
+def _fixed_dates(req: GenerateRequest, skip_dates: set[str]) -> set[str]:
+    # 가용 시간이 규칙으로 정해진 날(반나절·귀국일) — _format_day_cities가 라벨을 붙이는 날과 같다
+    fixed = set(skip_dates)
+    if len(req.dates) > 1:
+        if req.arrival_time:
+            fixed.add(req.dates[0])
+        if _hhmm_to_hour(req.departure_time) is not None:
+            fixed.add(req.dates[-1])
+    return fixed
+
+
 async def generate(req: GenerateRequest) -> GenerateResponse:
     logger.info("일정 자동생성 요청 — city:%s days:%d day_cities:%d개",
                 req.city, len(req.dates), len(req.day_cities))
@@ -479,7 +502,10 @@ async def generate(req: GenerateRequest) -> GenerateResponse:
         dp = _validate_and_fix_day_plan(dp, dp["date"])
         cleaned_day_plans.append(dp)
 
-    parsed["day_plans"] = cleaned_day_plans
+    # 하루 장소 수는 여기서 정한다 — LLM은 후보만 주고, 시간 예산 안에서 점수순으로 고른다
+    parsed["day_plans"] = apply_to_days(
+        cleaned_day_plans, req.pace, _must_by_date(req), _fixed_dates(req, skip_dates),
+    )
 
     # budget_estimate 정리 — 예산 미지정이면 LLM이 넣었어도 버리고, 지정이면 over_budget을
     # 서버에서 실제 금액으로 재판정한다(LLM의 over_budget 자기보고를 신뢰하지 않음)
@@ -495,8 +521,9 @@ async def generate(req: GenerateRequest) -> GenerateResponse:
         parsed["budget_estimate"] = None
 
     logger.info("일정 생성 완료 — city:%s days:%d llm:%dms", req.city, len(filtered_day_plans), ms)
-    for dp in filtered_day_plans:
-        logger.info("  날짜:%s city:%s 장소수:%d", dp.get("date"), dp.get("city", "없음"), len(dp.get("places", [])))
+    for dp in parsed["day_plans"]:
+        logger.info("  날짜:%s city:%s 장소수:%d 예비:%d", dp.get("date"), dp.get("city", "없음"),
+                    len(dp.get("places", [])), len(dp.get("reserves", [])))
 
     try:
         return GenerateResponse(**parsed)

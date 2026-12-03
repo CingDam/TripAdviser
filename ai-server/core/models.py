@@ -1,4 +1,5 @@
 import re
+from typing import Literal
 from pydantic import BaseModel, Field, field_validator, ConfigDict
 
 # Google Places ID 형식 — ChIJ로 시작하는 영문+숫자 27자
@@ -168,6 +169,8 @@ class GenerateRequest(BaseModel):
     # 항공·숙박 제외, 현지 식음료·입장료·교통/잡비 기준 (estimate_budget과 동일 범위)
     # gt=0 — 0원은 의미 없는 예산이므로 '미설정(None)'과 구분하지 않고 아예 거부한다
     budget_krw: int | None = Field(default=None, gt=0, le=100_000_000)
+    # 여행 속도 — 하루 가용 시간·체류 배율을 정한다(services/day_selector.PACES). 장소 수는 이 값과 거리로 정해진다
+    pace: Literal['relaxed', 'normal', 'packed'] = 'normal'
 
     @field_validator('arrival_time', 'departure_time')
     @classmethod
@@ -192,11 +195,18 @@ class GeneratedPlace(BaseModel):
     # 이 장소가 속한 도시 — 하루 안에서 도시가 바뀌는 날(교토 오후→오사카 복귀 저녁)에
     # 장소마다 도시가 달라 명시. 비면 클라이언트가 날짜 도시(dp.city)로 폴백한다
     city: str = ""
+    # 하루 장소 선택용(services/day_selector) — LLM 값이라 서버가 범위를 다시 맞춘다
+    score: int | None = None        # 취향 점수 1~5
+    stay_min: int | None = None     # 예상 체류 시간(분)
+    lat: float | None = None        # 대략 좌표 — 실제 좌표는 클라이언트 resolve가 정한다
+    lng: float | None = None
 
 class GenerateDayPlan(BaseModel):
     date: str
     city: str = ""  # 해당 날 방문 도시(대표) — 다도시 여행 시 resolve 정확도 향상
     places: list[GeneratedPlace]
+    # 고르지 못한 후보(점수 높은 순) — 클라이언트가 장소 확인에 실패한 자리를 이걸로 채운다
+    reserves: list[GeneratedPlace] = []
 
 class BudgetEstimate(BaseModel):
     # 생성된 일정 전체의 1인 예상 비용(KRW) — 항공·숙박 제외

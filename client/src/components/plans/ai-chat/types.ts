@@ -1,3 +1,4 @@
+import type { TravelPace } from '@/store/usePlanStore';
 export type ChatActionPlace = { name: string; category?: string | null };
 
 // 전체 일정 자동생성 제안 — generate_full_itinerary tool 결과. [생성] 버튼 클릭 시 runFullGenerate 실행
@@ -66,6 +67,13 @@ const STYLE_SEPARATOR = ', ';
 export function joinStyles(values: string[]): string | null {
   return values.length > 0 ? values.join(STYLE_SEPARATOR) : null;
 }
+
+// 여행 속도 선택지 — 장소 수는 이 값과 장소 사이 거리로 정해져 안내는 대략적인 범위다
+export const PACE_OPTIONS: { value: TravelPace; label: string; hint: string }[] = [
+  { value: 'relaxed', label: '여유롭게', hint: '하루 5~6곳' },
+  { value: 'normal', label: '보통', hint: '하루 7~8곳' },
+  { value: 'packed', label: '알차게', hint: '하루 8~10곳' },
+];
 
 export function splitStyles(style: string | null): string[] {
   return style ? style.split(STYLE_SEPARATOR).filter(Boolean) : [];

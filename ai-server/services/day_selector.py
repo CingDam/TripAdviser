@@ -7,7 +7,7 @@ LLM에게 개수를 맡기면 '힐링'·'많이' 같은 글자 해석에 따라 
 1. 꼭 넣을 것(사용자가 말한 장소 → 식당 2곳·카페 1곳 할당)을 먼저 넣는다 — 시간이 넘쳐도 빼지 않는다
 2. 나머지를 점수 높은 순으로, 지금 동선에서 시간이 가장 적게 늘어나는 자리에 끼워 본다
    (최소 비용 삽입). 하루 가용 시간을 넘지 않으면 넣고, 넘으면 건너뛴다
-3. 고르지 못한 후보는 점수순 예비로 돌려준다 — 장소 확인(Places)에 실패하면 이걸로 채운다
+3. 고르지 못한 후보는 점수순 예비로 돌려준다 — 장소 확인(Places)에 실패하면 클라이언트가 이걸로 채운다
 
 외부 호출이 없는 순수 함수라 결과가 입력만으로 정해진다(테스트로 고정).
 """
@@ -127,25 +127,106 @@ def select_day(candidates: list[Candidate], pace: Pace) -> Selection:
     return Selection(places=route, reserves=_by_score(pool), total_min=day_minutes(route, pace))
 
 
-def trim_to_budget(route: list[Candidate], pace: Pace) -> list[Candidate]:
-    """실제 좌표로 다시 계산해 시간이 넘치면 점수 낮은 선택 장소부터 뺀다.
+# ── 생성 응답(dict) ↔ 후보 변환 ────────────────────────────────────────────
 
-    LLM이 준 대략 좌표가 틀려 실제 동선이 길어진 경우용. 꼭 넣을 것(must·식사·카페 할당)은 빼지 않는다.
+# LLM이 체류 시간을 빠뜨리거나 엉뚱한 값을 줄 때 쓰는 카테고리별 기본값(분)
+DEFAULT_STAY_MIN: dict[str, float] = {
+    "식당": 70, "카페": 45, "관광지": 90, "쇼핑": 75, "자연": 90, "문화": 80,
+}
+FALLBACK_STAY_MIN = 80.0  # 위 표에 없는 카테고리
+STAY_RANGE = (20.0, 240.0)
+SCORE_RANGE = (1, 5)
+DEFAULT_SCORE = 3
+# must 매칭에 쓰는 이름의 최소 길이 — '성'·'역' 같은 한 글자는 아무 장소에나 걸린다
+MUST_MIN_LEN = 2
+
+
+def _num(v: object) -> float | None:
+    return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+
+
+def _norm(text: str) -> str:
+    return text.strip().lower().replace(" ", "")
+
+
+def to_candidate(place: dict[str, object], must: bool = False) -> Candidate:
+    """생성 응답의 장소 하나를 후보로 바꾼다 — LLM 값은 믿지 않고 범위를 강제한다."""
+    category = str(place.get("category", "")).strip()
+    score = _num(place.get("score"))
+    stay = _num(place.get("stay_min"))
+    lat, lng = _num(place.get("lat")), _num(place.get("lng"))
+    if lat is None or lng is None or not (-90 <= lat <= 90 and -180 <= lng <= 180):
+        lat = lng = None
+    return Candidate(
+        name=str(place.get("name", "")).strip(),
+        category=category,
+        score=int(round(min(max(score if score is not None else DEFAULT_SCORE, SCORE_RANGE[0]), SCORE_RANGE[1]))),
+        stay_min=min(max(stay if stay is not None else DEFAULT_STAY_MIN.get(category, FALLBACK_STAY_MIN),
+                         STAY_RANGE[0]), STAY_RANGE[1]),
+        lat=lat,
+        lng=lng,
+        must=must,
+    )
+
+
+def match_must(places: list[dict[str, object]], must_names: list[str]) -> set[int]:
+    """필수 방문 이름마다 후보 하나만 must로 고른다(LLM이 쓴 순서상 첫 번째).
+
+    사용자가 말한 이름과 LLM이 쓴 정식 이름이 조금 다를 수 있다('오사카성' ↔ '오사카 성 천수각') —
+    공백을 빼고 한쪽이 다른 쪽을 포함하면 같은 곳으로 본다. 이름 하나당 한 곳만 고르는 이유는
+    '카페'·'공원' 같은 일반어가 그 단어가 든 후보 전부를 must로 만들어 하루를 채우지 않게 하기 위해서다.
     """
-    kept = list(route)
-    protected = _protected(kept)
-    while day_minutes(kept, pace) > pace.budget_min:
-        optional = [c for c in kept if c not in protected]
-        if not optional:
-            break
-        worst = min(reversed(optional), key=lambda c: c.score)  # 점수가 같으면 뒤쪽(나중에 담긴 쪽)부터
-        kept.remove(worst)
-    return kept
+    keys = [_norm(str(p.get("name", ""))) for p in places]
+    picked: set[int] = set()
+    for m in map(_norm, must_names):
+        if len(m) < MUST_MIN_LEN:
+            continue
+        for i, k in enumerate(keys):
+            if i not in picked and len(k) >= MUST_MIN_LEN and (m in k or k in m):
+                picked.add(i)
+                break
+    return picked
 
 
-def _protected(route: list[Candidate]) -> list[Candidate]:
-    keep = [c for c in route if c.must]
-    for category, quota in ((MEAL, MEAL_QUOTA), (CAFE, CAFE_QUOTA)):
-        have = sum(1 for c in keep if c.category == category)
-        keep += _by_score([c for c in route if c.category == category and c not in keep])[: max(0, quota - have)]
-    return keep
+def _clean(place: dict[str, object], c: Candidate) -> dict[str, object]:
+    # 응답에도 정리한 값을 싣는다 — LLM의 4.5·"높음" 같은 값이 그대로 나가면 응답 모델 검증에서 생성 전체가 실패한다
+    out = {k: v for k, v in place.items() if k not in ("score", "stay_min", "lat", "lng")}
+    out.update(score=c.score, stay_min=int(round(c.stay_min)))
+    if c.lat is not None and c.lng is not None:
+        out.update(lat=c.lat, lng=c.lng)
+    return out
+
+
+def select_generated_places(places: list[dict[str, object]], pace_name: str,
+                            must_names: list[str]) -> tuple[list[dict[str, object]], list[dict[str, object]]]:
+    """생성 응답의 하루 후보 → (고른 장소, 예비 장소). 고른 장소는 LLM이 쓴 순서(시간 흐름)를 지킨다."""
+    pace = PACES.get(pace_name, PACES["normal"])
+    must_idx = match_must(places, must_names)
+    cands = [to_candidate(p, i in must_idx) for i, p in enumerate(places)]
+    sel = select_day(cands, pace)
+    chosen = {id(c) for c in sel.places}
+    cleaned = {id(c): _clean(p, c) for p, c in zip(places, cands)}
+    picked = [cleaned[id(c)] for c in cands if id(c) in chosen]
+    return picked, [cleaned[id(c)] for c in sel.reserves]
+
+TRANSIT_CATEGORY = "교통"
+
+
+def apply_to_days(day_plans: list[dict[str, object]], pace_name: str, must_by_date: dict[str, list[str]],
+                  fixed_dates: set[str]) -> list[dict[str, object]]:
+    """날짜별로 후보를 골라 places·reserves를 채운다.
+
+    고르지 않고 LLM 결과를 그대로 두는 날:
+    - fixed_dates — 반나절·귀국일·이동일. 가용 시간이 이미 정해진 규칙(프롬프트 9-1)으로 장소 수가 정해진다
+    - 교통 거점이 있는 날 — 도시를 옮기는 날이라 거점의 위치가 동선의 뼈대다. 시간 예산 삽입이 거점을 흩뜨린다
+    """
+    out = []
+    for dp in day_plans:
+        places = dp.get("places", [])
+        if dp.get("date") in fixed_dates or any(p.get("category") == TRANSIT_CATEGORY for p in places):
+            # 고르지 않는 날도 값은 정리한다 — 소수·문자열 점수가 응답 검증에서 생성 전체를 깨뜨린다
+            out.append({**dp, "places": [_clean(p, to_candidate(p)) for p in places], "reserves": []})
+            continue
+        picked, reserves = select_generated_places(places, pace_name, must_by_date.get(dp.get("date", ""), []))
+        out.append({**dp, "places": picked, "reserves": reserves})
+    return out
