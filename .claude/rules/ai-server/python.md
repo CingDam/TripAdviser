@@ -58,12 +58,16 @@ ChatGoogleGenerativeAI(
 원인: thinking_budget을 지정하지 않으면 Gemini가 추론 토큰을 동적으로 생성하는데,
 순열 탐색이 필요한 작업(동선 최적화 등)에서 이 양이 급증해 request_timeout을 초과한다.
 
-### tool 호출 대화는 thought_signature를 되돌려 줘야 한다 — langchain-google-genai 4.x 유지
+### tool 호출 대화는 thought_signature가 필요하다 — langchain-google-genai 4.5.4 이상 유지
 
 Gemini 3 계열은 대화 기록의 functionCall에 서명이 없으면 400으로 거부한다
-(`Function call is missing a thought_signature`). 2.x 래퍼는 서명을 버려서 tool을 한 번 부른 뒤
-다음 호출에서 챗봇이 통째로 실패했다(2026-12-03 운영). 4.x는 서명을 보존하고, 다른 모델이 만든
-호출처럼 서명이 없으면 Gemini 3에 한해 임시 서명을 채운다. `requirements.txt`를 2.x로 내리지 않는다.
+(`Function call is missing a thought_signature`). **2026-12-01부터 Google이 `gemini-2.5-pro`·`gemini-2.5-flash`를
+Gemini 3.x로 대신 처리**해서 2.5 모델 이름으로 불러도 같은 검사에 걸린다(`flash-lite`는 대상 아님).
+챗봇은 tool 판단(flash-lite, 서명 없음)의 functionCall을 답변 모델(2.5-pro)에 넘기므로 매 턴 실패했다(2026-12-03 운영).
+
+- 2.x는 서명을 버리고, 4.0.0은 Gemini 3 이름에만 대비한다. **4.5.4**부터 대신 처리되는 2.5 모델에도 서명 없는 호출에
+  검사 건너뛰기 값(`skip_thought_signature_validator`)을 채운다 — `requirements.txt`를 이보다 내리지 않는다
+- `tests/test_gemini_signature.py`가 답변·보정 모델에 이 값이 들어가는지 고정한다. 모델을 바꾸면 이 테스트부터 돌린다
 
 4.x는 서명이 붙거나 Gemini 3이면 `content`를 **블록 목록**으로 준다 — 응답 글자는 `.text`로 읽는다.
 

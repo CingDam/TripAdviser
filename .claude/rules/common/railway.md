@@ -68,8 +68,13 @@ NEXT_PUBLIC_FASTAPI_URL=https://<fastApi Railway 도메인>
 
 ```env
 GEMINI_API_KEY=<Gemini API Key>
-GOOGLE_MAPS_API_KEY=<Google Maps API Key>
+INTERNAL_SECRET=<Nest와 같은 값>               # Nest ↔ ai-server 내부 호출 인증 — 두 서비스가 같아야 한다
+NEST_URL=http://${{Nest.RAILWAY_PRIVATE_DOMAIN}}:3001   # 장소 검색 tool·턴 기록이 Nest를 부른다
+CLIENT_URL=https://tripit.up.railway.app
 ```
+
+`NEST_URL`이 없으면 기본값 `localhost:3001`로 가서 턴 기록이 `ConnectError`로 조용히 실패한다(2026-12-03 확인).
+모델 이름(`AGENT_*_MODEL` 등)은 `config.py` 기본값을 쓰므로 넣지 않는다.
 
 ## 헬스체크 · API 문서 (Nest)
 
