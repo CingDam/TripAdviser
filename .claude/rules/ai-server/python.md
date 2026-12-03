@@ -38,32 +38,31 @@ core/      공용 모델·프롬프트·설정
 
 ## Gemini 호출 안정성
 
-Gemini 2.5 시리즈는 기본적으로 내부 추론(thinking) 토큰을 생성한다.
-정렬·분류처럼 제약이 많은 작업에서 thinking이 폭주하면 응답이 느려져 타임아웃된다.
+모델 이름은 `config.py`에만 둔다(`llm_light_model`·`agent_*_model`) — 서비스 파일에 직접 쓰지 않는다.
+정렬·분류처럼 제약이 많은 작업에서 추론(thinking)이 폭주하면 응답이 느려져 타임아웃된다.
 
 ```python
-# X — thinking 무제한 → 장소 10개+ 정렬 시 35초 초과로 DeadlineExceeded
-ChatGoogleGenerativeAI(model="gemini-2.5-flash", request_timeout=35, max_retries=0)
+# X — 추론 무제한 → 장소 10개+ 정렬 시 35초 초과로 DeadlineExceeded (2.5 Flash 시절 실제 장애)
+ChatGoogleGenerativeAI(model=settings.llm_light_model, request_timeout=35, max_retries=0)
 
-# O — 결정적 작업(정렬·분류)은 thinking_budget으로 추론량을 제한
-# 0(완전 끄기)은 동선 품질 저하 우려 → 512 같은 낮은 고정값으로 폭주만 차단
+# O — 결정적 작업은 추론 깊이를 낮게 고정. Gemini 3은 thinking_level, 2.5는 thinking_budget(512)
+# 끄기(minimal·0)는 동선 품질 저하 우려 → low로 폭주만 차단
 ChatGoogleGenerativeAI(
-    model="gemini-2.5-flash",
+    model=settings.llm_light_model,
     request_timeout=45,
     max_retries=0,        # 지수 백오프로 2분+ 블로킹 방지 — 즉시 실패 후 클라이언트 재시도
-    thinking_budget=512,
+    thinking_level=settings.sort_thinking_level,
 )
 ```
 
-원인: thinking_budget을 지정하지 않으면 Gemini가 추론 토큰을 동적으로 생성하는데,
-순열 탐색이 필요한 작업(동선 최적화 등)에서 이 양이 급증해 request_timeout을 초과한다.
+Gemini 3 모델은 `temperature`를 받지 않는다(고정 샘플링, 넘기면 경고만 남고 무시) — 넘기지 않는다.
 
 ### tool 호출 대화는 thought_signature가 필요하다 — langchain-google-genai 4.5.4 이상 유지
 
 Gemini 3 계열은 대화 기록의 functionCall에 서명이 없으면 400으로 거부한다
 (`Function call is missing a thought_signature`). **2026-12-01부터 Google이 `gemini-2.5-pro`·`gemini-2.5-flash`를
 Gemini 3.x로 대신 처리**해서 2.5 모델 이름으로 불러도 같은 검사에 걸린다(`flash-lite`는 대상 아님).
-챗봇은 tool 판단(flash-lite, 서명 없음)의 functionCall을 답변 모델(2.5-pro)에 넘기므로 매 턴 실패했다(2026-12-03 운영).
+챗봇은 tool 판단(flash-lite, 서명 없음)의 functionCall을 답변 모델(당시 2.5-pro)에 넘기므로 매 턴 실패했다(2026-12-03 운영).
 
 - 2.x는 서명을 버리고, 4.0.0은 Gemini 3 이름에만 대비한다. **4.5.4**부터 대신 처리되는 2.5 모델에도 서명 없는 호출에
   검사 건너뛰기 값(`skip_thought_signature_validator`)을 채운다 — `requirements.txt`를 이보다 내리지 않는다

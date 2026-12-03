@@ -83,13 +83,13 @@ async def agent_stream(req: ChatRequest) -> AsyncGenerator[str, None]:
     # 턴 기록 — tool 궤적·실패 신호·모델별 토큰. 아래 LLM 3개에 callbacks로 붙여 사용량을 모은다
     trace = AgentTrace(req.message, conversation_city or req.city, len(req.history), len(req.day_plans))
 
-    # 하이브리드 — tool 호출(JSON 생성)은 빠르고 싼 Flash-Lite, 사용자가 읽는 최종 답변은 Pro
-    # tool step에는 Pro를 쓰지 않으므로 비용·지연 영향 최소, 품질이 드러나는 답변만 Pro
+    # 하이브리드 — tool 호출(JSON 생성)은 가장 싼 tool 판단 모델, 사용자가 읽는 최종 답변만 상위 답변 모델
+    # step마다 부르는 tool 판단에는 답변 모델을 쓰지 않아 비용·지연 영향 최소 (모델은 config.py)
     # max_retries=0 — 타임아웃 시 즉시 실패, LangChain 자동 retry 비활성화
     # thinking_budget — Lite의 추론을 낮은 값으로 묶어 화살표 다도시 매핑·_skip 판단 안정성 유지
     # tool 판단은 "어떤 tool을 부를지" 결정적 작업 — temperature가 높으면 화살표 다도시 매핑·
     # _skip 판단·버튼 누락이 흔들린다. sort가 thinking_budget으로 폭주를 막듯, 여기는 낮은
-    # temperature로 판단을 고정한다 (답변 단계만 표현 다양성을 위해 높게)
+    # temperature로 판단을 고정한다 (tool 판단 모델이 2.5라 temperature를 받는다 — Gemini 3은 무시)
     tool_llm = ChatGoogleGenerativeAI(
         model=settings.agent_tool_model,
         google_api_key=settings.gemini_api_key,
@@ -99,26 +99,23 @@ async def agent_stream(req: ChatRequest) -> AsyncGenerator[str, None]:
         callbacks=[trace.usage],
         thinking_budget=settings.agent_tool_thinking_budget,
     )
-    # 답변은 사용자가 읽는 문장 — 톤·묘사 다양성을 위해 판단 단계보다 높게 둔다
+    # 답변은 사용자가 읽는 문장 — Gemini 3 모델이라 temperature 없이 모델 기본 샘플링을 쓴다
     reply_llm = ChatGoogleGenerativeAI(
         model=settings.agent_reply_model,
         google_api_key=settings.gemini_api_key,
-        temperature=settings.agent_reply_temperature,
         request_timeout=settings.llm_timeout_chat,
         max_retries=0,
         callbacks=[trace.usage],
     )
-    # 버튼 누락 보정 전용 — Lite가 propose를 빠뜨렸을 때만 Flash로 한 번 더 강제한다.
-    # 정상 tool 판단(Lite)보다 판단력이 높아 누락된 propose를 더 확실히 끌어낸다.
-    # 보정도 판단 작업이라 tool_llm과 같은 낮은 temperature를 쓴다
+    # 버튼 누락 보정 전용 — Lite가 propose를 빠뜨렸을 때만 상위 모델로 한 번 더 강제한다.
+    # 정상 tool 판단(Lite)보다 판단력이 높아 누락된 propose를 더 확실히 끌어낸다
     force_llm = ChatGoogleGenerativeAI(
         model=settings.agent_force_propose_model,
         google_api_key=settings.gemini_api_key,
-        temperature=settings.agent_tool_temperature,
         request_timeout=settings.llm_timeout_chat,
         max_retries=0,
         callbacks=[trace.usage],
-        thinking_budget=settings.agent_tool_thinking_budget,
+        thinking_level=settings.agent_force_propose_thinking_level,
     )
     tools_payload = _format_tools_for_gemini()
     llm_with_tools = tool_llm.bind_tools(tools_payload)
@@ -173,16 +170,16 @@ async def agent_stream(req: ChatRequest) -> AsyncGenerator[str, None]:
 
     try:
         for step in range(1, settings.agent_max_steps + 1):
-            # tool 판단 단계 — Flash로 tool_calls 여부만 결정한다. 토큰은 사용자에게 흘리지 않는다.
-            # (Flash가 섞어 보내는 텍스트는 버리고, 최종 답변은 아래 Pro 스트리밍으로 일원화)
+            # tool 판단 단계 — tool_calls 여부만 결정한다. 토큰은 사용자에게 흘리지 않는다.
+            # (섞어 보내는 텍스트는 버리고, 최종 답변은 아래 답변 모델 스트리밍으로 일원화)
             response = await llm_with_tools.ainvoke(messages)
             tool_calls = getattr(response, "tool_calls", None) or []
 
             if not tool_calls:
-                # 최종 답변 — Pro로 다시 호출해 사용자가 읽는 문장을 생성·스트리밍한다.
-                # tool 결과는 이미 messages에 누적돼 있으므로 Pro는 답변 텍스트만 만든다.
+                # 최종 답변 — 답변 모델로 다시 호출해 사용자가 읽는 문장을 생성·스트리밍한다.
+                # tool 결과는 이미 messages에 누적돼 있으므로 답변 모델은 답변 텍스트만 만든다.
                 # 답변 단계 전용 톤 지시 — system 프롬프트의 톤 규칙은 대화 맨 앞 1회뿐이라,
-                # tool 왕복이 길어지면 Pro가 톤을 잃고 JSON 결과를 무미건조하게 요약한다.
+                # tool 왕복이 길어지면 답변 모델이 톤을 잃고 JSON 결과를 무미건조하게 요약한다.
                 # 답변 직전에 짧은 SystemMessage로 톤·구성을 다시 못박아 단조로움을 막는다.
                 reply_messages = _to_reply_messages(messages) + [_REPLY_TONE_NUDGE]
                 # 후속 질문은 답변 스트리밍과 동시에 만든다 — 답변이 끝난 뒤 따로 부르면 버튼이 1~3초 늦게 뜬다
@@ -206,10 +203,10 @@ async def agent_stream(req: ChatRequest) -> AsyncGenerator[str, None]:
                 action = _build_action(proposals, city=conversation_city or req.city)
 
                 # 일관성 보정 — 답변은 [적용]·[생성] 버튼을 약속했는데 정작 action이 없으면
-                # (Flash가 propose를 빠뜨렸거나, propose는 했지만 빈 places로 _build_action이 None)
-                # tool 단계를 한 번 더 강제해 누락된 proposal을 채운다 (Flash/Pro 분리로 생기는 불일치)
+                # (tool 판단 모델이 propose를 빠뜨렸거나, propose는 했지만 빈 places로 _build_action이 None)
+                # tool 단계를 한 번 더 강제해 누락된 proposal을 채운다 (판단·답변 모델 분리로 생기는 불일치)
                 if action is None and _mentions_button(final_text):
-                    logger.info("propose 누락 감지 — Flash로 강제 재호출")
+                    logger.info("propose 누락 감지 — 보정 모델로 강제 재호출")
                     trace.flag("force_propose")
                     forced = await _force_propose(messages, force_llm_with_tools, tool_context)
                     if forced:

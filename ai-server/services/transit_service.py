@@ -23,16 +23,14 @@ NO_CAR_RULE = (
     "대중교통이 닿기 어려운 외곽·자연 명소도 버스 또는 기차 중 더 그럴듯한 수단으로 표기한다"
 )
 
-# Gemini 2.5 Flash — 이동수단 분류는 정렬보다 가벼운 작업이라 타임아웃·추론을 더 짧게 잡는다
-# temperature=0.2 — 결정적 분류 (창의성 불필요)
+# 이동수단 분류는 정렬보다 가벼운 작업이라 타임아웃을 더 짧게 잡는다
 # max_retries=0 — 지수 백오프 블로킹 방지 (sort와 동일 정책)
 _llm = ChatGoogleGenerativeAI(
-    model="gemini-2.5-flash",
+    model=settings.llm_light_model,
     google_api_key=settings.gemini_api_key,
-    temperature=0.2,
     request_timeout=settings.llm_timeout_transit,
     max_retries=0,
-    thinking_budget=settings.transit_thinking_budget,
+    thinking_level=settings.transit_thinking_level,
 )
 
 
