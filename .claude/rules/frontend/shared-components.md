@@ -63,7 +63,7 @@
 | `utils/dayLoad.ts` | `dayLoad(places, useCar)` — 하루 이동시간(직선 추정) 합·장소 수로 과밀 경고(이동 3시간·장소 8곳 초과) |
 | `utils/slotLayout.ts` | `arrangeWithSlots(dayPlaces, normals, dayIndex, totalDays)` — 일반 장소 순서를 바꾸는 모든 경로(정렬·드래그·자동생성·챗봇 제안)는 이걸로 슬롯을 다시 붙인다. 슬롯 위치 규칙은 여기에만 둔다 |
 | `utils/aiSort.ts` | `sortDayPlaces(places, date, signal?)` — `/ai/sort` 호출 + 응답 변환 |
-| `utils/transitStops.ts` | 일정 구간 하차역 넣기(`insertTransitStops`) — 챗봇 생성·AI로 채우기 공용. 기준은 ai-server `transit_service`와 같다(0.8km / 2.5km / 도보 15분) |
+| `utils/transitStops.ts` | 일정 구간 하차역 넣기(`insertTransitStops`) — 챗봇 생성·AI로 채우기·정렬 버튼(`useDaySort`) 공용, 항상 정렬 **뒤에** 부른다. 넣은 역에는 화면 전용 `autoTransit` 표시 — 다시 정렬할 때 빼고 새로 넣는다. 기준은 ai-server `transit_service`와 같다(0.8km / 2.5km / 도보 15분) |
 
 ## 공용 상수
 

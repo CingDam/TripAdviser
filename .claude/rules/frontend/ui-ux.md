@@ -16,7 +16,7 @@ UI/UX 작업 시 아래 원칙을 따른다. 시대에 뒤처진 디자인 패�
 
 ## 타이포그래피
 
-- **글꼴은 Pretendard** — `globals.css`의 `--font-sans` 하나로 적용한다. `body`나 컴포넌트에 `font-family`를 따로 쓰지 않는다(Arial이 덮어써 적용되지 않던 적이 있다). 구글 지도 InfoWindow 안에서만 `font-sans`를 직접 붙인다
+- **글꼴은 Pretendard** — `globals.css`의 `--font-sans` 하나로 적용한다. `body`나 컴포넌트에 `font-family`를 따로 쓰지 않는다(Arial이 덮어써 적용되지 않던 적이 있다). 구글 지도 InfoWindow 안에서만 `font-sans`를 직접 붙인다. 파일은 `pretendard-subset.css`(자주 쓰는 한글 2,350자, 굵기별 한 파일) — 글자 범위별 조각(`dynamic-subset`)은 처음 나오는 글자마다 조각을 받아, 받는 동안 입력창·답변 글자가 기본 글꼴로 섞여 보였다
 - **한글 줄바꿈** — 제목(h1~h3)은 `keep-all`이 기본. 짧은 소개 문구는 `break-keep`, 길이를 모르는 글은 `wrap-anywhere`를 함께 쓴다
 - **폰트 크기 계층 명확화** — 제목 `text-2xl font-bold`, 부제목 `text-base font-semibold`, 본문 `text-sm`으로 3단계 유지
 - **자간·행간** — 제목은 `tracking-tight`, 본문은 `leading-relaxed`

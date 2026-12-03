@@ -5,10 +5,13 @@
 
 ## 기능 목록
 
+
+
 - [x] 챗봇 답변 추론 low (2026-12-03) — 3.8-flash 기본 추론이 tool 없는 질문에도 첫 글자까지 13초·출력 3,700토큰. agent_reply_thinking_level=low로 지연·출력 비용 축소. 배포 후 턴 기록 llm ms·tokens out으로 확인
-
 - [x] 챗봇 두 번째 질문부터 422 (2026-12-03) — 답변이 1,000자를 넘자 history 상한(ChatHistory.text 1000)에 걸려 요청 전체 거부. ai-server는 잘라서 받고(clip), 클라이언트도 기록 1,000자·질문 500자로 맞춰 보냄. Nest DTO는 history 안쪽을 검사하지 않음(@ValidateNested 없음)
-
+- [x] 일정 화면 정렬 버튼에 하차역 넣기 (2026-12-03) — 챗봇 생성·AI로 채우기와 달리 정렬만 하던 useDaySort에 insertTransitStops 추가, 자동 역은 autoTransit 표시로 재정렬 때 빼고 새로 넣음, 바로 앞과 같은 역은 넣지 않음
+- [x] 챗봇 입력창 폰트 불일치 (2026-12-03) — 원인은 Pretendard 글자 범위별 조각(92개): 새 글자마다 조각을 받는 동안 기본 글꼴로 보임(운영에서 입력 시 조각 11→19개 확인). 자주 쓰는 한글 2,350자 서브셋(굵기별 약 270KB)으로 교체, 입력 중 추가 다운로드 없음 확인
+- [ ] 불러온 일정의 역은 autoTransit 표시가 없어 재정렬 반복 시 역이 쌓일 수 있음 — 불러올 때 types로 역 표시 복원 검토
 - [x] 일정 품질·지연 개선 4종 (2026-12-03) — ①영업시간 Nest 7일 캐시(POST /place-search/opening-hours, Place Details Enterprise 과금을 사용자·세션 반복에서 장소당 7일 1회로) + 클라이언트 전환 ②정렬 시간대↔영업시간 코드 검사, 위반 시 한 번 재정렬(원본보다 나을 때만) ③챗봇 조회 tool 미리 실행(날씨·식당/카페 검색, 인자 같을 때만, prefetch_hit/miss flag) ④회귀 평가 세트 ai-server/evals(30문항, record/replay, 결정적 채점). 실제 효과는 배포 후 확인
 - [ ] 평가 세트 첫 녹화 — 키 있는 환경에서 run_eval.py --record, 1월 전 답변 모델 비교에 사용
 

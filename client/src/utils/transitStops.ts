@@ -66,6 +66,7 @@ async function findTransitStop(
       types: chosen.types ?? [],
       rating: null,
       category: '교통',
+      autoTransit: true,
     };
   } catch {
     return null;
@@ -136,7 +137,9 @@ export async function insertTransitStops(places: GooglePlace[], signal?: AbortSi
 
     // 도착지 반경에서 하차역 1개 — 목적지 바로 앞에 삽입
     const stop = await findTransitStop(b.location, NEARBY_TRANSIT_RADIUS_M, a.name, b.name);
-    if (stop) {
+    // 고른 역이 바로 앞 장소와 같으면 넣지 않는다 — 저장했다 불러온 일정은 역 표시(category·autoTransit)가 없어
+    // 이미 있는 역 뒤에 같은 역이 한 번 더 들어갈 수 있다
+    if (stop && stop.place_id !== a.place_id) {
       // 이동수단 배지 — 정렬이 매긴 a→b 수단(탑승)은 이제 a→하차역 구간이고, 하차역→목적지는 걸어간다
       result.push({ ...stop, transitMode: b.transitMode ?? null });
       result.push({ ...b, transitMode: '도보' });
