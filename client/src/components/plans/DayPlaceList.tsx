@@ -100,7 +100,10 @@ const DayPlaceList = ({ currentPlaces, normalPlaces, newPlaceId, onEditSlot }: D
         {/* 일반 장소 — 교통은 순서 고정, 나머지는 카테고리가 있으면 섹션별 그룹핑 */}
         {(() => {
           const hasCat = normalPlaces.some((p) => p.category && p.category !== '교통');
-          if (!hasCat) {
+          // 시간대가 붙었으면 정렬이 끝난 날 — 번호가 동선 순서라 카테고리로 묶으면 1·4·2·11처럼 뒤섞인다.
+          // 자동생성도 정렬까지 마치므로, 묶음은 정렬 전 목록에서만 쓴다
+          const isRouteOrdered = normalPlaces.some((p) => p.timeSlot);
+          if (!hasCat || isRouteOrdered) {
             return normalPlaces.map((place, normalIndex) => {
               const globalIndex = currentPlaces.indexOf(place);
               const isLast = globalIndex === currentPlaces.length - 1;
