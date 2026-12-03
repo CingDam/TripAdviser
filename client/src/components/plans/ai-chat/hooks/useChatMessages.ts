@@ -2,7 +2,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { nestApi } from '@/config/api.config';
 import usePlanStore from '@/store/usePlanStore';
-import { Message, ThinkingStep, ChatAction, GenerateAction, chatSessionKey, nowHHMM, relativeDayLabel } from '../types';
+import { Message, ThinkingStep, ChatAction, GenerateAction, chatSessionKey, nowHHMM, relativeDayLabel, mergeStyles } from '../types';
 import { detectCityInText, detectNearbyCategory } from '../utils/detect';
 import { buildFollowUpChips } from '../utils/chips';
 import { runFullGenerate, type BudgetEstimate } from '../utils/fullGenerate';
@@ -164,7 +164,7 @@ export function useChatMessages(city: string, cityKeywords: string[]) {
     };
     try {
       const { totalAdded, totalFailed, budgetEstimate } = await runFullGenerate(
-        targetCity, dayPlans, generate.style ?? travelStyle, merged,
+        targetCity, dayPlans, mergeStyles(travelStyle, generate.style), merged,
         addPlaceToDayPlan, reorderDayPlan, hotelName, updateLast, generate.must_visit, regenDates,
         arrivalTime, departureTime, controller.signal, budget,
       );
