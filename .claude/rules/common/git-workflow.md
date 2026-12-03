@@ -17,6 +17,19 @@ fi
 - `.claude/last-pull` 파일이 없거나 날짜가 다르면 pull 실행
 - `.claude/last-pull`은 `.gitignore`에 추가해 커밋하지 않는다
 
+## branch — 이름은 담긴 작업으로
+
+```
+<type>/<영문-kebab-요약>     type은 아래 커밋 type과 같다
+refactor/file-line-limit
+feat/plan-memo
+fix/community-sort-500
+```
+
+- worktree 세션이 자동으로 만든 브랜치(`claude/<세션 제목>-<해시>`)는 세션 제목을 따라가 내용과 어긋난다 — **첫 push 전에** `git branch -m <새 이름>`으로 바꾼다
+- 성격이 다른 작업이 섞이면 비중이 가장 큰 type을 쓴다
+- 이미 push한 브랜치는 PR이 열려 있으면 그대로 둔다 — 이름을 바꾸려면 GitHub에서 rename한다(열린 PR이 따라간다)
+
 ## commit — 작업 단위 하나가 끝날 때
 
 기능·버그픽스·리팩터링 등 **논리적으로 하나인 작업**이 완료되면 즉시 커밋한다.
