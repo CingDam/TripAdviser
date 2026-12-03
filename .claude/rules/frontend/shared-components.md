@@ -58,8 +58,8 @@
 | `components/plans/CategoryIcon.tsx` | 장소 종류 → lucide 아이콘(관광지·식당·카페…). 이모지 대신 쓴다 |
 | `lib/publicMeta.ts` | 링크 미리보기용 서버 조회(`getPublicPlanMeta`·`getPostMeta`, 5분 캐시)와 `planSummary`·`nightsDays` |
 | `components/plans/PlanExportMenu.tsx` | 일정 내보내기 — .ics(`utils/planExport.buildIcs`)·이미지(html-to-image, 화면 밖 요약 카드)·오프라인 안내. 일정 보기 두 화면 공용 |
-| `components/plans/hooks/useOpeningHours.ts` | place_id → 영업시간(periods). 시간대가 붙은 장소만, 장소당 세션 1회(Places 상위 요금 필드) |
-| `utils/openingHours.ts` | `hoursConflict(periods, date, slot)` — 시간대(오전 9–12·점심 12–14·오후 14–18·저녁 18–21·야간 21–24)에 문을 여는지. 정보가 없으면 판단하지 않는다 |
+| `components/plans/hooks/useOpeningHours.ts` | place_id → 영업시간(periods). Nest `POST /api/place-search/opening-hours`(7일 캐시)에서 묶어 받는다 — Places SDK로 직접 부르지 않는다(상위 요금이 사용자·세션마다 반복) |
+| `utils/openingHours.ts` | `hoursConflict(periods, date, slot)` — 시간대(오전 9–12·점심 12–14·오후 14–18·저녁 18–21·야간 21–24)에 문을 여는지. 정보가 없으면 판단하지 않는다. 기준을 바꾸면 ai-server `services/hours_check.py`도 같이 |
 | `utils/dayLoad.ts` | `dayLoad(places, useCar)` — 하루 이동시간(직선 추정) 합·장소 수로 과밀 경고(이동 3시간·장소 8곳 초과) |
 | `utils/slotLayout.ts` | `arrangeWithSlots(dayPlaces, normals, dayIndex, totalDays)` — 일반 장소 순서를 바꾸는 모든 경로(정렬·드래그·자동생성·챗봇 제안)는 이걸로 슬롯을 다시 붙인다. 슬롯 위치 규칙은 여기에만 둔다 |
 | `utils/aiSort.ts` | `sortDayPlaces(places, date, signal?)` — `/ai/sort` 호출 + 응답 변환 |

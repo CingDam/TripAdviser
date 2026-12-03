@@ -102,3 +102,5 @@ report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 
 # 이미지 파일
 uploads/
+# 챗봇 평가 결과 — 실행마다 바뀐다 (녹화 recordings/는 커밋)
+ai-server/evals/results*.json

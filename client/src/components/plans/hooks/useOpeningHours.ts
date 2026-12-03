@@ -1,17 +1,18 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { nestApi } from '@/config/api.config';
 import type { OpeningPeriod } from '@/utils/openingHours';
 
 // 장소별 영업시간(periods) 조회 — 영업시간 충돌 경고용.
-// regularOpeningHours는 Places 상세의 상위 요금 필드라, 시간대가 붙은 장소(AI 정렬 후)만, 장소당 세션에 한 번만 부른다.
-// 지도 스크립트는 MapContainer의 APIProvider가 올리므로 google 전역이 생길 때까지 기다린다
+// regularOpeningHours는 Places 상세의 상위 요금(Enterprise) 필드라 서버(Nest)가 7일 캐시해 사용자들이 나눠 쓴다.
+// 예전처럼 브라우저가 Places SDK로 직접 부르면 같은 장소도 사용자마다·세션마다 다시 과금됐다.
+// 여기 캐시는 같은 세션 안의 중복 요청만 막는다
 const cache = new Map<string, OpeningPeriod[] | null>();
-const inflight = new Map<string, Promise<OpeningPeriod[] | null>>();
-// 지도 스크립트가 늦게 뜨는 모바일(지도 탭을 안 연 경우)도 있어 넉넉히 기다리되 무한정은 아니게
-const WAIT_STEP_MS = 500;
-const WAIT_MAX_MS = 20_000;
+const inflight = new Map<string, Promise<void>>();
 const SESSION_KEY = 'planit:opening-hours';
+// 서버 DTO 상한과 같다 — 넘으면 나눠 보낸다
+const MAX_PER_REQUEST = 30;
 
 function loadSessionCache() {
   if (cache.size > 0 || typeof window === 'undefined') return;
@@ -30,45 +31,28 @@ function saveSessionCache() {
   }
 }
 
-async function placesLib(): Promise<google.maps.PlacesLibrary | null> {
-  for (let waited = 0; waited <= WAIT_MAX_MS; waited += WAIT_STEP_MS) {
-    if (typeof google !== 'undefined' && google.maps?.importLibrary) {
-      return (await google.maps.importLibrary('places')) as google.maps.PlacesLibrary;
-    }
-    // 외부 스크립트가 로드 완료 이벤트를 주지 않아 짧게 기다렸다 다시 확인한다
-    await new Promise((r) => setTimeout(r, WAIT_STEP_MS));
+async function fetchChunk(placeIds: string[]): Promise<void> {
+  try {
+    const res = await nestApi.post<Record<string, OpeningPeriod[] | null>>('/place-search/opening-hours', { placeIds });
+    for (const id of placeIds) cache.set(id, res.data[id] ?? null);
+    saveSessionCache();
+  } catch {
+    // 서버·네트워크 오류(429 포함) — 경고를 못 띄울 뿐 일정 편집은 계속된다.
+    // 캐시에 남기지 않아 다음에 화면이 다시 물을 때 재시도된다
+  } finally {
+    for (const id of placeIds) inflight.delete(id);
   }
-  return null;
 }
 
-async function fetchPeriods(placeId: string): Promise<OpeningPeriod[] | null> {
-  if (cache.has(placeId)) return cache.get(placeId)!;
-  const pending = inflight.get(placeId);
-  if (pending) return pending;
-
-  const job = (async () => {
-    try {
-      const lib = await placesLib();
-      if (!lib) return null;
-      const place = new lib.Place({ id: placeId });
-      await place.fetchFields({ fields: ['regularOpeningHours'] });
-      const periods = (place.regularOpeningHours?.periods ?? []).map((p) => ({
-        open: { day: p.open.day, hour: p.open.hour, minute: p.open.minute },
-        close: p.close ? { day: p.close.day, hour: p.close.hour, minute: p.close.minute } : null,
-      }));
-      cache.set(placeId, periods);
-      saveSessionCache();
-      return periods;
-    } catch {
-      // 직접 입력한 장소·삭제된 장소 등 — 다시 부르지 않게 '모름'으로 기억한다
-      cache.set(placeId, null);
-      return null;
-    } finally {
-      inflight.delete(placeId);
-    }
-  })();
-  inflight.set(placeId, job);
-  return job;
+// 캐시에 없고 진행 중도 아닌 id만 묶어서 묻는다 — 화면이 같은 장소를 여러 번 물어도 요청은 한 번
+async function ensureLoaded(placeIds: string[]): Promise<void> {
+  const missing = [...new Set(placeIds)].filter((id) => !cache.has(id) && !inflight.has(id));
+  for (let i = 0; i < missing.length; i += MAX_PER_REQUEST) {
+    const chunk = missing.slice(i, i + MAX_PER_REQUEST);
+    const job = fetchChunk(chunk);
+    for (const id of chunk) inflight.set(id, job);
+  }
+  await Promise.all(placeIds.map((id) => inflight.get(id)).filter((p): p is Promise<void> => !!p));
 }
 
 export function useOpeningHours(placeIds: string[]): Record<string, OpeningPeriod[] | null> {
@@ -78,8 +62,8 @@ export function useOpeningHours(placeIds: string[]): Record<string, OpeningPerio
   useEffect(() => {
     loadSessionCache();
     let alive = true;
-    void Promise.all(placeIds.map(async (id) => [id, await fetchPeriods(id)] as const)).then((entries) => {
-      if (alive) setHours(Object.fromEntries(entries));
+    void ensureLoaded(placeIds).then(() => {
+      if (alive) setHours(Object.fromEntries(placeIds.map((id) => [id, cache.get(id) ?? null])));
     });
     return () => {
       alive = false;
