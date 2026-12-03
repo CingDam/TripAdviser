@@ -33,9 +33,8 @@ ESTIMATE_BUDGET_SCHEMA = {
 }
 
 _llm = ChatGoogleGenerativeAI(
-    model="gemini-2.5-flash",
+    model=settings.llm_light_model,
     google_api_key=settings.gemini_api_key,
-    temperature=0.1,
     request_timeout=20,
     max_retries=0,
 )
