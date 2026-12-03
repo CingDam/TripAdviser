@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-// 한글 글꼴 — 글자 범위별로 나뉜 파일이라 화면에 나온 글자에 필요한 조각만 내려받는다 (전체 파일은 2MB)
-import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+// 한글 글꼴 — 자주 쓰는 한글 2,350자(KS X 1001)+영문·숫자를 굵기별 한 파일(약 270KB)로 받는다.
+// 글자 범위별 조각(dynamic-subset)은 처음 나오는 글자마다 조각을 새로 받아, 받는 동안 입력창·답변 글자가
+// 기본 글꼴(맑은 고딕 등)로 섞여 보였다. 전체 가변 글꼴(2MB)보다 가볍고, 쓰는 굵기 파일만 내려받는다
+import "pretendard/dist/web/static/pretendard-subset.css";
 import "./globals.css";
 import { ThemeProvider } from "@/components/common/ThemeProvider";
 import { SnackbarProvider } from "@/components/common/SnackbarProvider";
