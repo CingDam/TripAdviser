@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 // 기본 글꼴(맑은 고딕 등)로 섞여 보였다. 전체 가변 글꼴(2MB)보다 가볍고, 쓰는 굵기 파일만 내려받는다
 import "pretendard/dist/web/static/pretendard-subset.css";
 import "./globals.css";
-import { ThemeProvider } from "@/components/common/ThemeProvider";
+import { ThemeProvider, THEME_INIT_SCRIPT } from "@/components/common/ThemeProvider";
 import { SnackbarProvider } from "@/components/common/SnackbarProvider";
 import QueryProvider from "@/components/common/QueryProvider";
 import ServiceWorkerRegister from "@/components/common/ServiceWorkerRegister";
@@ -41,7 +41,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ko">
+    // suppressHydrationWarning — 아래 스크립트가 그리기 전에 html에 dark 클래스를 붙여 서버 HTML과 달라진다
+    <html lang="ko" suppressHydrationWarning>
+      <head>
+        {/* 테마를 첫 화면 전에 적용 — 기기 설정(또는 직접 고른 값)대로, 흰 화면 번쩍임 없이 */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className={`${geistMono.variable} antialiased bg-white dark:bg-[#1c1c1e]`}>
         <QueryProvider>
           <ThemeProvider>

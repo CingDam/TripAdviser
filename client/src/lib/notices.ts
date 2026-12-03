@@ -6,13 +6,30 @@ export interface Notice {
   // 메인 '새 소식' 줄에 보이는 한 줄 요약
   summary: string;
   body: string;
+  // 실제 화면 캡처 — public/notices/YYYY-MM/에 폰 화면(390×780, 2배 해상도, webp, 라이트 모드)으로 저장한다.
+  // 지도 키가 없는 로컬에선 지도가 오류로 보이므로 지도 화면은 운영에서 찍는다. 개발 서버 배지는 지우고 찍는다
+  images?: NoticeImage[];
 }
+
+export interface NoticeImage {
+  src: string;
+  alt: string;
+  caption: string;
+}
+
+// 공지 이미지는 폰 화면 캡처(390×780, 2배 해상도로 저장) — 비율을 맞춰 자리를 미리 잡는다
+export const NOTICE_IMAGE_SIZE = { width: 390, height: 780 } as const;
 
 export const NOTICES: Notice[] = [
   {
     date: '2026-12-03',
     title: '일정 만들기가 쉬워졌어요 — 12월 업데이트',
     summary: '단계별 새 일정 만들기, 여러 도시 여행, 여행 스타일 여러 개 고르기가 생겼어요.',
+    images: [
+      { src: '/notices/2026-12/cities.webp', alt: '어디로 단계에서 오사카와 도쿄 두 도시를 고른 화면', caption: '도시를 여러 개 고를 수 있어요' },
+      { src: '/notices/2026-12/day-cities.webp', alt: '날짜 단계에서 Day 1·2는 오사카, Day 3은 도쿄로 정한 화면', caption: '날짜마다 머무는 도시를 정해요' },
+      { src: '/notices/2026-12/styles.webp', alt: '여행 스타일에서 맛집 위주와 카페 투어를 함께 고른 화면', caption: '여행 스타일은 여러 개 골라도 돼요' },
+    ],
     body: `[새 일정 만들기]
 · 도시 → 날짜 → 여행 스타일 → 교통편·숙소·예산 순서로 하나씩 고르면 돼요. 스타일과 교통편·숙소는 건너뛰어도 괜찮아요.
 · 여러 도시를 도는 여행도 만들 수 있어요. 도시를 여러 개 고르고 날짜마다 머무는 도시를 정하면 AI가 그대로 일정을 짜요.
