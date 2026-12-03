@@ -17,6 +17,7 @@ import asyncio
 import json
 import logging
 import time
+from datetime import date
 from typing import AsyncGenerator
 
 from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
@@ -43,6 +44,7 @@ from services.agent_reply import (
     _to_reply_messages,
 )
 from services.chat_service import _build_history_messages, _extract_conversation_city
+from services.agent_prefetch import Prefetcher, await_or_execute, predict_tool_calls
 from services.agent_trace import AgentTrace
 from services.tools import TOOL_EXECUTORS, TOOL_LABELS, TOOL_SCHEMAS, TOOLS_BY_NAME
 
@@ -52,6 +54,19 @@ logger = logging.getLogger(__name__)
 def _calc_center_coord(req: ChatRequest) -> tuple[float | None, float | None]:
     """클라이언트가 보낸 center_lat/lng를 그대로 반환 — tool 컨텍스트에 주입."""
     return (req.center_lat, req.center_lng)
+
+
+# tool 실행 시 LLM 인자에 없으면 채워 넣는 컨텍스트 키 — 미리 실행도 같은 규칙으로 주입한다
+_CONTEXT_KEYS = ("city", "city_name", "center_lat", "center_lng", "_day_plans")
+
+
+def _inject_context(args: dict, tool_context: dict) -> dict:
+    """LLM 인자 + 컨텍스트(인자가 우선)."""
+    injected = {**args}
+    for ctx_key in _CONTEXT_KEYS:
+        if ctx_key not in injected and ctx_key in tool_context:
+            injected[ctx_key] = tool_context[ctx_key]
+    return injected
 
 
 def _format_tools_for_gemini() -> list:
@@ -123,6 +138,32 @@ async def agent_stream(req: ChatRequest) -> AsyncGenerator[str, None]:
     # reply_llm에는 tool을 붙이지 않는다 — tool 왕복을 _to_reply_messages가 텍스트로 바꿔 넘기므로
     # functionResponse가 없어 tool 정의 없이도 400이 나지 않는다 (입력 토큰 절약)
 
+    # tool 실행 시 주입할 컨텍스트 (좌표·도시명·일정)
+    # _day_plans는 evaluate_day_balance·get_trip_context가 사용 — 외부 호출 없이 분석
+    center_lat, center_lng = _calc_center_coord(req)
+    tool_context = {
+        "city": conversation_city or req.city,
+        "city_name": conversation_city or req.city,
+        "center_lat": center_lat,
+        "center_lng": center_lng,
+        "_day_plans": req.day_plans,
+    }
+
+    # 질문만 봐도 확실한 조회(날씨·카테고리 검색)는 LLM 판단(대화 요약 포함)과 동시에 미리 시작한다.
+    # LLM이 같은 호출을 하면 결과를 바로 쓰고, 안 쓰이면 턴 종료 시 취소한다 (services/agent_prefetch.py)
+    prefetcher = Prefetcher()
+
+    def settle_prefetch() -> None:
+        # 쓰이지 않은 미리 실행을 취소하고 헛짚기를 기록한다 — trace.finish 뒤의 flag는 저장되지 않아 그 전에 부른다
+        if prefetcher.close():
+            trace.flag("prefetch_miss")
+
+    prefetcher.start(
+        predict_tool_calls(req.message, req.day_plans, center_lat, center_lng, date.today()),
+        TOOL_EXECUTORS,
+        _inject_context({}, tool_context),
+    )
+
     # history 분할 — 오래된 턴은 요약(4턴 단위로 캐시), 최근 턴은 그대로 messages에 추가
     old_history, recent_history = _split_history(req.history)
 
@@ -149,17 +190,6 @@ async def agent_stream(req: ChatRequest) -> AsyncGenerator[str, None]:
     ]
     messages.extend(_build_history_messages(recent_history))
     messages.append(HumanMessage(content=f"질문: {req.message}"))
-
-    # tool 실행 시 주입할 컨텍스트 (좌표·도시명·일정)
-    # _day_plans는 evaluate_day_balance·get_trip_context가 사용 — 외부 호출 없이 분석
-    center_lat, center_lng = _calc_center_coord(req)
-    tool_context = {
-        "city": conversation_city or req.city,
-        "city_name": conversation_city or req.city,
-        "center_lat": center_lat,
-        "center_lng": center_lng,
-        "_day_plans": req.day_plans,
-    }
 
     proposals: list[dict] = []  # propose_* tool 결과 누적
     # tool 결과 캐시 — 같은 인자로 같은 tool을 반복 호출할 때 Gemini/외부 API 재호출 차단
@@ -224,6 +254,7 @@ async def agent_stream(req: ChatRequest) -> AsyncGenerator[str, None]:
 
                 ms = int((time.monotonic() - started_at) * 1000)
                 logger.info("agent 완료 — steps:%d llm:%dms proposals:%d", step - 1, ms, len(proposals))
+                settle_prefetch()
                 trace.finish("done", reply=final_text, has_action=action is not None)
                 yield _sse(
                     "done",
@@ -254,10 +285,7 @@ async def agent_stream(req: ChatRequest) -> AsyncGenerator[str, None]:
                     messages.append(ToolMessage(content="error: unknown tool", tool_call_id=call_id))
                     continue
 
-                injected = {**args}
-                for ctx_key in ("city", "city_name", "center_lat", "center_lng", "_day_plans"):
-                    if ctx_key not in injected and ctx_key in tool_context:
-                        injected[ctx_key] = tool_context[ctx_key]
+                injected = _inject_context(args, tool_context)
 
                 cache_key = (name, json.dumps(args, sort_keys=True, ensure_ascii=False))
                 cacheable = name not in ("propose_add_places", "propose_replace_places")
@@ -265,9 +293,15 @@ async def agent_stream(req: ChatRequest) -> AsyncGenerator[str, None]:
                     cache_hits[idx] = tool_cache[cache_key]
                     continue
 
+                # 미리 실행한 같은 호출이 있으면 그 결과를 기다린다 (실패였으면 그때 정상 실행)
+                prefetched = prefetcher.take(name, args)
+                if prefetched is not None:
+                    trace.flag("prefetch_hit")
+                    run = await_or_execute(prefetched, executor, injected)
+                else:
+                    run = executor(**injected)
                 pending.append({
-                    "idx": idx, "name": name, "call_id": call_id,
-                    "executor": executor, "injected": injected,
+                    "idx": idx, "name": name, "call_id": call_id, "run": run,
                     "cache_key": cache_key, "cacheable": cacheable,
                 })
 
@@ -275,7 +309,7 @@ async def agent_stream(req: ChatRequest) -> AsyncGenerator[str, None]:
             # return_exceptions=True로 한 tool 실패가 전체를 중단시키지 않게 함
             if pending:
                 results_raw = await asyncio.gather(
-                    *(p["executor"](**p["injected"]) for p in pending),
+                    *(p["run"] for p in pending),
                     return_exceptions=True,
                 )
             else:
@@ -335,6 +369,7 @@ async def agent_stream(req: ChatRequest) -> AsyncGenerator[str, None]:
         # max_steps 초과 — 마지막 응답이라도 만들어 반환
         logger.warning("agent max_steps(%d) 도달 — 종료", settings.agent_max_steps)
         trace.flag("max_steps")
+        settle_prefetch()
         trace.finish("max_steps")
         yield _sse(
             "done",
@@ -345,9 +380,12 @@ async def agent_stream(req: ChatRequest) -> AsyncGenerator[str, None]:
     except Exception as e:
         # 본문까지 로깅 — 크레딧 소진·할당량 등 사유를 즉시 식별하기 위함
         logger.error("agent loop 실패 — error_type:%s detail:%s", type(e).__name__, e)
+        settle_prefetch()
         trace.finish("error", error_type=type(e).__name__)
         yield _sse("error", message=user_message(e))
     finally:
+        # 클라이언트가 끊은 경우까지 남은 미리 실행을 취소한다 (이미 정리됐으면 아무 일도 없다)
+        settle_prefetch()
         # 중간에 끊기면 아무도 결과를 안 받는 후속 질문 호출을 멈춘다 (과금·자원 낭비 방지)
         if follow_task is not None and not follow_task.done():
             follow_task.cancel()
