@@ -33,10 +33,10 @@ export default tseslint.config(
     },
   },
   {
-    // 파일 500줄 상한(rules/common/typescript.md) — 기존 초과 파일을 나눌 때까지 경고로 둔다
+    // 파일 500줄 상한(rules/common/typescript.md)
     ignores: ['**/*.spec.ts', 'test/**'],
     rules: {
-      'max-lines': ['warn', { max: 500, skipBlankLines: true, skipComments: true }],
+      'max-lines': ['error', { max: 500, skipBlankLines: true, skipComments: true }],
     },
   },
 );

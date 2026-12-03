@@ -1,12 +1,13 @@
 # Work Log
 
 > 세션 시작: 2026-04-16
-> 마지막 업데이트: 2026-12-03 15:37
+> 마지막 업데이트: 2026-12-03 15:45
 
 ## 기능 목록
 
 - [x] 파일 500줄 상한 규칙 (2026-12-03) — rules/common/typescript.md·ai-server/python.md에 500줄(빈 줄·주석 제외, 테스트 예외), client·server eslint max-lines를 경고로. 현재 초과: CityHubClient 722 · CommunityDetailClient 602 · PlanContainer 602 · useChatMessages 529 · ai-server agent_service 약 520 (server는 없음)
-- [ ] 500줄 초과 파일 5개 나누기 → 끝나면 eslint max-lines를 error로
+- [x] 500줄 초과 파일 5개 나누기 (2026-12-03) — 동작 변화 없는 분리. CityHubClient 722→288 · CommunityDetailClient 602→308 · PlanContainer 602→212 · useChatMessages 529→336 · agent_service 520→259(agent_prompt·agent_reply). eslint max-lines를 error로. tsc·lint·build·pytest 58 통과, code-reviewer 통과. 브라우저 확인은 안 함
+- [ ] 분리 중 발견한 기존 문제 — 글쓰기 미리보기 URL.createObjectURL 미해제(메모리), 삭제 안내 setTimeout 언마운트 미정리, DayPlaceList 슬롯 계산 O(n²)·indexOf(같은 장소 중복 시), max_steps done 이벤트에 follow_ups 없음, OUTLIER_NN_KM 이중 정의, usePlanStore dateSet 미사용
 
 - [x] 서브에이전트 정의 갱신 (2026-12-03) — code-reviewer: 체크리스트 복사본을 없애고 변경 경로별로 읽을 rules 표로 교체(rules가 바뀌어도 어긋나지 않게), 새 파일(git status)까지 검토, 테스트 누락을 must-fix로. crud-builder: 질문 대신 메인 세션이 넘긴 입력으로만 시작(빠지면 돌아옴), 마이그레이션 SQL·database.md·서비스 테스트 추가, CI와 같은 eslint·build·test로 검증
 
