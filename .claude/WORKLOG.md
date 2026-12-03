@@ -1,9 +1,11 @@
 # Work Log
 
 > 세션 시작: 2026-04-16
-> 마지막 업데이트: 2026-12-03 16:19
+> 마지막 업데이트: 2026-12-03 16:33
 
 ## 기능 목록
+
+- [x] 정렬된 날 목록이 번호 순서대로 안 보이던 문제 (2026-12-03) — 5월에 넣은 자동생성 카테고리 묶음이, 지금은 자동생성이 정렬까지 마치는데도 적용돼 1·4·2·11처럼 뒤섞임. 시간대가 붙은 날은 묶지 않고 동선 순서대로
 
 - [x] 챗봇 400 수정 (2026-12-03) — tool 호출 후 "Function call is missing a thought_signature"(Gemini 3). langchain-google-genai 2.1.12→4.0.0(서명 보존·Gemini 3 임시 서명), 응답 글자는 .text로(4.x는 content가 블록 목록일 수 있음). 운영 env의 AGENT_*_MODEL이 Gemini 3인지 확인 필요
 - [x] 챗봇 400 재발 수정 (2026-12-03) — 원인은 Gemini 3가 아니라 2026-12-01부터 2.5-pro·2.5-flash를 Gemini 3.x로 대신 처리하는 것. 4.0.0은 Gemini 3 이름에만 임시 서명 → 4.5.4(+langchain-core 1.8.5)로 올려 2.5에도 skip_thought_signature_validator. 회귀 테스트 test_gemini_signature
