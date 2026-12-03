@@ -1,9 +1,11 @@
 # Work Log
 
 > 세션 시작: 2026-04-16
-> 마지막 업데이트: 2026-12-03 17:39
+> 마지막 업데이트: 2026-12-03 17:56
 
 ## 기능 목록
+
+- [x] 챗봇 두 번째 질문부터 422 (2026-12-03) — 답변이 1,000자를 넘자 history 상한(ChatHistory.text 1000)에 걸려 요청 전체 거부. ai-server는 잘라서 받고(clip), 클라이언트도 기록 1,000자·질문 500자로 맞춰 보냄. Nest DTO는 history 안쪽을 검사하지 않음(@ValidateNested 없음)
 
 - [x] 일정 품질·지연 개선 4종 (2026-12-03) — ①영업시간 Nest 7일 캐시(POST /place-search/opening-hours, Place Details Enterprise 과금을 사용자·세션 반복에서 장소당 7일 1회로) + 클라이언트 전환 ②정렬 시간대↔영업시간 코드 검사, 위반 시 한 번 재정렬(원본보다 나을 때만) ③챗봇 조회 tool 미리 실행(날씨·식당/카페 검색, 인자 같을 때만, prefetch_hit/miss flag) ④회귀 평가 세트 ai-server/evals(30문항, record/replay, 결정적 채점). 실제 효과는 배포 후 확인
 - [ ] 평가 세트 첫 녹화 — 키 있는 환경에서 run_eval.py --record, 1월 전 답변 모델 비교에 사용
