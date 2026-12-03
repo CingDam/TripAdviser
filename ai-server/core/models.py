@@ -72,6 +72,10 @@ class ChatPlaceBrief(BaseModel):
     lng: float | None = Field(default=None, ge=-180, le=180)
 
 
+# 챗봇 맥락으로 받는 하루 장소 수 — 자동생성 '알차게'(10곳)에 하차역이 끼면 20곳 안팎이 된다
+CHAT_DAY_PLACES_MAX = 20
+
+
 class ChatDayPlan(BaseModel):
     """클라이언트가 전송하는 날짜별 일정 요약 (컨텍스트용)
 
@@ -80,11 +84,20 @@ class ChatDayPlan(BaseModel):
     """
     model_config = ConfigDict(extra='ignore')
     date: str = Field(max_length=10)
-    places: list[str | ChatPlaceBrief] = Field(max_length=20)
+    places: list[str | ChatPlaceBrief] = Field(max_length=CHAT_DAY_PLACES_MAX)
     # 첫날 현지 도착 시각 "HH:mm" — 오후 반나절 판단용 (클라이언트가 첫날에만 첨부)
     arrival_time: str | None = Field(default=None, max_length=5)
     # 마지막날 출국 시각 "HH:mm" — 귀국일/오전 반나절 판단용 (클라이언트가 마지막날에만 첨부)
     departure_time: str | None = Field(default=None, max_length=5)
+
+    @field_validator('places', mode='before')
+    @classmethod
+    def clip_places(cls, v: object) -> object:
+        """장소가 많은 날은 앞쪽만 받는다 — 거부하면 그 일정으로는 챗봇에 아무것도 물을 수 없다(2026-12-03 운영 422).
+
+        챗봇에게 일정은 참고 맥락이라 앞쪽만 있어도 답이 크게 달라지지 않고, 길이 상한(인젝션 방어)은 그대로다.
+        """
+        return v[:CHAT_DAY_PLACES_MAX] if isinstance(v, list) else v
 
     @field_validator('arrival_time', 'departure_time')
     @classmethod

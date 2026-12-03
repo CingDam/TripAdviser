@@ -83,6 +83,23 @@ raw = response.text          # 스트리밍도 chunk.text
 - `summarize`는 정상 결과만 다룬다(`"error"` 키는 agent_service가 공통 처리). 문구를 바꾸면 `tests/test_tool_registry.py`도 함께 갱신
 - 흐름 규칙(`tests/test_agent_flow.py`가 고정): 시스템 지시는 모든 요청에서 같게(대화 요약은 사용자 컨텍스트에 — 앞부분 캐시), 답변 모델에는 tool 왕복 대신 `_to_reply_messages`의 결과 텍스트만(tool 정의 없음), 후속 질문은 답변 스트리밍과 동시에
 
+## 챗봇 맥락 필드는 거부하지 말고 자른다
+
+대화 기록·일정처럼 **참고용으로 같이 오는 값**이 상한을 넘으면, 422로 거부하지 말고 `field_validator(mode='before')`로 앞쪽만 받는다.
+거부하면 그 상태에서는 챗봇에 아무것도 물을 수 없다 — 2026-12-03에 긴 답변(`ChatHistory.text`), 같은 날 장소가 많은 날(`ChatDayPlan.places`)로 두 번 났다.
+상한 자체는 그대로 둔다(인젝션 방어). 사용자가 직접 쓴 `message`처럼 잘리면 뜻이 바뀌는 값은 클라이언트에서 막는다.
+
+```python
+# X — '알차게' 생성(10곳 + 하차역)으로 21곳이 되면 챗봇 요청 전체가 422
+places: list[str | ChatPlaceBrief] = Field(max_length=20)
+
+# O — 상한은 두고, 넘치면 앞쪽만
+@field_validator('places', mode='before')
+@classmethod
+def clip_places(cls, v: object) -> object:
+    return v[:CHAT_DAY_PLACES_MAX] if isinstance(v, list) else v
+```
+
 ## Nest 호출·관측
 
 - ai-server → Nest 호출은 항상 `config.nest_headers()` 헤더를 쓴다 (내부 인증 + 전역 rate limit 제외)
