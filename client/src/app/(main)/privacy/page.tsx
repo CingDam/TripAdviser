@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
-import { InfoPage, Section, Bullets, InlineLink, POLICY_EFFECTIVE_DATE } from '@/components/info/InfoPage';
+import { InfoPage, Section, Bullets, InlineLink, PRIVACY_EFFECTIVE_DATE } from '@/components/info/InfoPage';
 
 export const metadata: Metadata = { title: '개인정보 처리방침 | Planit' };
 
 export default function PrivacyPage() {
   return (
-    <InfoPage title="개인정보 처리방침" description={`시행일: ${POLICY_EFFECTIVE_DATE}`}>
+    <InfoPage title="개인정보 처리방침" description={`시행일: ${PRIVACY_EFFECTIVE_DATE}`}>
       <p>
         Planit(이하 &lsquo;서비스&rsquo;)은 이용자의 개인정보를 소중히 다루며, 「개인정보 보호법」 등 관련 법령을 지킵니다.
         이 방침은 서비스가 어떤 정보를 왜 수집하고 어떻게 보관·파기하는지 안내합니다.
@@ -17,7 +17,7 @@ export default function PrivacyPage() {
             <><b>이메일 회원가입</b>: 이메일, 비밀번호(암호화 저장), 닉네임</>,
             <><b>소셜 로그인(Google·Kakao·Naver)</b>: 각 서비스가 제공하는 회원 식별값, 이메일(제공 동의 시), 닉네임·프로필 이미지</>,
             <><b>서비스 이용 중 생성되는 정보</b>: 여행 일정(도시·날짜·장소), 커뮤니티 게시글·댓글·첨부 이미지, 장소 리뷰, 채팅 메시지, 신고 내역</>,
-            <><b>AI 여행 도우미 이용 시</b>: 입력한 질문과 현재 일정 정보</>,
+            <><b>AI 여행 도우미 이용 시</b>: 입력한 질문과 현재 일정 정보, 로그인한 경우 저장한 일정별 대화 기록(질문과 답변)</>,
             <><b>자동 수집</b>: 접속 IP(요청 횟수 제한 목적), 서비스 이용 기록</>,
           ]}
         />
@@ -36,7 +36,8 @@ export default function PrivacyPage() {
 
       <Section title="3. 보유 및 이용 기간">
         <p>
-          개인정보는 회원 탈퇴 시까지 보유하며, 탈퇴를 요청하면 지체 없이 파기합니다. 단, 관련 법령에 따라 보관이 필요한 정보는 해당 기간 동안 보관합니다.
+          개인정보는 회원 탈퇴 시까지 보유하며, 탈퇴하면 지체 없이 파기합니다.
+          AI 여행 도우미 대화 기록은 일정마다 최근 30개까지 보관하고, 그 일정을 지우거나 탈퇴하면 함께 삭제합니다. 단, 관련 법령에 따라 보관이 필요한 정보는 해당 기간 동안 보관합니다.
           접속 IP는 요청 횟수 제한을 위해 최대 1분간 임시로 사용되고 별도로 저장하지 않습니다.
           AI 여행 도우미의 질문과 처리 기록(사용한 기능, 응답 요약)은 품질 개선을 위해 30일간 보관한 뒤 자동 삭제합니다. 이 기록에는 계정 정보가 포함되지 않습니다.
         </p>
@@ -63,7 +64,7 @@ export default function PrivacyPage() {
       <Section title="6. 이용자의 권리">
         <p>
           이용자는 언제든지 자신의 개인정보 열람·정정·삭제·처리 정지를 요청할 수 있습니다. 닉네임과 프로필은 마이페이지에서 직접 수정할 수 있고,
-          회원 탈퇴와 그 밖의 요청은 <InlineLink href="/contact">문의하기</InlineLink>로 접수해 주세요.
+          회원 탈퇴는 마이페이지에서 직접 할 수 있고, 그 밖의 요청은 <InlineLink href="/contact">문의하기</InlineLink>로 접수해 주세요.
         </p>
       </Section>
 

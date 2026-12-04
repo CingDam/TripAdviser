@@ -42,3 +42,5 @@ export const InlineLink = ({ href, children }: { href: string; children: React.R
 export const CONTACT_URL = 'https://github.com/CingDam/TripAdviser/issues';
 // 약관·처리방침 시행일
 export const POLICY_EFFECTIVE_DATE = '2026년 11월 28일';
+// 개인정보 처리방침만 바뀐 날 — 회원 탈퇴(마이페이지)와 AI 대화 기록 보관을 넣었다. 약관은 위 날짜 그대로
+export const PRIVACY_EFFECTIVE_DATE = '2026년 12월 4일';
