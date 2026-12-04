@@ -30,7 +30,7 @@ EXPECT_KEYS = frozenset({
 })
 CASE_KEYS = frozenset({
     "id", "category", "note", "message", "city", "day_plans", "history",
-    "nearby_places", "nearby_category", "center_lat", "center_lng", "expect",
+    "nearby_places", "nearby_category", "center_lat", "center_lng", "travel_style", "expect",
 })
 _LIST_EXPECT_KEYS = EXPECT_KEYS - {"action_type", "target_date", "reply_min_chars"}
 

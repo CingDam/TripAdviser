@@ -18,8 +18,18 @@ python evals/run_eval.py --replay --cases food_nearby_places_given   # 일부 �
 
 ## 비용 (실행당)
 
-문항 30개 × 한 턴. 답변 모델(gemini-3.8-flash, 입력 약 1만·출력 약 1천 토큰) 기준 1월 정가로 약 **$0.7**, 연말 할인가로 약 $0.35.
+문항 49개 × 한 턴. 답변 모델(gemini-3.8-flash, 입력 약 1만·출력 약 1천 토큰) 기준 1월 정가로 약 **$1.1**, 연말 할인가로 약 $0.6.
 `--record`는 장소 검색(Places Nearby, $35/1천 건)이 문항당 0~2건 더 든다. 실행 끝에 토큰으로 계산한 추정 비용을 출력한다(단가는 `run_eval.PRICES`).
+
+## 질문 해석 유연성 (`flex_*` 19문항)
+
+반말·오타, 앞 대화를 가리키는 말('거기', '그거 말고'), 한 문장 두 요청, 정정, 짧은 수락·거절, 잡담, 여행 스타일이
+단순 질문을 추천으로 바꾸는지를 본다. 운영 대화 원문을 보지 않고 만든 합성 문항이다. tool 판단 모델 비교:
+
+```bash
+python evals/run_eval.py --replay --out evals/results.json                                   # 기준선
+python evals/run_eval.py --replay --tool-model gemini-3.5-flash-lite --out evals/results-tool35.json
+```
 
 ## 문항 추가
 
