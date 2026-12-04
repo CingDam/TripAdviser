@@ -355,7 +355,9 @@ async def agent_stream(req: ChatRequest) -> AsyncGenerator[str, None]:
                 trace.tool_call(step, name, call.get("args") or {}, summary=summary, ok=ok)
                 yield _sse("thinking_result", step=step, summary=summary, ok=ok)
 
-                if name in ("propose_add_places", "propose_replace_places", "generate_full_itinerary"):
+                # 버튼이 되는 제안은 결과의 proposal_type으로 알아본다 — tool 이름을 여기 나열하면
+                # 제안 tool을 더할 때마다 agent loop를 고쳐야 한다(tools/__init__ 계약)
+                if result.get("proposal_type"):
                     proposals.append(result)
 
                 messages.append(ToolMessage(

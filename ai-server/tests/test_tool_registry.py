@@ -5,7 +5,7 @@ from services.tools import TOOL_EXECUTORS, TOOL_LABELS, TOOL_SCHEMAS, TOOLS, TOO
 
 
 def test_every_tool_follows_contract():
-    assert len(TOOLS) == 10
+    assert len(TOOLS) == 11
     for t in TOOLS:
         assert t.name == t.schema["name"]
         assert t.label
@@ -33,6 +33,7 @@ def test_every_tool_follows_contract():
     ("generate_full_itinerary", {"day_cities": {"d1": "오사카"}, "must_visit": ["USJ"]},
      ("1개 날짜 도시 매핑 + 전체 일정 제안 (필수 1곳)", True)),
     ("generate_full_itinerary", {"regenerate_dates": ["d1", "d2"]}, ("2개 날짜 재생성 제안", True)),
+    ("propose_app_action", {"action": "sort_day", "date": "2027-01-15"}, ("2027-01-15 동선 정렬 제안", True)),
 ])
 def test_summaries_unchanged(name, result, expected):
     assert TOOLS_BY_NAME[name].summarize(result) == expected

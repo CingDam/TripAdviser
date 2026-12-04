@@ -11,7 +11,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
-ACTION_TYPES = ("add", "replace", "generate", "none")
+ACTION_TYPES = ("add", "replace", "generate", "sort_day", "none")
 
 # cases.json의 expect에 쓸 수 있는 키 — 오타 난 키가 조용히 무시돼 "항상 통과"가 되는 것을 막는다
 EXPECT_KEYS = frozenset({
@@ -90,6 +90,9 @@ def action_type(action: dict | None) -> str:
     """done.action → add/replace/generate/none. 판정 순서는 agent_reply._build_action과 같다"""
     if not action:
         return "none"
+    # 화면 동작 제안은 동작 이름이 곧 종류다(sort_day …) — 새 동작은 ACTION_TYPES에도 더한다
+    if action.get("app_action"):
+        return str(action["app_action"].get("type") or "none")
     if action.get("generate"):
         return "generate"
     if action.get("remove_names"):
@@ -217,7 +220,8 @@ def check_case(expect: dict, turn: TurnResult) -> list[str]:
 
     want_date = expect.get("target_date")
     if want_date is not None:
-        got_date = (turn.action or {}).get("target_date")
+        act = turn.action or {}
+        got_date = act.get("target_date") or (act.get("app_action") or {}).get("date")
         if got_date != want_date:
             failures.append(f"target_date {got_date} (기대 {want_date})")
 

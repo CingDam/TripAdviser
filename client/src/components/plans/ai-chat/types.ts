@@ -12,6 +12,12 @@ export interface GenerateAction {
   regenerate_dates?: string[];
 }
 
+// 화면에 이미 있는 기능을 챗봇이 버튼으로 제안 — 종류별 실행은 appActions.ts 목록에 둔다(propose_app_action tool 결과)
+export interface AppAction {
+  type: string;
+  date: string;
+}
+
 export interface ChatAction {
   places: (ChatActionPlace | string)[];
   target_date?: string | null;
@@ -20,6 +26,8 @@ export interface ChatAction {
   city?: string | null;
   // 있으면 장소 추가가 아닌 전체 일정 자동생성 제안 — ActionCard 대신 생성 확인 카드 표시
   generate?: GenerateAction | null;
+  // 있으면 장소 제안이 아닌 화면 동작 제안 — AppActionCard 표시
+  app_action?: AppAction | null;
 }
 
 export interface MessageContext {

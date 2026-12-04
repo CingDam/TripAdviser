@@ -5,7 +5,7 @@ import re
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage, ToolMessage
 from langchain_google_genai import ChatGoogleGenerativeAI
 
-from core.models import ChatAction, ChatActionPlace, GenerateAction
+from core.models import AppAction, ChatAction, ChatActionPlace, GenerateAction
 from services.tools import TOOL_EXECUTORS
 
 logger = logging.getLogger(__name__)
@@ -114,24 +114,25 @@ async def _generate_follow_ups(
 
 
 # 답변에 이 문구가 있으면 사용자에게 버튼을 약속한 것 — propose/generate tool이 함께 호출됐어야 한다
-_BUTTON_HINTS = ("[적용]", "[생성]")
+_BUTTON_HINTS = ("[적용]", "[생성]", "[정렬]")
 
 # 버튼을 약속한 답변에 맞춰 강제 호출할 tool — 다른 tool(search 등) 재실행 방지로 후보를 좁힌다
 _PROPOSE_TOOL_NAMES = (
     "propose_add_places",
     "propose_replace_places",
     "generate_full_itinerary",
+    "propose_app_action",
 )
 
 
 def _mentions_button(text: str) -> bool:
-    """최종 답변이 [적용]·[생성] 버튼을 언급하는지 — propose 누락 보정 트리거."""
+    """최종 답변이 [적용]·[생성]·[정렬] 버튼을 언급하는지 — propose 누락 보정 트리거."""
     return any(hint in text for hint in _BUTTON_HINTS)
 
 
 # 버튼을 약속하는 문장 패턴 — 보정 실패 시 이 문장만 통째로 걷어내 거짓 안내를 막는다.
 # [적용]/[생성]이 들어간 문장 단위로 제거 → 추천·설명 본문은 살리고 안내 문구만 도려낸다.
-_PROMISE_SENTENCE_RE = re.compile(r"[^.!?\n]*\[(?:적용|생성)\][^.!?\n]*[.!?]?")
+_PROMISE_SENTENCE_RE = re.compile(r"[^.!?\n]*\[(?:적용|생성|정렬)\][^.!?\n]*[.!?]?")
 
 
 def _strip_button_promise(text: str) -> str:
@@ -205,6 +206,9 @@ def _build_action(proposals: list[dict], city: str = "") -> ChatAction | None:
     last = proposals[-1]
     # proposal 자체에 city가 있으면 우선, 없으면 conversation_city 인자 사용
     resolved_city = last.get("city") or city or None
+    if last.get("proposal_type") == "app_action":
+        # 화면 동작 제안 — 장소 없이 동작 이름과 날짜만
+        return ChatAction(places=[], app_action=AppAction(type=last["action"], date=last["date"]))
     if last.get("proposal_type") == "generate":
         # 전체 일정 자동생성 제안 — places 없이 generate 필드만 채운다
         return ChatAction(

@@ -282,6 +282,11 @@ class GenerateAction(BaseModel):
     # 이미 채워진 날 중 다시 짤 날짜 — 클라이언트가 [생성] 시 기존 장소를 비우고 재생성
     regenerate_dates: list[str] = Field(default=[], max_length=15)
 
+class AppAction(BaseModel):
+    # 화면에 이미 있는 기능을 버튼으로 제안 — propose_app_action tool 결과 (종류는 tools/propose_app_action.APP_ACTIONS)
+    type: str = Field(max_length=30)
+    date: str = Field(max_length=10)
+
 class ChatAction(BaseModel):
     # 장소 제안 액션 — 클라이언트가 날짜 선택 후 resolve → dayPlans 삽입
     places: list[ChatActionPlace] = Field(max_length=10)
@@ -293,6 +298,8 @@ class ChatAction(BaseModel):
     city: str | None = Field(default=None, max_length=100)
     # 전체 일정 자동생성 제안 — generate_full_itinerary tool 결과 (있으면 클라이언트가 생성 확인 카드 표시)
     generate: GenerateAction | None = Field(default=None)
+    # 화면 동작 제안 — 있으면 클라이언트가 AppActionCard(예: [정렬])를 표시
+    app_action: AppAction | None = Field(default=None)
 
 class ChatResponse(BaseModel):
     reply: str

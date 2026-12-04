@@ -12,6 +12,7 @@ from services.tools import (
     get_trip_context,
     get_weather,
     propose_add_places,
+    propose_app_action,
     propose_replace_places,
     search_places,
 )
@@ -29,6 +30,7 @@ TOOLS: list[ToolSpec] = [
     propose_add_places.TOOL,
     propose_replace_places.TOOL,
     generate_full_itinerary.TOOL,
+    propose_app_action.TOOL,
 ]
 
 TOOLS_BY_NAME: dict[str, ToolSpec] = {t.name: t for t in TOOLS}

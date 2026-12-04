@@ -205,3 +205,36 @@ def test_여행_스타일은_사용자_컨텍스트에_싣는다():
 def test_여행_스타일이_없으면_컨텍스트에_줄을_넣지_않는다():
     req = ChatRequest(message="날씨 어때?", city="시즈오카")
     assert "여행 스타일" not in agent_prompt._build_user_context(req, "")
+
+
+# ── 화면 동작 제안 — proposal_type이 있는 tool 결과만 버튼이 된다 ──
+
+@pytest.mark.asyncio
+async def test_화면_동작_제안은_done의_app_action으로_나간다():
+    from core.models import ChatDayPlan
+
+    tool_llm = FakeLLM(tool_steps=[
+        AIMessage(content="", tool_calls=[
+            {"name": "propose_app_action", "args": {"action": "sort_day", "date": "2027-01-15"}, "id": "call-1"},
+        ]),
+        AIMessage(content=""),
+    ])
+    llms = {settings.agent_tool_model: tool_llm, settings.agent_reply_model: FakeLLM(), FORCE_MODEL: FakeLLM()}
+    req = ChatRequest(
+        message="2일차 경로 정리해줘", city="오사카",
+        day_plans=[ChatDayPlan(date="2027-01-14", places=["오사카 성"]), ChatDayPlan(date="2027-01-15", places=["USJ"])],
+    )
+    with patch.object(agent_service, "ChatGoogleGenerativeAI", side_effect=lambda **kw: llms[str(kw["model"])]), \
+         patch.object(settings, "agent_force_propose_model", FORCE_MODEL), \
+         patch("services.agent_trace._save", new=AsyncMock()):
+        events = [json.loads(line.removeprefix("data: ")) async for line in agent_service.agent_stream(req)]
+
+    done = events[-1]
+    assert done["type"] == "done"
+    assert done["action"]["app_action"] == {"type": "sort_day", "date": "2027-01-15"}
+
+
+@pytest.mark.asyncio
+async def test_조회_tool_결과는_버튼이_되지_않는다():
+    events, _ = await _run_turn()  # search_places 한 번 → 답변
+    assert events[-1]["action"] is None

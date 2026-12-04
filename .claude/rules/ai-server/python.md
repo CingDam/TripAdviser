@@ -80,6 +80,8 @@ raw = response.text          # 스트리밍도 chunk.text
 ## 챗봇 tool 추가
 
 - tool 모듈 하나가 `TOOL = ToolSpec(schema, execute, label, summarize)`를 export하고 `services/tools/__init__.py`의 `TOOLS`에 한 줄 추가한다 — agent_service는 고치지 않는다
+- 화면에 이미 있는 기능(정렬 등)을 챗봇에서 부르게 할 때는 tool을 새로 만들지 않는다 — `propose_app_action`의 `APP_ACTIONS`에 한 줄, client `ai-chat/appActions.ts`에 한 항목. tool이 늘수록 tool 판단 모델이 헷갈린다
+- 버튼이 되는 tool 결과는 `proposal_type`을 단다 — agent_service가 이 값으로 제안을 모은다(tool 이름 목록 없음)
 - tool 인자에 키가 정해지지 않은 객체(`additionalProperties`, 예: `{날짜: 도시}`)를 쓰지 않는다 — Gemini 3 tool 판단 모델이 비우거나 `{"FF": "value"}`로 망가뜨려 다도시 생성이 조용히 한 도시가 됐다(2026-12-04 평가). `[{date, city}]`처럼 고정 필드 목록으로 받고, 실행 쪽에서 형식을 다시 검사한다
 - `summarize`는 정상 결과만 다룬다(`"error"` 키는 agent_service가 공통 처리). 문구를 바꾸면 `tests/test_tool_registry.py`도 함께 갱신
 - 흐름 규칙(`tests/test_agent_flow.py`가 고정): 시스템 지시는 모든 요청에서 같게(대화 요약은 사용자 컨텍스트에 — 앞부분 캐시), 답변 모델에는 tool 왕복 대신 `_to_reply_messages`의 결과 텍스트만(tool 정의 없음), 후속 질문은 답변 스트리밍과 동시에

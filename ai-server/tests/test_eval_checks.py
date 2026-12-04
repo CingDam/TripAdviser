@@ -64,6 +64,7 @@ def test_parse_sse_records_error_event():
     ({"places": [{"name": "A"}], "remove_names": ["B"]}, "replace"),
     ({"places": [], "generate": {"city": "오사카", "day_cities": {}}}, "generate"),
     ({"places": [], "remove_names": []}, "none"),
+    ({"places": [], "app_action": {"type": "sort_day", "date": "2027-01-15"}}, "sort_day"),
 ])
 def test_action_type(action: dict | None, expected: str):
     assert action_type(action) == expected
