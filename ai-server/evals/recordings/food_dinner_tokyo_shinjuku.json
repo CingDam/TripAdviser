@@ -1,0 +1,151 @@
+{
+  "case_id": "food_dinner_tokyo_shinjuku",
+  "recorded_at": "2026-12-04T10:35:56",
+  "calls": [
+    {
+      "tool": "search_places",
+      "args": {
+        "city": "도쿄",
+        "city_name": "도쿄",
+        "center_lat": 35.6909,
+        "center_lng": 139.7003,
+        "category": "식당"
+      },
+      "result": {
+        "category": "식당",
+        "keyword": "",
+        "places": [
+          {
+            "name": "신주쿠 골든가이",
+            "address": "일본 〒160-0021 Tokyo, Shinjuku City, Kabukichō, 1-chōme−1−６ あかるい花園 五番街",
+            "rating": 4.3,
+            "review_count": 13347
+          },
+          {
+            "name": "신주쿠 다카시마야",
+            "address": "5-chōme-24-2 Sendagaya, Shibuya, Tokyo 151-8580 일본",
+            "rating": 4,
+            "review_count": 18654
+          },
+          {
+            "name": "도호 시네마즈 신주쿠",
+            "address": "일본 〒160-0021 Tokyo, Shinjuku City, Kabukichō, 1-chōme−19−１ Shinjuku Toho Building, ３階",
+            "rating": 4.1,
+            "review_count": 10815
+          },
+          {
+            "name": "루미네 에스트 신주쿠",
+            "address": "3-chōme-38-1 Shinjuku, Shinjuku City, Tokyo 160-0022 일본",
+            "rating": 3.8,
+            "review_count": 12359
+          },
+          {
+            "name": "호텔 그레이스리 신주쿠",
+            "address": "1-chōme-19-1 Kabukichō, Shinjuku City, Tokyo 160-8466 일본",
+            "rating": 4.3,
+            "review_count": 6514
+          },
+          {
+            "name": "도큐 가부키초 타워",
+            "address": "1-chōme-29-1 Kabukichō, Shinjuku City, Tokyo 160-0021 일본",
+            "rating": 4,
+            "review_count": 3459
+          },
+          {
+            "name": "게이오 백화점 신주쿠점",
+            "address": "1-chōme-1-4 Nishishinjuku, Shinjuku City, Tokyo 160-8321 일본",
+            "rating": 3.8,
+            "review_count": 14012
+          },
+          {
+            "name": "이치란 신주쿠 주오히가시구치점",
+            "address": "일본 〒160-0022 Tokyo, Shinjuku City, Shinjuku, 3-chōme−34−１１ Peace Bldg., B1F",
+            "rating": 4.3,
+            "review_count": 7905
+          }
+        ]
+      }
+    },
+    {
+      "tool": "search_places",
+      "args": {
+        "keyword": "신주쿠 저녁 맛집",
+        "category": "식당",
+        "city": "도쿄",
+        "city_name": "도쿄",
+        "center_lat": 35.6909,
+        "center_lng": 139.7003
+      },
+      "result": {
+        "category": "식당",
+        "keyword": "신주쿠 저녁 맛집",
+        "places": []
+      }
+    },
+    {
+      "tool": "search_places",
+      "args": {
+        "keyword": "신주쿠",
+        "category": "식당",
+        "city": "도쿄",
+        "city_name": "도쿄",
+        "center_lat": 35.6909,
+        "center_lng": 139.7003
+      },
+      "result": {
+        "category": "식당",
+        "keyword": "신주쿠",
+        "places": [
+          {
+            "name": "신주쿠 골든가이",
+            "address": "일본 〒160-0021 Tokyo, Shinjuku City, Kabukichō, 1-chōme−1−６ あかるい花園 五番街",
+            "rating": 4.3,
+            "review_count": 13347
+          },
+          {
+            "name": "신주쿠 다카시마야",
+            "address": "5-chōme-24-2 Sendagaya, Shibuya, Tokyo 151-8580 일본",
+            "rating": 4,
+            "review_count": 18654
+          },
+          {
+            "name": "도호 시네마즈 신주쿠",
+            "address": "일본 〒160-0021 Tokyo, Shinjuku City, Kabukichō, 1-chōme−19−１ Shinjuku Toho Building, ３階",
+            "rating": 4.1,
+            "review_count": 10815
+          },
+          {
+            "name": "루미네 에스트 신주쿠",
+            "address": "3-chōme-38-1 Shinjuku, Shinjuku City, Tokyo 160-0022 일본",
+            "rating": 3.8,
+            "review_count": 12359
+          },
+          {
+            "name": "호텔 그레이스리 신주쿠",
+            "address": "1-chōme-19-1 Kabukichō, Shinjuku City, Tokyo 160-8466 일본",
+            "rating": 4.3,
+            "review_count": 6514
+          },
+          {
+            "name": "게이오 백화점 신주쿠점",
+            "address": "1-chōme-1-4 Nishishinjuku, Shinjuku City, Tokyo 160-8321 일본",
+            "rating": 3.8,
+            "review_count": 14012
+          },
+          {
+            "name": "이치란 신주쿠 주오히가시구치점",
+            "address": "일본 〒160-0022 Tokyo, Shinjuku City, Shinjuku, 3-chōme−34−１１ Peace Bldg., B1F",
+            "rating": 4.3,
+            "review_count": 7905
+          },
+          {
+            "name": "신주쿠 마루이 아넥스",
+            "address": "3-chōme-1-26 Shinjuku, Shinjuku City, Tokyo 160-0022 일본",
+            "rating": 3.9,
+            "review_count": 6618
+          }
+        ]
+      }
+    }
+  ]
+}

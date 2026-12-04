@@ -1,0 +1,86 @@
+{
+  "case_id": "exclude_dotonbori_food",
+  "recorded_at": "2026-12-04T10:39:15",
+  "calls": [
+    {
+      "tool": "search_places",
+      "args": {
+        "city": "오사카",
+        "city_name": "오사카",
+        "center_lat": 34.6687,
+        "center_lng": 135.5013,
+        "category": "식당"
+      },
+      "result": {
+        "category": "식당",
+        "keyword": "",
+        "places": [
+          {
+            "name": "아파호텔",
+            "address": "1-chōme-2-13 Minatomachi, Naniwa Ward, Osaka, 556-0017 일본",
+            "rating": 4.1,
+            "review_count": 3561
+          },
+          {
+            "name": "난바 파크스(쇼핑몰)",
+            "address": "2-chōme-10-70 Nanbanaka, Naniwa Ward, Osaka, 556-0011 일본",
+            "rating": 4.1,
+            "review_count": 16861
+          },
+          {
+            "name": "다이마루 신사이바시",
+            "address": "1-chōme-7-1 Shinsaibashisuji, Chuo Ward, Osaka, 542-8501 일본",
+            "rating": 4.1,
+            "review_count": 17508
+          },
+          {
+            "name": "다카시마야 오사카(백화점)",
+            "address": "5-chōme-1-5 Namba, Chuo Ward, Osaka, 542-8510 일본",
+            "rating": 4.1,
+            "review_count": 17750
+          },
+          {
+            "name": "이치란 도톤보리점 별관",
+            "address": "1-chōme-4-16 Dōtonbori, Chuo Ward, Osaka, 542-0071 일본",
+            "rating": 4.3,
+            "review_count": 9596
+          },
+          {
+            "name": "호텔 닛코 오사카",
+            "address": "1-chōme-3-3 Nishishinsaibashi, Chuo Ward, Osaka, 542-0086 일본",
+            "rating": 4.2,
+            "review_count": 6727
+          },
+          {
+            "name": "츠루동탄 소에몬초점",
+            "address": "3-17 Souemonchō, Chuo Ward, Osaka, 542-0084 일본",
+            "rating": 4,
+            "review_count": 5030
+          },
+          {
+            "name": "난바시티",
+            "address": "일본 〒542-0076 Osaka, Chuo Ward, Namba, 5-chōme−1−60 なんばCITY（本館 南館",
+            "rating": 3.9,
+            "review_count": 15087
+          }
+        ]
+      }
+    },
+    {
+      "tool": "search_places",
+      "args": {
+        "category": "식당",
+        "keyword": "도톤보리 맛집",
+        "city": "오사카",
+        "city_name": "오사카",
+        "center_lat": 34.6687,
+        "center_lng": 135.5013
+      },
+      "result": {
+        "category": "식당",
+        "keyword": "도톤보리 맛집",
+        "places": []
+      }
+    }
+  ]
+}

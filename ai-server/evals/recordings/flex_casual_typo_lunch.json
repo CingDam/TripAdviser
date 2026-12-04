@@ -1,0 +1,29 @@
+{
+  "case_id": "flex_casual_typo_lunch",
+  "recorded_at": "2026-12-04T10:39:47",
+  "calls": [
+    {
+      "tool": "search_places",
+      "args": {
+        "keyword": "도톤보리",
+        "category": "식당",
+        "city": "오사카",
+        "city_name": "오사카",
+        "center_lat": 34.6687,
+        "center_lng": 135.5013
+      },
+      "result": {
+        "category": "식당",
+        "keyword": "도톤보리",
+        "places": [
+          {
+            "name": "이치란 도톤보리점 별관",
+            "address": "1-chōme-4-16 Dōtonbori, Chuo Ward, Osaka, 542-0071 일본",
+            "rating": 4.3,
+            "review_count": 9596
+          }
+        ]
+      }
+    }
+  ]
+}

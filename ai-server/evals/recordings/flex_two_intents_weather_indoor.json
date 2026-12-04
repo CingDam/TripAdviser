@@ -1,0 +1,51 @@
+{
+  "case_id": "flex_two_intents_weather_indoor",
+  "recorded_at": "2026-12-04T10:40:12",
+  "calls": [
+    {
+      "tool": "get_weather",
+      "args": {
+        "date": "2027-01-15",
+        "city": "도쿄",
+        "city_name": "도쿄",
+        "center_lat": 35.6762,
+        "center_lng": 139.6503
+      },
+      "result": {
+        "error": "날씨 예보는 오늘부터 7일 이내만 조회 가능합니다 (요청일: 2027-01-15)"
+      }
+    },
+    {
+      "tool": "search_places",
+      "args": {
+        "keyword": "실내 쇼핑몰 맛집",
+        "category": "식당",
+        "city": "도쿄",
+        "city_name": "도쿄",
+        "center_lat": 35.6762,
+        "center_lng": 139.6503
+      },
+      "result": {
+        "category": "식당",
+        "keyword": "실내 쇼핑몰 맛집",
+        "places": []
+      }
+    },
+    {
+      "tool": "search_places",
+      "args": {
+        "category": "관광지",
+        "keyword": "실내",
+        "city": "도쿄",
+        "city_name": "도쿄",
+        "center_lat": 35.6762,
+        "center_lng": 139.6503
+      },
+      "result": {
+        "category": "관광지",
+        "keyword": "실내",
+        "places": []
+      }
+    }
+  ]
+}

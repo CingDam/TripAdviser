@@ -1,0 +1,70 @@
+{
+  "case_id": "exclude_kyoto_sights",
+  "recorded_at": "2026-12-04T10:39:30",
+  "calls": [
+    {
+      "tool": "search_places",
+      "args": {
+        "category": "관광지",
+        "city": "교토",
+        "city_name": "교토",
+        "center_lat": 35.0116,
+        "center_lng": 135.7681
+      },
+      "result": {
+        "category": "관광지",
+        "keyword": "",
+        "places": [
+          {
+            "name": "니시키 시장",
+            "address": "일본 〒604-8055 교토부 교토시 나카교구 히가시우오야초",
+            "rating": 4.3,
+            "review_count": 56234
+          },
+          {
+            "name": "야사카 신사",
+            "address": "625 Gionmachi Kitagawa, Higashiyama Ward, Kyoto, 605-0073 일본",
+            "rating": 4.4,
+            "review_count": 34763
+          },
+          {
+            "name": "교토시교세라미술관",
+            "address": "124 Okazaki Enshōjichō, Sakyo Ward, Kyoto, 606-8344 일본",
+            "rating": 4.4,
+            "review_count": 7683
+          },
+          {
+            "name": "헤이안 신궁",
+            "address": "97 Okazaki Nishitennōchō, Sakyo Ward, Kyoto, 606-8341 일본",
+            "rating": 4.4,
+            "review_count": 16747
+          },
+          {
+            "name": "교토시권업관 '미야코멧세'",
+            "address": "9-1 Okazaki Seishōjichō, Sakyo Ward, Kyoto, 606-8343 일본",
+            "rating": 3.8,
+            "review_count": 5133
+          },
+          {
+            "name": "야스이곤피라 궁",
+            "address": "70 Shimobentenchō, Higashiyama Ward, Kyoto, 605-0823 일본",
+            "rating": 4.4,
+            "review_count": 8386
+          },
+          {
+            "name": "겐닌지",
+            "address": "５８４番地 Komatsuchō, Higashiyama Ward, Kyoto, 605-0811 일본",
+            "rating": 4.5,
+            "review_count": 9884
+          },
+          {
+            "name": "롬 시어터 교토",
+            "address": "13 Okazaki Saishōjichō, Sakyo Ward, Kyoto, 606-8342 일본",
+            "rating": 4.2,
+            "review_count": 4492
+          }
+        ]
+      }
+    }
+  ]
+}

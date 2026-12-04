@@ -1,0 +1,134 @@
+{
+  "case_id": "flex_style_used_for_reco",
+  "recorded_at": "2026-12-04T10:41:04",
+  "calls": [
+    {
+      "tool": "search_places",
+      "args": {
+        "category": "카페",
+        "keyword": "시부야 메이지신궁 근처",
+        "city": "도쿄",
+        "city_name": "도쿄",
+        "center_lat": 35.6762,
+        "center_lng": 139.6503
+      },
+      "result": {
+        "category": "카페",
+        "keyword": "시부야 메이지신궁 근처",
+        "places": []
+      }
+    },
+    {
+      "tool": "search_places",
+      "args": {
+        "category": "카페",
+        "city": "도쿄",
+        "city_name": "도쿄",
+        "center_lat": 35.6762,
+        "center_lng": 139.6503
+      },
+      "result": {
+        "category": "카페",
+        "keyword": "",
+        "places": [
+          {
+            "name": "맥도날드 메이다이마에 지점",
+            "address": "일본 〒156-0043 Tokyo, Setagaya City, Matsubara, 2-chōme−44−６ チュリス明大前",
+            "rating": 3.1,
+            "review_count": 774
+          },
+          {
+            "name": "맥도날드 호난초점",
+            "address": "2-chōme-19-9 Hōnan, Suginami City, Tokyo 168-0062 일본",
+            "rating": 3.3,
+            "review_count": 729
+          },
+          {
+            "name": "FUJIYA Restaurant Nishi-eifuku Store",
+            "address": "4-chōme-19-15 Eifuku, Suginami City, Tokyo 168-0064 일본",
+            "rating": 3.6,
+            "review_count": 929
+          },
+          {
+            "name": "Starbucks",
+            "address": "일본 〒156-0044 Tokyo, Setagaya City, Akatsutsumi, 4-chōme−47−４７ 10Olive LOUNGE 1階",
+            "rating": 3.7,
+            "review_count": 92
+          },
+          {
+            "name": "스타벅스 메이다이마에 지점",
+            "address": "일본 〒156-0043 Tokyo, Setagaya City, Matsubara, 2-chōme−46−５ Ｒｙｕ’ｓビル １F",
+            "rating": 3.5,
+            "review_count": 408
+          },
+          {
+            "name": "Canna Cafe",
+            "address": "일본 〒156-0041 Tokyo, Setagaya City, Ōhara, 1-chōme−25−４ Eternity Ohara, 1F",
+            "rating": 4.4,
+            "review_count": 215
+          },
+          {
+            "name": "Cono-Hana Biyori",
+            "address": "3-chōme-17-1 Izumi, Suginami City, Tokyo 168-0063 일본",
+            "rating": 4.2,
+            "review_count": 64
+          },
+          {
+            "name": "HEIM -coffee and sake-",
+            "address": "3-chōme-30-11 Matsubara, Setagaya City, Tokyo 156-0043 일본",
+            "rating": 3.9,
+            "review_count": 165
+          }
+        ]
+      }
+    },
+    {
+      "tool": "search_places",
+      "args": {
+        "keyword": "시부야",
+        "category": "카페",
+        "city": "도쿄",
+        "city_name": "도쿄",
+        "center_lat": 35.6762,
+        "center_lng": 139.6503
+      },
+      "result": {
+        "category": "카페",
+        "keyword": "시부야",
+        "places": []
+      }
+    },
+    {
+      "tool": "search_places",
+      "args": {
+        "category": "카페",
+        "keyword": "오모테산도",
+        "city": "도쿄",
+        "city_name": "도쿄",
+        "center_lat": 35.6762,
+        "center_lng": 139.6503
+      },
+      "result": {
+        "category": "카페",
+        "keyword": "오모테산도",
+        "places": []
+      }
+    },
+    {
+      "tool": "search_places",
+      "args": {
+        "keyword": "도쿄",
+        "category": "카페",
+        "city": "도쿄",
+        "city_name": "도쿄",
+        "center_lat": 35.6762,
+        "center_lng": 139.6503
+      },
+      "result": {
+        "category": "카페",
+        "keyword": "도쿄",
+        "places": []
+      }
+    }
+  ]
+}

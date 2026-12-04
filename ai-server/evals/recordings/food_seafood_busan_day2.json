@@ -1,0 +1,100 @@
+{
+  "case_id": "food_seafood_busan_day2",
+  "recorded_at": "2026-12-04T10:36:06",
+  "calls": [
+    {
+      "tool": "search_places",
+      "args": {
+        "city": "부산",
+        "city_name": "부산",
+        "center_lat": 35.1587,
+        "center_lng": 129.1604,
+        "category": "식당"
+      },
+      "result": {
+        "category": "식당",
+        "keyword": "",
+        "places": [
+          {
+            "name": "미포집 해운대본점",
+            "address": "대한민국 부산광역시 해운대구 달맞이길62번길 3"
+          },
+          {
+            "name": "밀양순대돼지국밥 해운대점",
+            "address": "대한민국 부산광역시 해운대구 구남로 28",
+            "rating": 4,
+            "review_count": 4353
+          },
+          {
+            "name": "BUSAN BADA SAND - LAND",
+            "address": "대한민국 부산광역시 해운대구 우동1로20번길 21 1층",
+            "rating": 4,
+            "review_count": 232
+          },
+          {
+            "name": "개미집 국제시장본점직영점",
+            "address": "대한민국 부산광역시 해운대구 구남로 34 1F-3F",
+            "rating": 3.8,
+            "review_count": 4270
+          },
+          {
+            "name": "오반장",
+            "address": "대한민국 부산광역시 해운대구 구남로24번길 20",
+            "rating": 4,
+            "review_count": 2382
+          },
+          {
+            "name": "금수복국 해운대본점",
+            "address": "대한민국 부산광역시 해운대구 중동1로43번길 23",
+            "rating": 4.2,
+            "review_count": 7754
+          },
+          {
+            "name": "바다마루전복죽 미포본점",
+            "address": "대한민국 부산광역시 해운대구 중동 971",
+            "rating": 4.6,
+            "review_count": 664
+          },
+          {
+            "name": "맛찬들왕소금구이 해운대점",
+            "address": "대한민국 부산광역시 해운대구 우동 635-14 맛찬들 왕소금구이",
+            "rating": 4.4,
+            "review_count": 1291
+          }
+        ]
+      }
+    },
+    {
+      "tool": "search_places",
+      "args": {
+        "keyword": "해운대 해산물",
+        "category": "식당",
+        "city": "부산",
+        "city_name": "부산",
+        "center_lat": 35.1587,
+        "center_lng": 129.1604
+      },
+      "result": {
+        "category": "식당",
+        "keyword": "해운대 해산물",
+        "places": []
+      }
+    },
+    {
+      "tool": "search_places",
+      "args": {
+        "category": "식당",
+        "keyword": "해운대 맛집",
+        "city": "부산",
+        "city_name": "부산",
+        "center_lat": 35.1587,
+        "center_lng": 129.1604
+      },
+      "result": {
+        "category": "식당",
+        "keyword": "해운대 맛집",
+        "places": []
+      }
+    }
+  ]
+}

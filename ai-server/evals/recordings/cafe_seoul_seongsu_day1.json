@@ -1,0 +1,91 @@
+{
+  "case_id": "cafe_seoul_seongsu_day1",
+  "recorded_at": "2026-12-04T10:36:45",
+  "calls": [
+    {
+      "tool": "search_places",
+      "args": {
+        "city": "서울",
+        "city_name": "서울",
+        "center_lat": 37.5446,
+        "center_lng": 127.0557,
+        "category": "카페"
+      },
+      "result": {
+        "category": "카페",
+        "keyword": "",
+        "places": [
+          {
+            "name": "어니언 성수점",
+            "address": "대한민국 서울특별시 성동구 아차산로9길 8",
+            "rating": 4.2,
+            "review_count": 3609
+          },
+          {
+            "name": "성수동 대림창고 갤러리",
+            "address": "대한민국 서울특별시 성동구 성수이로 78",
+            "rating": 4.2,
+            "review_count": 2927
+          },
+          {
+            "name": "스탠다드브레드 성수",
+            "address": "대한민국 서울특별시 성동구 성수이로18길 37"
+          },
+          {
+            "name": "라프레플루트",
+            "address": "대한민국 서울특별시 성동구 서울숲2길 8-8 2층",
+            "rating": 4.2,
+            "review_count": 458
+          },
+          {
+            "name": "베통 성수",
+            "address": "대한민국 서울특별시 성동구 연무장7가길 8",
+            "rating": 4.3,
+            "review_count": 362
+          },
+          {
+            "name": "뉴믹스 성수점",
+            "address": "대한민국 서울특별시 성동구 연무장3길 3",
+            "rating": 4.9,
+            "review_count": 910
+          },
+          {
+            "name": "성수연방",
+            "address": "대한민국 서울특별시 성동구 성수이로14길 14",
+            "rating": 4.2,
+            "review_count": 226
+          },
+          {
+            "name": "한정선 성수점",
+            "address": "대한민국 서울특별시 성동구 연무장길 43 1 1F",
+            "rating": 4.2,
+            "review_count": 397
+          }
+        ]
+      }
+    },
+    {
+      "tool": "search_places",
+      "args": {
+        "keyword": "성수동",
+        "category": "카페",
+        "city": "서울",
+        "city_name": "서울",
+        "center_lat": 37.5446,
+        "center_lng": 127.0557
+      },
+      "result": {
+        "category": "카페",
+        "keyword": "성수동",
+        "places": [
+          {
+            "name": "성수동 대림창고 갤러리",
+            "address": "대한민국 서울특별시 성동구 성수이로 78",
+            "rating": 4.2,
+            "review_count": 2927
+          }
+        ]
+      }
+    }
+  ]
+}

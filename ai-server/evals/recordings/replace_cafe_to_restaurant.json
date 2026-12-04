@@ -1,0 +1,86 @@
+{
+  "case_id": "replace_cafe_to_restaurant",
+  "recorded_at": "2026-12-04T10:37:28",
+  "calls": [
+    {
+      "tool": "search_places",
+      "args": {
+        "city": "교토",
+        "city_name": "교토",
+        "center_lat": 35.0037,
+        "center_lng": 135.7788,
+        "category": "식당"
+      },
+      "result": {
+        "category": "식당",
+        "keyword": "",
+        "places": [
+          {
+            "name": "교토 다카시마야 S.C.",
+            "address": "52 Shinchō, Shimogyo Ward, Kyoto, 600-8001 일본",
+            "rating": 4,
+            "review_count": 11082
+          },
+          {
+            "name": "이치란 교토 가와라마치점",
+            "address": "598 Uraderachō, Nakagyo Ward, Kyoto, 604-8041 일본",
+            "rating": 4.3,
+            "review_count": 6059
+          },
+          {
+            "name": "교토 호텔 오쿠라",
+            "address": "일본 〒604-8558 Kyoto, Nakagyo Ward, Ichinofunairichō, 河原町御池",
+            "rating": 4.3,
+            "review_count": 5115
+          },
+          {
+            "name": "gion ichiho",
+            "address": "101-8 Hakatachō, Higashiyama Ward, Kyoto, 605-0805 일본",
+            "rating": 4.5,
+            "review_count": 610
+          },
+          {
+            "name": "멘야 이노이치",
+            "address": "542 Ebisunochō, Shimogyo Ward, Kyoto, 600-8033 일본",
+            "rating": 4.4,
+            "review_count": 4078
+          },
+          {
+            "name": "히키니쿠토 코메 교토",
+            "address": "363 Kiyomotochō, Higashiyama Ward, Kyoto, 605-0084 일본",
+            "rating": 4.5,
+            "review_count": 2478
+          },
+          {
+            "name": "이치란 교토 가라스마점",
+            "address": "일본 〒600-8006 Kyoto, Shimogyo Ward, Tachiuri Nakanochō, １０２−３ ミューズ３８９京都 2F",
+            "rating": 4.4,
+            "review_count": 1916
+          },
+          {
+            "name": "교토 엔진 라멘",
+            "address": "580-2 Nakanochō, Nakagyo Ward, Kyoto, 604-8042 일본",
+            "rating": 4.5,
+            "review_count": 4599
+          }
+        ]
+      }
+    },
+    {
+      "tool": "search_places",
+      "args": {
+        "category": "식당",
+        "keyword": "교토 맛집",
+        "city": "교토",
+        "city_name": "교토",
+        "center_lat": 35.0037,
+        "center_lng": 135.7788
+      },
+      "result": {
+        "category": "식당",
+        "keyword": "교토 맛집",
+        "places": []
+      }
+    }
+  ]
+}

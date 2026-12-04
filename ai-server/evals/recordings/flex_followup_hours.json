@@ -1,0 +1,22 @@
+{
+  "case_id": "flex_followup_hours",
+  "recorded_at": "2026-12-04T10:40:01",
+  "calls": [
+    {
+      "tool": "search_places",
+      "args": {
+        "keyword": "금각사",
+        "category": "관광지",
+        "city": "교토",
+        "city_name": "교토",
+        "center_lat": 35.0116,
+        "center_lng": 135.7681
+      },
+      "result": {
+        "category": "관광지",
+        "keyword": "금각사",
+        "places": []
+      }
+    }
+  ]
+}

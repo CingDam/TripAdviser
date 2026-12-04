@@ -1,0 +1,38 @@
+{
+  "case_id": "flex_short_yes_after_offer",
+  "recorded_at": "2026-12-04T10:42:02",
+  "calls": [
+    {
+      "tool": "search_places",
+      "args": {
+        "category": "식당",
+        "keyword": "유니버설 스튜디오 재팬",
+        "city": "오사카",
+        "city_name": "오사카",
+        "center_lat": 34.6687,
+        "center_lng": 135.5013
+      },
+      "result": {
+        "category": "식당",
+        "keyword": "유니버설 스튜디오 재팬",
+        "places": []
+      }
+    },
+    {
+      "tool": "search_places",
+      "args": {
+        "keyword": "유니버설시티",
+        "category": "식당",
+        "city": "오사카",
+        "city_name": "오사카",
+        "center_lat": 34.6687,
+        "center_lng": 135.5013
+      },
+      "result": {
+        "category": "식당",
+        "keyword": "유니버설시티",
+        "places": []
+      }
+    }
+  ]
+}
