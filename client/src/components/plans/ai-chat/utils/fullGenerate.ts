@@ -5,6 +5,8 @@ import { insertTransitStops } from '@/utils/transitStops';
 import { sortDayPlaces } from '@/utils/aiSort';
 import { arrangeWithSlots } from '@/utils/slotLayout';
 import { detectOutlierIndices, findNearbyReplacement } from './routeOutlier';
+import { rejectReason, type KeptPlace } from './placeChecks';
+import { swapClosedMeals } from './closedMeals';
 
 // ai-server가 예산을 받았을 때 돌려주는 예상 경비 — over_budget은 서버가 실제 금액으로 다시 판정한 값
 export interface BudgetEstimate {
@@ -74,6 +76,13 @@ export async function runFullGenerate(
       .flatMap((d) => d.places.filter((p) => !p.slotType).map((p) => p.place_id)),
   );
 
+  // 한 도시 여행이면 그 도시 중심 — 이보다 먼 장소는 받지 않는다(placeChecks). 날짜별 도시·여러 도시면 보지 않는다
+  const tripCities = usePlanStore.getState().tripCities;
+  const soleCity = Object.keys(dayCities).length === 0 && tripCities.length === 1 ? tripCities[0] : null;
+  const center = soleCity && soleCity.lat !== null && soleCity.lng !== null ? { lat: soleCity.lat, lng: soleCity.lng } : null;
+  // 사용자가 꼭 가겠다고 한 곳은 거리·중복·카페 검사로 버리지 않는다
+  const mustNames = new Set((mustVisit ?? []).map((n) => n.trim()));
+
   for (const dp of res.data.day_plans) {
     if (signal?.aborted) break; // 취소 — 이미 채운 날까지만 남기고 종료
     // skip day — AI가 places를 빈 배열로 반환 → 이동/귀국일이므로 그냥 건너뜀
@@ -105,31 +114,55 @@ export async function runFullGenerate(
     // 같은 종류를 먼저 쓴다(식당이 빠지면 식당으로), 없으면 점수가 가장 높은 예비
     const reserves = [...(dp.reserves ?? [])];
     const queue = [...dp.places];
+    const kept: KeptPlace[] = [];
+    // 장소 확인 + 넣어도 되는지 검사(너무 먼 곳·카페가 아닌 카페·사실상 같은 곳은 받지 않는다).
+    // 'duplicate'는 이미 넣은 곳, 'missing'은 못 찾았거나 받지 않은 곳 — 둘 다 예비로 자리를 채운다
+    const resolveAccepted = async (place: GeneratedPlace): Promise<GooglePlace | 'duplicate' | 'missing'> => {
+      // 장소별 도시(place.city)가 있으면 우선 — 하루 내 도시 전환 시 각 장소를 올바른 도시로 검색
+      const resolveCity = place.city?.trim() || dayCityFallback;
+      const resolved = await nestApi.post<GooglePlace | null>(
+        '/place-search/resolve',
+        { name: place.name, city: resolveCity, category: place.category },
+        { signal },
+      );
+      if (!resolved.data) return 'missing';
+      if (usedIds.has(resolved.data.place_id)) return 'duplicate';
+      if (!mustNames.has(place.name.trim()) && rejectReason(resolved.data, place.category, kept, center)) return 'missing';
+      usedIds.add(resolved.data.place_id);
+      const gp = { ...resolved.data, rating: null, category: place.category };
+      kept.push({ place: gp, category: place.category });
+      return gp;
+    };
+    // 문 닫는 시간에 놓인 식당을 바꿀 예비 식당 — 같은 검사를 거친다(closedMeals)
+    const nextRestaurant = async (): Promise<GooglePlace | null> => {
+      for (let idx = reserves.findIndex((r) => r.category === '식당'); idx >= 0;
+        idx = reserves.findIndex((r) => r.category === '식당')) {
+        const candidate = reserves.splice(idx, 1)[0];
+        try {
+          const r = await resolveAccepted(candidate);
+          if (typeof r !== 'string') return r;
+        } catch {
+          if (signal?.aborted) return null;
+        }
+      }
+      return null;
+    };
     for (let i = 0; i < queue.length; i++) {
       if (signal?.aborted) break;
       const place = queue[i];
       let filled = false;
       let notFound = false;
       try {
-        // 장소별 도시(place.city)가 있으면 우선 — 하루 내 도시 전환 시 각 장소를 올바른 도시로 검색
-        const resolveCity = place.city?.trim() || dayCityFallback;
-        const resolved = await nestApi.post<GooglePlace | null>(
-          '/place-search/resolve',
-          { name: place.name, city: resolveCity, category: place.category },
-          { signal },
-        );
-        if (resolved.data && usedIds.has(resolved.data.place_id)) {
-          // 이미 넣은 장소 — 건너뛴다(못 찾은 것이 아니라 실패 수에 넣지 않는다)
-        } else if (resolved.data) {
-          usedIds.add(resolved.data.place_id);
-          const gp = { ...resolved.data, rating: null, category: place.category };
-          addPlaceToDayPlan(dp.date, gp);
-          resolvedPlaces.push(gp);
+        const r = await resolveAccepted(place);
+        if (typeof r !== 'string') {
+          addPlaceToDayPlan(dp.date, r);
+          resolvedPlaces.push(r);
           totalAdded++;
           filled = true;
-        } else {
+        } else if (r === 'missing') {
           notFound = true;
         }
+        // 'duplicate' — 이미 넣은 장소라 건너뛴다(못 찾은 것이 아니라 실패 수에 넣지 않는다)
       } catch {
         if (signal?.aborted) break; // 취소로 끊긴 요청은 실패로 세지 않는다
         notFound = true;
@@ -190,7 +223,17 @@ export async function runFullGenerate(
 
         // 먼저 동선 정렬 — 역 삽입은 정렬 확정된 순서의 인접 구간 기준이어야 한다.
         // (정렬 전 순서로 역을 끼우면 sort가 관광지를 재배치할 때 역이 엉뚱한 구간에 남는다)
-        const sortedPlaces = await sortDayPlaces(resolvedPlaces, dp.date, signal);
+        let sortedPlaces = await sortDayPlaces(resolvedPlaces, dp.date, signal);
+        // 점심·저녁 자리 식당이 그 시간에 닫혀 있으면 예비 식당으로 바꿔 한 번 더 정렬한다
+        const swapped = await swapClosedMeals(sortedPlaces, dp.date, nextRestaurant);
+        if (swapped) {
+          onProgress?.(`${dayLabel} 그 시간에 문 닫는 식당을 바꾸는 중이에요...`, dayProgress);
+          try {
+            sortedPlaces = await sortDayPlaces(swapped, dp.date, signal);
+          } catch {
+            // 다시 정렬하지 못하면 첫 정렬 결과를 그대로 쓴다 — 바꾸려다 이미 된 정렬까지 잃지 않게
+          }
+        }
 
         // 정렬된 순서에 anchor를 앞에 붙여 구간별 하차역 삽입 — anchor는 삽입 기준에만 사용, 결과에서 제거
         const placesForTransit = [
