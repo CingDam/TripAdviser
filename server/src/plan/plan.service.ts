@@ -14,6 +14,7 @@ import { UpdatePlanDto } from './dto/update-plan.dto';
 import { SavePlanDto } from './dto/save-plan.dto';
 import { PexelsService } from '../city/pexels.service';
 import { PlaceSearchService } from '../place-search/place-search.service';
+import { AiConversationService } from '../ai-conversation/ai-conversation.service';
 import { withoutMemos } from './domain/private-memo';
 import { Itinerary } from './domain/itinerary';
 import { TripPeriod } from './domain/trip-period';
@@ -36,6 +37,7 @@ export class PlanService {
     private readonly dayPlanRepo: Repository<DayPlan>,
     private readonly pexels: PexelsService,
     private readonly placeSearch: PlaceSearchService,
+    private readonly conversations: AiConversationService,
   ) {}
 
   // 새 도시 등록에 필요한 외부 조회(대표 이미지·좌표)를 트랜잭션 '전'에 끝낸다.
@@ -229,6 +231,15 @@ export class PlanService {
     if (plan.user.userNum !== userNum)
       throw new ForbiddenException('삭제 권한이 없습니다');
     await this.planRepo.remove(plan);
+    // 그 일정의 챗봇 대화도 지운다. MongoDB라 같은 트랜잭션에 못 묶는다 — 실패해도 일정 삭제는 끝난 것으로 둔다
+    // (일정 번호는 다시 쓰이지 않아 남은 대화는 누구에게도 보이지 않는다)
+    try {
+      await this.conversations.removeByPlan(planNum);
+    } catch (err) {
+      this.logger.warn(
+        `일정 ${planNum} 대화 삭제 실패 — ${err instanceof Error ? err.message : String(err)}`,
+      );
+    }
   }
 
   // 기존 일정 수정 — 헤더 업데이트 + 기존 dayPlans 전체 교체 (트랜잭션)

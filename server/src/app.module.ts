@@ -23,6 +23,7 @@ import { PlaceSearchModule } from './place-search/place-search.module';
 import { AiProxyModule } from './ai-proxy/ai-proxy.module';
 import { AdminModule } from './admin/admin.module';
 import { AgentTraceModule } from './agent-trace/agent-trace.module';
+import { AiConversationModule } from './ai-conversation/ai-conversation.module';
 import { AppThrottlerGuard } from './common/guards/app-throttler.guard';
 
 @Module({
@@ -105,6 +106,7 @@ import { AppThrottlerGuard } from './common/guards/app-throttler.guard';
     ChatModule,
     AdminModule,
     AgentTraceModule,
+    AiConversationModule,
   ],
   // /api/health(생존)·/api/health/ready(DB·Redis) — 여기 빠지면 라우트가 안 생겨 배포 헬스체크가 404로 실패한다
   controllers: [AppController],

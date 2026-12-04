@@ -12,6 +12,8 @@ import ThinkingBox from './ThinkingBox';
 import AiBubble from './AiBubble';
 import ActionCard from './ActionCard';
 import AppActionCard from './AppActionCard';
+import ConversationMenu from './ConversationMenu';
+import { useConversations } from './hooks/useConversations';
 
 // 부모(데스크톱 LeftPanel AI 탭 / 모바일 하단 AI 탭)가 표시 영역을 결정 — 패널은 항상 열린 상태
 interface Props {
@@ -111,6 +113,8 @@ export default function AiChatPanel({ city, onOpenSettings }: Props) {
 
   const cityKeywords = useCityKeywords();
   const { messages, setMessages, loading, travelStyle, sendMessage, reset, cancel, runGenerate } = useChatMessages(city, cityKeywords);
+  // 로그인한 저장된 일정이면 대화를 계정에 일정별로 남기고 목록에서 고른다
+  const conversations = useConversations({ messages, setMessages, loading });
   const pendingAutoGenerate = usePlanStore((s) => s.pendingAutoGenerate);
   // 마운트 시점의 요청 여부 — 아래 생성 effect가 플래그를 먼저 끄므로 안내 메시지 판단은 이 값으로 한다
   const autoGenOnMountRef = useRef(pendingAutoGenerate);
@@ -203,6 +207,8 @@ export default function AiChatPanel({ city, onOpenSettings }: Props) {
   function handleQuickReply(text: string) { stickToBottomRef.current = true; void sendMessage(text); }
 
   function handleReset() {
+    // 계정에 남기는 중이면 지금 대화는 이미 저장돼 있다 — 새 대화로 넘어가기만 한다
+    conversations.startNew();
     reset();
     setHistoryCollapsed(false);
     // 대화를 비우면 코칭 이력도 초기화 — 새 대화에서 다시 지적받을 수 있게
@@ -254,11 +260,31 @@ export default function AiChatPanel({ city, onOpenSettings }: Props) {
               <History size={15} strokeWidth={2} />
             </button>
           )}
+          {conversations.enabled && (
+            <ConversationMenu
+              list={conversations.list}
+              activeId={conversations.activeId}
+              disabled={loading}
+              onOpen={(id) => {
+                void conversations.open(id).then(() => {
+                  setHistoryCollapsed(false);
+                  shownCoachingRef.current.clear();
+                }).catch(() => { /* 못 불러오면 지금 대화를 그대로 둔다 */ });
+              }}
+              onNew={handleReset}
+              onRemove={(id) => {
+                const wasActive = id === conversations.activeId;
+                void conversations.remove(id).then(() => {
+                  if (wasActive) handleReset();
+                }).catch(() => { /* 지우지 못하면 목록이 그대로 남아 다시 시도할 수 있다 */ });
+              }}
+            />
+          )}
           <button
             onClick={handleReset}
             className="w-8 h-8 rounded-lg hover:bg-[#EFF6FF] dark:hover:bg-white/[0.06] flex items-center justify-center transition-colors cursor-pointer text-[#0f172a]/65 hover:text-[#2563EB] dark:text-zinc-400 dark:hover:text-zinc-100"
-            aria-label="대화 초기화"
-            title="대화 초기화"
+            aria-label={conversations.enabled ? '새 대화' : '대화 초기화'}
+            title={conversations.enabled ? '새 대화' : '대화 초기화'}
           >
             <RotateCcw size={15} strokeWidth={2} />
           </button>
