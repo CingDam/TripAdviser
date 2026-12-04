@@ -20,15 +20,14 @@ MEAL = "식당"
 CAFE = "카페"
 MEAL_QUOTA = 2
 CAFE_QUOTA = 1
-# 후보가 아무리 가까워도 하루에 이보다 많이 넣지 않는다 — 9~10곳을 넘으면 사람이 따라가기 어렵다
-MAX_PLACES_PER_DAY = 10
-
-# 직선거리 → 이동 시간 추정. 걷는 거리면 도보, 넘으면 대중교통(대기·환승 고정 10분)
+# 직선거리 → 이동 시간 추정. 걷는 거리면 도보, 넘으면 대중교통
 # client utils/dayLoad.ts의 전철 추정(35km/h+10분)보다 보수적으로 잡는다 — 직선거리는 실제 경로보다 짧다
 WALK_MAX_KM = 1.0
 WALK_KMH = 4.0
 TRANSIT_KMH = 25.0
-TRANSIT_FIXED_MIN = 10.0
+# 대중교통 한 구간의 고정 시간 = 대기·환승 10분 + 정류장까지 오가며 걷는 10분.
+# 걷는 시간을 빼면 화면에 정류장이 끼는 구간마다 시간이 남는 것으로 계산돼 장소를 더 담았다
+TRANSIT_FIXED_MIN = 20.0
 # 좌표를 모르는 후보 사이 이동 — 도시 안 평균적인 한 구간으로 본다
 UNKNOWN_TRAVEL_MIN = 20.0
 
@@ -39,12 +38,15 @@ class Pace:
     budget_min: float
     # 체류 시간 배율 — 여유로우면 한 곳에 오래 머문다
     stay_scale: float
+    # 시간이 남아도 넘지 않는 하루 장소 수 — 화면에는 대중교통 구간마다 정류장이 더 끼어,
+    # 알차게 10곳이면 정류장까지 15~20줄이 됐다
+    max_places: int
 
 
 PACES: dict[str, Pace] = {
-    "relaxed": Pace(budget_min=10 * 60, stay_scale=1.25),  # 10시~20시
-    "normal": Pace(budget_min=12 * 60, stay_scale=1.0),    # 9시~21시
-    "packed": Pace(budget_min=13 * 60, stay_scale=0.85),   # 8시 30분~21시 30분
+    "relaxed": Pace(budget_min=10 * 60, stay_scale=1.25, max_places=6),  # 10시~20시
+    "normal": Pace(budget_min=12 * 60, stay_scale=1.0, max_places=8),    # 9시~21시
+    "packed": Pace(budget_min=13 * 60, stay_scale=0.85, max_places=9),   # 8시 30분~21시 30분
 }
 
 
@@ -117,7 +119,7 @@ def select_day(candidates: list[Candidate], pace: Pace) -> Selection:
 
     # 2. 나머지 — 점수순으로, 시간 예산 안에 들어가면 넣는다
     for c in _by_score(list(pool)):
-        if len(route) >= MAX_PLACES_PER_DAY:
+        if len(route) >= pace.max_places:
             break
         trial = _cheapest_insert(route, c)
         if day_minutes(trial, pace) <= pace.budget_min:
