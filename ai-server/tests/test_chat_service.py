@@ -148,6 +148,25 @@ class TestGenerateSelectionInputs:
     def test_속도를_안_보내면_보통이다(self):
         assert self._req().pace == "normal"
 
+    def test_한_도시_여행은_도시를_옮기는_날이_없다(self):
+        from services.chat_service import _move_dates
+        assert _move_dates(self._req()) == set()
+
+    def test_전날과_도시가_다르거나_하루_안에서_바뀌는_날이_이동일이다(self):
+        from services.chat_service import _move_dates
+        req = self._req(day_cities={"2026-01-01": "오사카 (오사카 성)", "2026-01-02": "교토→오사카", "2026-01-03": "오사카"})
+        assert _move_dates(req) == {"2026-01-02"}  # 3일차는 전날 마지막 도시(오사카)와 같다
+
+    def test_괄호_뒤에_화살표가_와도_이동일이다(self):
+        from services.chat_service import _move_dates
+        req = self._req(day_cities={"2026-01-01": "교토", "2026-01-02": "교토 (후시미 이나리) → 오사카 (도톤보리)"})
+        assert _move_dates(req) == {"2026-01-02"}
+
+    def test_skip_날은_이동일_판단에서_뺀다(self):
+        from services.chat_service import _move_dates
+        req = self._req(day_cities={"2026-01-01": "오사카", "2026-01-02": "_skip", "2026-01-03": "교토"})
+        assert _move_dates(req) == {"2026-01-03"}
+
 
 class TestGenerateEndToEnd:
     """LLM 응답을 고정하고 generate가 후보를 골라 예비와 함께 돌려주는지 본다."""
@@ -181,3 +200,33 @@ def test_괄호가_여럿이면_괄호마다_장소를_읽는다():
     from services.chat_service import _must_by_date
     req = GenerateRequest(city="오사카", dates=["2026-01-01"], day_cities={"2026-01-01": "오사카 (A, B) → 교토 (C)"})
     assert _must_by_date(req)["2026-01-01"] == ["A", "B", "C"]
+
+
+@pytest.mark.asyncio
+async def test_한_도시_여행에_역이_끼고_이유가_빠져도_일정을_만든다():
+    """2026-12-04 운영 502 재현 — 역 때문에 고르기를 건너뛰고(14곳), 빈 부가 값 하나로 응답 검증이 실패했다."""
+    import json
+    from unittest.mock import AsyncMock, MagicMock, patch
+    from core.models import GenerateRequest
+    from core.prompts import generate_prompt
+    from services import chat_service
+
+    cats = ["식당", "식당", "식당", "카페", "카페"] + ["관광지"] * 9
+    places = [{"name": f"곳{i}", "category": c, "reason": "-", "score": 3, "stay_min": 90,
+               "lat": 34.69 + i * 0.005, "lng": 135.50} for i, c in enumerate(cats)]
+    places[1]["reason"] = None          # 이유 null
+    places[2].pop("reason")             # 이유 빠짐
+    places[3]["city"] = None            # 도시 null
+    places.insert(0, {"name": "시즈오카역", "category": "교통", "reason": "-"})
+    places.append({"name": "", "category": "관광지", "reason": "-"})  # 이름 없음
+    body = {"city": "시즈오카", "day_plans": [{"date": "2026-01-01", "city": "시즈오카", "places": places}]}
+    chain = MagicMock()
+    chain.ainvoke = AsyncMock(return_value=MagicMock(text=json.dumps(body, ensure_ascii=False)))
+
+    with patch.object(type(generate_prompt), "__or__", return_value=chain):
+        res = await chat_service.generate(GenerateRequest(city="시즈오카", dates=["2026-01-01"], pace="packed"))
+
+    day = res.day_plans[0]
+    assert len(day.places) <= 9
+    assert all(p.category != "교통" for p in day.places + day.reserves)
+    assert all(p.name for p in day.places + day.reserves)

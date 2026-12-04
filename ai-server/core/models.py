@@ -219,7 +219,7 @@ class GenerateRequest(BaseModel):
 class GeneratedPlace(BaseModel):
     name: str
     category: str  # 관광지·식당·카페·쇼핑 등
-    reason: str    # 추천 이유 한 줄
+    reason: str = ""  # 추천 이유 한 줄 — 비어도 일정은 만든다
     # 이 장소가 속한 도시 — 하루 안에서 도시가 바뀌는 날(교토 오후→오사카 복귀 저녁)에
     # 장소마다 도시가 달라 명시. 비면 클라이언트가 날짜 도시(dp.city)로 폴백한다
     city: str = ""
@@ -228,6 +228,12 @@ class GeneratedPlace(BaseModel):
     stay_min: int | None = None     # 예상 체류 시간(분)
     lat: float | None = None        # 대략 좌표 — 실제 좌표는 클라이언트 resolve가 정한다
     lng: float | None = None
+
+    @field_validator('reason', 'city', mode='before')
+    @classmethod
+    def empty_if_missing(cls, v: object) -> str:
+        # LLM이 null로 주거나 빠뜨린 부가 글자 하나 때문에 일정 전체가 502가 되지 않게 빈 글자로 둔다
+        return "" if v is None else str(v)
 
 class GenerateDayPlan(BaseModel):
     date: str

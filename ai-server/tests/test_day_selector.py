@@ -140,7 +140,7 @@ def test_LLM이_소수나_문자열_점수를_줘도_생성이_깨지지_않는�
 def test_고르지_않는_날도_값을_정리한다():
     from core.models import GeneratedPlace
     days = [{"date": "d1", "places": [{"name": "곳", "category": "관광지", "reason": "-", "score": 4.5}]}]
-    out = apply_to_days(days, "normal", {}, fixed_dates={"d1"})
+    out = apply_to_days(days, "normal", {}, fixed_dates={"d1"}, move_dates=set())
     GeneratedPlace(**out[0]["places"][0])
 
 
@@ -174,11 +174,19 @@ def _day(date: str, n: int = 12, with_hub: bool = False) -> dict:
 
 def test_일반적인_날만_고르고_반나절·이동일은_그대로_둔다():
     days = [_day("d1"), _day("d2"), _day("d3", with_hub=True)]
-    out = apply_to_days(days, "normal", {}, fixed_dates={"d2"})
+    out = apply_to_days(days, "normal", {}, fixed_dates={"d2"}, move_dates={"d3"})
     assert len(out[0]["places"]) < 12 and out[0]["reserves"]
     names = lambda d: [p["name"] for p in d["places"]]  # noqa: E731
     assert names(out[1]) == names(days[1]) and out[1]["reserves"] == []
     assert names(out[2]) == names(days[2]) and out[2]["reserves"] == []
+
+
+def test_도시를_옮기지_않는_날에_끼어든_교통_거점은_빼고_고른다():
+    # 한 도시 여행인데 LLM이 역을 넣었다고 고르기를 건너뛰면 후보 14곳이 그대로 일정이 됐다
+    days = [_day("d1", n=14, with_hub=True)]
+    out = apply_to_days(days, "normal", {}, fixed_dates=set(), move_dates=set())
+    assert all(p["category"] != "교통" for p in out[0]["places"] + out[0]["reserves"])
+    assert len(out[0]["places"]) <= 8 and out[0]["reserves"]
 
 
 def test_날짜에_지정한_장소는_그_날에만_필수로_본다():
@@ -186,6 +194,6 @@ def test_날짜에_지정한_장소는_그_날에만_필수로_본다():
     low = {"name": "지정명소", "category": "관광지", "score": 1, "stay_min": 200, "lat": BASE_LAT + 1, "lng": BASE_LNG}
     days[0]["places"].append(low)
     days[1]["places"].append(dict(low))
-    out = apply_to_days(days, "relaxed", {"d1": ["지정명소"]}, set())
+    out = apply_to_days(days, "relaxed", {"d1": ["지정명소"]}, set(), set())
     assert "지정명소" in [p["name"] for p in out[0]["places"]]
     assert "지정명소" not in [p["name"] for p in out[1]["places"]]
