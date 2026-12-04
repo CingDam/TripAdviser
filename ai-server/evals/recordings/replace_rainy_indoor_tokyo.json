@@ -1,0 +1,134 @@
+{
+  "case_id": "replace_rainy_indoor_tokyo",
+  "recorded_at": "2026-12-04T10:37:15",
+  "calls": [
+    {
+      "tool": "search_places",
+      "args": {
+        "keyword": "실내 박물관 미술관",
+        "category": "문화",
+        "city": "도쿄",
+        "city_name": "도쿄",
+        "center_lat": 35.7148,
+        "center_lng": 139.7967
+      },
+      "result": {
+        "category": "문화",
+        "keyword": "실내 박물관 미술관",
+        "places": []
+      }
+    },
+    {
+      "tool": "search_places",
+      "args": {
+        "category": "문화",
+        "city": "도쿄",
+        "city_name": "도쿄",
+        "center_lat": 35.7148,
+        "center_lng": 139.7967
+      },
+      "result": {
+        "category": "문화",
+        "keyword": "",
+        "places": [
+          {
+            "name": "SKYTREE GALLERY",
+            "address": "1-chōme-1-83 Oshiage, Sumida City, Tokyo 131-0045 일본",
+            "rating": 4.6,
+            "review_count": 908
+          },
+          {
+            "name": "도쿄 담배와 소금 박물관",
+            "address": "1-chōme-16-3 Yokokawa, Sumida City, Tokyo 130-0003 일본",
+            "rating": 4.4,
+            "review_count": 2249
+          },
+          {
+            "name": "ROUTE BOOKS",
+            "address": "1F, 4-chōme-14-3 Higashiueno, Taito City, Tokyo 110-0015 일본",
+            "rating": 4.1,
+            "review_count": 664
+          },
+          {
+            "name": "Tokyo Origami Museum",
+            "address": "1-chōme-31-5 Honjo, Sumida City, Tokyo 130-0004 일본",
+            "rating": 4.4,
+            "review_count": 230
+          },
+          {
+            "name": "Ichiyo Memorial Museum",
+            "address": "일본 〒110-0012 Tokyo, Taito City, Ryūsen, 3-chōme−18−４ 台東区立一葉記念館",
+            "rating": 4,
+            "review_count": 433
+          },
+          {
+            "name": "Museum of Roadside Art",
+            "address": "5-chōme-28-4 Mukōjima, Sumida City, Tokyo 131-0033 일본",
+            "rating": 4.9,
+            "review_count": 133
+          },
+          {
+            "name": "TOKYO PiXEL",
+            "address": "일본 〒111-0042 Tokyo, Taito City, Kotobuki, 3-chōme−14−１３ 寿ビル 1F",
+            "rating": 4.4,
+            "review_count": 119
+          },
+          {
+            "name": "Mokuhankan Woodblock Print Shop",
+            "address": "1-chōme-41-8 Asakusa, Taito City, Tokyo 111-0032 일본",
+            "rating": 4.9,
+            "review_count": 264
+          }
+        ]
+      }
+    },
+    {
+      "tool": "search_places",
+      "args": {
+        "category": "관광지",
+        "keyword": "실내 전망대",
+        "city": "도쿄",
+        "city_name": "도쿄",
+        "center_lat": 35.7148,
+        "center_lng": 139.7967
+      },
+      "result": {
+        "category": "관광지",
+        "keyword": "실내 전망대",
+        "places": []
+      }
+    },
+    {
+      "tool": "search_places",
+      "args": {
+        "keyword": "박물관",
+        "category": "관광지",
+        "city": "도쿄",
+        "city_name": "도쿄",
+        "center_lat": 35.7148,
+        "center_lng": 139.7967
+      },
+      "result": {
+        "category": "관광지",
+        "keyword": "박물관",
+        "places": []
+      }
+    },
+    {
+      "tool": "search_places",
+      "args": {
+        "category": "문화",
+        "keyword": "도쿄 국립박물관",
+        "city": "도쿄",
+        "city_name": "도쿄",
+        "center_lat": 35.7148,
+        "center_lng": 139.7967
+      },
+      "result": {
+        "category": "문화",
+        "keyword": "도쿄 국립박물관",
+        "places": []
+      }
+    }
+  ]
+}

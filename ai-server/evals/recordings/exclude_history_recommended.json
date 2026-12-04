@@ -1,0 +1,22 @@
+{
+  "case_id": "exclude_history_recommended",
+  "recorded_at": "2026-12-04T10:39:37",
+  "calls": [
+    {
+      "tool": "search_places",
+      "args": {
+        "keyword": "경복궁 근처",
+        "category": "관광지",
+        "city": "서울",
+        "city_name": "서울",
+        "center_lat": 37.5796,
+        "center_lng": 126.977
+      },
+      "result": {
+        "category": "관광지",
+        "keyword": "경복궁 근처",
+        "places": []
+      }
+    }
+  ]
+}

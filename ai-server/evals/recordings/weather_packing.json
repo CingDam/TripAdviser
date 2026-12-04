@@ -1,0 +1,19 @@
+{
+  "case_id": "weather_packing",
+  "recorded_at": "2026-12-04T10:38:18",
+  "calls": [
+    {
+      "tool": "get_weather",
+      "args": {
+        "date": "2027-01-14",
+        "city": "다낭",
+        "city_name": "다낭",
+        "center_lat": 16.0544,
+        "center_lng": 108.2022
+      },
+      "result": {
+        "error": "날씨 예보는 오늘부터 7일 이내만 조회 가능합니다 (요청일: 2027-01-14)"
+      }
+    }
+  ]
+}

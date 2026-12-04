@@ -29,10 +29,11 @@ class Settings(BaseSettings):
     # 에이전트 턴 기록(궤적 + 토큰 사용량) — Nest 내부 엔드포인트로 보내 MongoDB에 저장.
     # ToolSmith식 '실패 궤적 캐기'와 토큰 비용 계측의 재료. 끄면 로그 한 줄만 남긴다
     agent_trace_enabled: bool = True
-    # 하이브리드 모델 — tool 호출(JSON 생성)은 가장 싼 모델, 사용자가 읽는 최종 답변만 상위 모델
-    # tool 판단: 2.5-flash-lite($0.10/$0.40)는 Gemini API에서 종료 일정이 없고 3.x 후속(3.5-flash-lite, $0.30/$2.50)보다
-    #   훨씬 싸다 — step마다 호출되는 자리라 그대로 둔다. 종료 공지가 나면 llm_light_model로 옮긴다
-    agent_tool_model: str = "gemini-2.5-flash-lite"
+    # 하이브리드 모델 — tool 호출(JSON 생성)은 싼 모델, 사용자가 읽는 최종 답변만 상위 모델
+    # tool 판단: 2.5-flash-lite($0.10/$0.40)는 질문을 잘못 받는 일이 많았다 — 평가(evals, 49문항)에서
+    #   추천 질문에 검색을 건너뛰거나 버튼을 안 만들어 33/49, 3.5-flash-lite($0.30/$2.50)는 모델만 바꿔 41/49,
+    #   날짜별 도시 목록 형식·검색 규칙까지 고쳐 47/49(2026-12-04). 턴당 추정 비용은 $0.012 → $0.017
+    agent_tool_model: str = "gemini-3.5-flash-lite"
     # 답변: 2026-12-01부터 2.5-pro를 대신 처리하던 모델을 직접 지정 — 지금 품질 그대로, 이름 종료 위험 제거.
     #   단가 $1.50/$7.50(2026년 말까지 반값) — 2.5-pro($1.25/$10)보다 입력은 비싸고 출력은 싸서,
     #   입력이 출력의 10배를 넘을 때만 더 비싸다. 답변 입력은 _to_reply_messages로 줄여 둔 상태
@@ -40,18 +41,13 @@ class Settings(BaseSettings):
     # 답변 추론 깊이 — 기본값(모델 자율)은 tool 없는 짧은 질문에도 13초가량 생각하고 출력 3,700토큰을 냈다(2026-12-03 운영).
     #   추론 토큰도 출력 요금이고 첫 글자가 늦다. 무거운 판단(검색·분석)은 tool이 이미 끝내 넘기므로 답변은 low로 충분
     agent_reply_thinking_level: ThinkingLevel = "low"
-    # 버튼(propose/generate) 누락 보정 전용 모델 — 정상 tool 판단은 Lite로 싸게 가되,
-    # Lite가 propose를 빠뜨려 [적용]/[생성] 버튼이 안 뜬 드문 경우에만 이 모델로 한 번 더 강제한다.
-    # 예전 2.5-flash와 같은 단가 — 비용 증가는 보정이 필요했던 호출로 한정된다
+    # 버튼(propose/generate) 누락 보정 모델 — tool 판단이 propose를 빠뜨려 [적용]/[생성] 버튼이 안 뜬 경우에만
+    # 한 번 더 강제한다. tool 판단 모델을 3.5-flash-lite로 올린 뒤로는 같은 모델의 재시도다(더 강하게 하려면 여기를 올린다)
     agent_force_propose_model: str = "gemini-3.5-flash-lite"
     agent_force_propose_thinking_level: ThinkingLevel = "low"
-    # tool 판단용 thinking 토큰 상한 — Lite로 낮춘 만큼 화살표 다도시 매핑·귀국일 _skip 같은
-    # 결정적 판단의 안정성을 위해 약간의 추론은 허용한다. sort와 동일하게 폭주만 차단하는 낮은 값
-    agent_tool_thinking_budget: int = 512
-    # tool 판단 temperature — "어떤 tool을 부를지"는 결정적 작업이라 낮게 고정해 엉뚱한 tool·
-    # 버튼 누락·다도시 매핑 흔들림을 줄인다 (0.7은 판단을 불안정하게 만듦).
-    # Gemini 3 모델은 temperature를 받지 않으므로(고정 샘플링) 2.5인 tool 판단 모델에만 쓴다
-    agent_tool_temperature: float = 0.2
+    # tool 판단 추론 깊이 — 다도시 매핑·귀국일 _skip 같은 판단에 약간의 추론은 두되 폭주는 막는다.
+    # Gemini 3이라 thinking_budget·temperature 대신 thinking_level만 받는다(python.md)
+    agent_tool_thinking_level: ThinkingLevel = "low"
     # Agent loop 한 대화당 tool 호출 step 상한 — 무한 루프·비용 폭주 방지
     # 5 → 8로 상향: 다중 도시 일정 분석(evaluate+search+propose) 시 step 부족 문제 해결
     agent_max_steps: int = 8

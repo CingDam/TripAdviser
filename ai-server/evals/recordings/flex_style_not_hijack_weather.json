@@ -1,0 +1,19 @@
+{
+  "case_id": "flex_style_not_hijack_weather",
+  "recorded_at": "2026-12-04T10:40:45",
+  "calls": [
+    {
+      "tool": "get_weather",
+      "args": {
+        "date": "2027-01-14",
+        "city": "도쿄",
+        "city_name": "도쿄",
+        "center_lat": 35.6762,
+        "center_lng": 139.6503
+      },
+      "result": {
+        "error": "날씨 예보는 오늘부터 7일 이내만 조회 가능합니다 (요청일: 2027-01-14)"
+      }
+    }
+  ]
+}

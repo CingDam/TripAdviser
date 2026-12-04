@@ -1,0 +1,50 @@
+{
+  "case_id": "flex_budget_casual",
+  "recorded_at": "2026-12-04T10:41:43",
+  "calls": [
+    {
+      "tool": "estimate_budget",
+      "args": {
+        "date": "2027-01-14",
+        "city": "도쿄",
+        "city_name": "도쿄",
+        "center_lat": 35.6762,
+        "center_lng": 139.6503
+      },
+      "result": {
+        "date": "2027-01-14",
+        "city": "도쿄",
+        "per_person_total_krw": 65000,
+        "breakdown": {
+          "식사": 30000,
+          "카페": 8000,
+          "입장료": 15000,
+          "교통·잡비": 12000
+        },
+        "note": "아사쿠사 지역 센소지와 도쿄 스카이트리 방문을 위한 도쿄 표준 물가 기준 1일 예상 예산입니다."
+      }
+    },
+    {
+      "tool": "estimate_budget",
+      "args": {
+        "date": "2027-01-15",
+        "city": "도쿄",
+        "city_name": "도쿄",
+        "center_lat": 35.6762,
+        "center_lng": 139.6503
+      },
+      "result": {
+        "date": "2027-01-15",
+        "city": "도쿄",
+        "per_person_total_krw": 82000,
+        "breakdown": {
+          "식사": 45000,
+          "카페": 10000,
+          "입장료": 18000,
+          "교통·잡비": 9000
+        },
+        "note": "2027년 도쿄 물가 기준 시부야 스카이 입장료, 메이지 신궁 무료, 식사 및 교통비 포함"
+      }
+    }
+  ]
+}

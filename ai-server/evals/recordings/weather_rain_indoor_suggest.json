@@ -1,0 +1,102 @@
+{
+  "case_id": "weather_rain_indoor_suggest",
+  "recorded_at": "2026-12-04T10:38:29",
+  "calls": [
+    {
+      "tool": "search_places",
+      "args": {
+        "keyword": "실내 미술관 박물관",
+        "category": "문화",
+        "city": "파리",
+        "city_name": "파리",
+        "center_lat": 48.8606,
+        "center_lng": 2.3376
+      },
+      "result": {
+        "category": "문화",
+        "keyword": "실내 미술관 박물관",
+        "places": []
+      }
+    },
+    {
+      "tool": "search_places",
+      "args": {
+        "keyword": "박물관 미술관",
+        "category": "관광지",
+        "city": "파리",
+        "city_name": "파리",
+        "center_lat": 48.8606,
+        "center_lng": 2.3376
+      },
+      "result": {
+        "category": "관광지",
+        "keyword": "박물관 미술관",
+        "places": []
+      }
+    },
+    {
+      "tool": "search_places",
+      "args": {
+        "category": "관광지",
+        "city": "파리",
+        "city_name": "파리",
+        "center_lat": 48.8606,
+        "center_lng": 2.3376
+      },
+      "result": {
+        "category": "관광지",
+        "keyword": "",
+        "places": [
+          {
+            "name": "루브르 박물관",
+            "address": "프랑스 75001 파리",
+            "rating": 4.7,
+            "review_count": 384217
+          },
+          {
+            "name": "노트르담 대성당",
+            "address": "6 Parvis Notre-Dame - Pl. Jean-Paul II, 75004 Paris, 프랑스",
+            "rating": 4.7,
+            "review_count": 104703
+          },
+          {
+            "name": "오르세 미술관",
+            "address": "Esplanade Valéry Giscard d'Estaing, 75007 Paris, 프랑스",
+            "rating": 4.8,
+            "review_count": 118713
+          },
+          {
+            "name": "오페라 가르니에",
+            "address": "Pl. de l'Opéra, 75009 Paris, 프랑스",
+            "rating": 4.7,
+            "review_count": 62487
+          },
+          {
+            "name": "뛸르히 가든",
+            "address": "프랑스 75001 파리",
+            "rating": 4.6,
+            "review_count": 120282
+          },
+          {
+            "name": "조르주 퐁피두 센터",
+            "address": "Place Georges-Pompidou, 75004 Paris, 프랑스",
+            "rating": 4.4,
+            "review_count": 57376
+          },
+          {
+            "name": "Sainte-Chapelle",
+            "address": "10 Bd du Palais, 75001 Paris, 프랑스",
+            "rating": 4.6,
+            "review_count": 51103
+          },
+          {
+            "name": "오랑주리 미술관",
+            "address": "Jardin des Tuileries, 75001 Paris, 프랑스",
+            "rating": 4.6,
+            "review_count": 25591
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -11,6 +11,7 @@ import { useCityKeywords } from './hooks/useCityKeywords';
 import ThinkingBox from './ThinkingBox';
 import AiBubble from './AiBubble';
 import ActionCard from './ActionCard';
+import AppActionCard from './AppActionCard';
 
 // 부모(데스크톱 LeftPanel AI 탭 / 모바일 하단 AI 탭)가 표시 영역을 결정 — 패널은 항상 열린 상태
 interface Props {
@@ -356,7 +357,19 @@ export default function AiChatPanel({ city, onOpenSettings }: Props) {
                   </div>
                 )}
 
-                {msg.role === 'ai' && msg.action && !msg.action.generate && (
+                {msg.role === 'ai' && msg.action?.app_action && (
+                  <div className="w-full">
+                    <AppActionCard
+                      action={msg.action.app_action}
+                      disabled={loading}
+                      onDone={() =>
+                        setMessages((prev) => prev.map((m, idx) => idx === i ? { ...m, action: undefined } : m))
+                      }
+                    />
+                  </div>
+                )}
+
+                {msg.role === 'ai' && msg.action && !msg.action.generate && !msg.action.app_action && (
                   <div className="w-full">
                     <ActionCard
                       action={msg.action}

@@ -1,0 +1,69 @@
+{
+  "case_id": "flex_relative_last_day",
+  "recorded_at": "2026-12-04T10:41:23",
+  "calls": [
+    {
+      "tool": "search_places",
+      "args": {
+        "category": "관광지",
+        "keyword": "교토 오후 실내",
+        "city": "교토",
+        "city_name": "교토",
+        "center_lat": 35.0116,
+        "center_lng": 135.7681
+      },
+      "result": {
+        "category": "관광지",
+        "keyword": "교토 오후 실내",
+        "places": []
+      }
+    },
+    {
+      "tool": "search_places",
+      "args": {
+        "keyword": "교토",
+        "category": "문화",
+        "city": "교토",
+        "city_name": "교토",
+        "center_lat": 35.0116,
+        "center_lng": 135.7681
+      },
+      "result": {
+        "category": "문화",
+        "keyword": "교토",
+        "places": [
+          {
+            "name": "교토시교세라미술관",
+            "address": "124 Okazaki Enshōjichō, Sakyo Ward, Kyoto, 606-8344 일본",
+            "rating": 4.4,
+            "review_count": 7683
+          },
+          {
+            "name": "교토시권업관 '미야코멧세'",
+            "address": "9-1 Okazaki Seishōjichō, Sakyo Ward, Kyoto, 606-8343 일본",
+            "rating": 3.8,
+            "review_count": 5133
+          },
+          {
+            "name": "교토 문화박물관",
+            "address": "623-1 Higashikatamachi, Nakagyo Ward, Kyoto, 604-8183 일본",
+            "rating": 4.1,
+            "review_count": 5625
+          },
+          {
+            "name": "교토국제 만화 박물관",
+            "address": "452 Kinbukichō, Nakagyo Ward, Kyoto, 604-0846 일본",
+            "rating": 4.2,
+            "review_count": 6819
+          },
+          {
+            "name": "교토국립근대미술관",
+            "address": "26-1 Okazaki Enshōjichō, Sakyo Ward, Kyoto, 606-8344 일본",
+            "rating": 4.1,
+            "review_count": 3872
+          }
+        ]
+      }
+    }
+  ]
+}

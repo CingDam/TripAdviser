@@ -1,0 +1,22 @@
+{
+  "case_id": "replace_night_view_osaka",
+  "recorded_at": "2026-12-04T10:37:04",
+  "calls": [
+    {
+      "tool": "search_places",
+      "args": {
+        "keyword": "야경",
+        "category": "관광지",
+        "city": "오사카",
+        "city_name": "오사카",
+        "center_lat": 34.7055,
+        "center_lng": 135.4983
+      },
+      "result": {
+        "category": "관광지",
+        "keyword": "야경",
+        "places": []
+      }
+    }
+  ]
+}

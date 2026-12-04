@@ -1,0 +1,102 @@
+{
+  "case_id": "flex_vague_bored",
+  "recorded_at": "2026-12-04T10:40:37",
+  "calls": [
+    {
+      "tool": "search_places",
+      "args": {
+        "keyword": "이색 체험",
+        "category": "관광지",
+        "city": "오사카",
+        "city_name": "오사카",
+        "center_lat": 34.6687,
+        "center_lng": 135.5013
+      },
+      "result": {
+        "category": "관광지",
+        "keyword": "이색 체험",
+        "places": []
+      }
+    },
+    {
+      "tool": "search_places",
+      "args": {
+        "category": "관광지",
+        "keyword": "실내 아쿠아리움 전망대",
+        "city": "오사카",
+        "city_name": "오사카",
+        "center_lat": 34.6687,
+        "center_lng": 135.5013
+      },
+      "result": {
+        "category": "관광지",
+        "keyword": "실내 아쿠아리움 전망대",
+        "places": []
+      }
+    },
+    {
+      "tool": "search_places",
+      "args": {
+        "category": "관광지",
+        "city": "오사카",
+        "city_name": "오사카",
+        "center_lat": 34.6687,
+        "center_lng": 135.5013
+      },
+      "result": {
+        "category": "관광지",
+        "keyword": "",
+        "places": [
+          {
+            "name": "도톤보리",
+            "address": "일본 〒542-0071 오사카부 오사카시 주오구 도톤보리 1 조메−9",
+            "rating": 4.4,
+            "review_count": 88365
+          },
+          {
+            "name": "난바 야사카 신사",
+            "address": "2-chōme-9-19 Motomachi, Naniwa Ward, Osaka, 556-0016 일본",
+            "rating": 4.5,
+            "review_count": 18249
+          },
+          {
+            "name": "구로몬 시장",
+            "address": "2-chōme-4-1 Nipponbashi, Chuo Ward, Osaka, 542-0073 일본",
+            "rating": 4.1,
+            "review_count": 21642
+          },
+          {
+            "name": "난바 파크스(쇼핑몰)",
+            "address": "2-chōme-10-70 Nanbanaka, Naniwa Ward, Osaka, 556-0011 일본",
+            "rating": 4.1,
+            "review_count": 16861
+          },
+          {
+            "name": "신사이바시스지 상점가",
+            "address": "1-chōme-6-6 Shinsaibashisuji, Chuo Ward, Osaka, 542-0085 일본",
+            "rating": 4.3,
+            "review_count": 22151
+          },
+          {
+            "name": "덴덴타운 닛폰바시스지 상점가",
+            "address": "4 Chome-7 Nipponbashi, Naniwa Ward, Osaka, 556-0005 일본",
+            "rating": 4.2,
+            "review_count": 10059
+          },
+          {
+            "name": "아메리카무라",
+            "address": "2 Chome-11 Nishishinsaibashi, Chuo Ward, Osaka, 542-0086 일본",
+            "rating": 4,
+            "review_count": 3175
+          },
+          {
+            "name": "난바시티",
+            "address": "일본 〒542-0076 Osaka, Chuo Ward, Namba, 5-chōme−1−60 なんばCITY（本館 南館",
+            "rating": 3.9,
+            "review_count": 15088
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { nestApi } from '@/config/api.config';
 import usePlanStore from '@/store/usePlanStore';
-import { Message, ThinkingStep, ChatAction, GenerateAction, chatSessionKey, nowHHMM, relativeDayLabel, mergeStyles } from '../types';
+import { Message, ThinkingStep, ChatAction, GenerateAction, chatSessionKey, nowHHMM, relativeDayLabel, mergeStyles, STYLE_MAX } from '../types';
 import { detectCityInText, detectNearbyCategory } from '../utils/detect';
 import { buildFollowUpChips } from '../utils/chips';
 import { runFullGenerate, type BudgetEstimate } from '../utils/fullGenerate';
@@ -241,8 +241,8 @@ export function useChatMessages(city: string, cityKeywords: string[]) {
       ...(m.context?.city ? { context: { city: m.context.city } } : {}),
     }));
 
-    // 입력창은 500자까지지만 스타일 접두어가 붙으면 넘을 수 있다 — 서버 상한에 맞춰 자른다
-    const messageWithStyle = (travelStyle ? `[여행 스타일: ${travelStyle}] ${trimmed}` : trimmed).slice(0, MESSAGE_MAX);
+    // 여행 스타일은 질문에 붙이지 않고 따로 보낸다 — 붙이면 '날씨 어때?'도 추천 요청처럼 읽혔다
+    const message = trimmed.slice(0, MESSAGE_MAX);
 
     const nearbyCategory = detectNearbyCategory(trimmed);
     let nearbyPlaces: { name: string; formatted_address: string; rating?: number; user_ratings_total?: number; price_level?: number }[] = [];
@@ -272,7 +272,8 @@ export function useChatMessages(city: string, cityKeywords: string[]) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          message: messageWithStyle,
+          message,
+          ...(travelStyle ? { travel_style: travelStyle.slice(0, STYLE_MAX) } : {}),
           city,
           day_plans: dayPlansPayload,
           history: historyPayload,

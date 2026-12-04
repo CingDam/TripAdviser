@@ -1,0 +1,102 @@
+{
+  "case_id": "food_nearby_places_given",
+  "recorded_at": "2026-12-04T10:36:28",
+  "calls": [
+    {
+      "tool": "search_places",
+      "args": {
+        "category": "식당",
+        "keyword": "스시",
+        "city": "후쿠오카",
+        "city_name": "후쿠오카",
+        "center_lat": 33.5902,
+        "center_lng": 130.4017
+      },
+      "result": {
+        "category": "식당",
+        "keyword": "스시",
+        "places": []
+      }
+    },
+    {
+      "tool": "search_places",
+      "args": {
+        "category": "식당",
+        "keyword": "초밥",
+        "city": "후쿠오카",
+        "city_name": "후쿠오카",
+        "center_lat": 33.5902,
+        "center_lng": 130.4017
+      },
+      "result": {
+        "category": "식당",
+        "keyword": "초밥",
+        "places": []
+      }
+    },
+    {
+      "tool": "search_places",
+      "args": {
+        "category": "식당",
+        "city": "후쿠오카",
+        "city_name": "후쿠오카",
+        "center_lat": 33.5902,
+        "center_lng": 130.4017
+      },
+      "result": {
+        "category": "식당",
+        "keyword": "",
+        "places": [
+          {
+            "name": "캐널시티 하카타",
+            "address": "1-chōme-2-2 Sumiyoshi, Hakata Ward, Fukuoka, 812-0018 일본",
+            "rating": 4.2,
+            "review_count": 57155
+          },
+          {
+            "name": "파르코 텐진 후쿠오카",
+            "address": "2-chōme-11-1 Tenjin, Chuo Ward, Fukuoka, 810-0001 일본",
+            "rating": 4,
+            "review_count": 8242
+          },
+          {
+            "name": "이치란 본사 총본점",
+            "address": "5-chōme-3-2 Nakasu, Hakata Ward, Fukuoka, 810-0801 일본",
+            "rating": 4.2,
+            "review_count": 13600
+          },
+          {
+            "name": "나카스 포장마차 거리",
+            "address": "那珂川 通り, 1-chōme-8-8 Nakasu, Hakata Ward, Fukuoka, 810-0801 일본",
+            "rating": 3.5,
+            "review_count": 5949
+          },
+          {
+            "name": "미나 텐진",
+            "address": "4-chōme-3-8 Tenjin, Chuo Ward, Fukuoka, 810-0001 일본",
+            "rating": 4.1,
+            "review_count": 4252
+          },
+          {
+            "name": "신신라멘 텐진본점",
+            "address": "3-chōme-2-19 Tenjin, Chuo Ward, Fukuoka, 810-0001 일본",
+            "rating": 4.3,
+            "review_count": 8105
+          },
+          {
+            "name": "원조 하카타 멘타이쥬",
+            "address": "6-15 Nishinakasu, Chuo Ward, Fukuoka, 810-0002 일본",
+            "rating": 4,
+            "review_count": 6218
+          },
+          {
+            "name": "니시테츠 그랜드 호텔",
+            "address": "2-chōme-6-60 Daimyō, Chuo Ward, Fukuoka, 810-0041 일본",
+            "rating": 4.2,
+            "review_count": 4147
+          }
+        ]
+      }
+    }
+  ]
+}

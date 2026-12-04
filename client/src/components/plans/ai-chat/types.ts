@@ -12,6 +12,12 @@ export interface GenerateAction {
   regenerate_dates?: string[];
 }
 
+// 화면에 이미 있는 기능을 챗봇이 버튼으로 제안 — 종류별 실행은 appActions.ts 목록에 둔다(propose_app_action tool 결과)
+export interface AppAction {
+  type: string;
+  date: string;
+}
+
 export interface ChatAction {
   places: (ChatActionPlace | string)[];
   target_date?: string | null;
@@ -20,6 +26,8 @@ export interface ChatAction {
   city?: string | null;
   // 있으면 장소 추가가 아닌 전체 일정 자동생성 제안 — ActionCard 대신 생성 확인 카드 표시
   generate?: GenerateAction | null;
+  // 있으면 장소 제안이 아닌 화면 동작 제안 — AppActionCard 표시
+  app_action?: AppAction | null;
 }
 
 export interface MessageContext {
@@ -82,7 +90,7 @@ export function splitStyles(style: string | null): string[] {
 // 고른 스타일 + 챗봇이 대화에서 뽑은 스타일 — 챗봇 값은 AI가 하나만 골라 넣는 경우가 많아
 // 대신 쓰면 여러 개 고른 스타일이 하나로 줄었다. 합치고 같은 값은 한 번만 둔다
 // 넘치면 생성 요청 전체가 400 — Nest DTO·ai-server의 style 상한(500자)과 같다
-const STYLE_MAX = 500;
+export const STYLE_MAX = 500;
 
 export function mergeStyles(selected: string | null, fromChat: string | null | undefined): string | null {
   return joinStyles([...new Set([...splitStyles(selected), ...splitStyles(fromChat?.trim() || null)])])?.slice(0, STYLE_MAX) ?? null;

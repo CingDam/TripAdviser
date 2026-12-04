@@ -1,0 +1,109 @@
+{
+  "case_id": "cafe_kyoto_afternoon",
+  "recorded_at": "2026-12-04T10:36:37",
+  "calls": [
+    {
+      "tool": "search_places",
+      "args": {
+        "city": "교토",
+        "city_name": "교토",
+        "center_lat": 35.0037,
+        "center_lng": 135.7788,
+        "category": "카페"
+      },
+      "result": {
+        "category": "카페",
+        "keyword": "",
+        "places": [
+          {
+            "name": "스타벅스 니넨자카 야사카차야점",
+            "address": "349 Masuyachō, Higashiyama Ward, Kyoto, 605-0826 일본",
+            "rating": 4.4,
+            "review_count": 6529
+          },
+          {
+            "name": "가와라마치 오파",
+            "address": "385番地 Komeyachō, Nakagyo Ward, Kyoto, 604-8505 일본",
+            "rating": 3.8,
+            "review_count": 2765
+          },
+          {
+            "name": "GOKAGO",
+            "address": "2-chōme-258 Kiyomizu, Higashiyama Ward, Kyoto, 605-0862 일본",
+            "rating": 4.5,
+            "review_count": 1079
+          },
+          {
+            "name": "Panel Cafe Kyoto",
+            "address": "일본 〒605-0079 Kyoto, Higashiyama Ward, Tokiwachō, 165番地 ジェイ・プライド祇園白川 1階",
+            "rating": 3.6,
+            "review_count": 1338
+          },
+          {
+            "name": "블루보틀 커피 교토",
+            "address": "64 Nanzenji Kusakawachō, Sakyo Ward, Kyoto, 606-8437 일본",
+            "rating": 4.4,
+            "review_count": 3930
+          },
+          {
+            "name": "Le Labo Cafe Kyoto Machiya",
+            "address": "일본 〒604-8016 Kyoto, Nakagyo Ward, Shimokorikichō, ２丁目206番地",
+            "rating": 3.8,
+            "review_count": 396
+          },
+          {
+            "name": "Fortune Garden Kyoto",
+            "address": "386-2 Ichinofunairichō, Nakagyo Ward, Kyoto, 604-0924 일본",
+            "rating": 4.3,
+            "review_count": 1688
+          },
+          {
+            "name": "MACCHA HOUSE Kyoto Kawaramachi",
+            "address": "382‐2 Komeyachō, Nakagyo Ward, Kyoto, 604-8026 일본",
+            "rating": 3.8,
+            "review_count": 1704
+          }
+        ]
+      }
+    },
+    {
+      "tool": "search_places",
+      "args": {
+        "category": "카페",
+        "keyword": "기온 교토",
+        "city": "교토",
+        "city_name": "교토",
+        "center_lat": 35.0037,
+        "center_lng": 135.7788
+      },
+      "result": {
+        "category": "카페",
+        "keyword": "기온 교토",
+        "places": []
+      }
+    },
+    {
+      "tool": "search_places",
+      "args": {
+        "keyword": "교토",
+        "category": "카페",
+        "city": "교토",
+        "city_name": "교토",
+        "center_lat": 35.0037,
+        "center_lng": 135.7788
+      },
+      "result": {
+        "category": "카페",
+        "keyword": "교토",
+        "places": [
+          {
+            "name": "블루보틀 커피 교토",
+            "address": "64 Nanzenji Kusakawachō, Sakyo Ward, Kyoto, 606-8437 일본",
+            "rating": 4.4,
+            "review_count": 3930
+          }
+        ]
+      }
+    }
+  ]
+}

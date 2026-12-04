@@ -1,0 +1,54 @@
+{
+  "case_id": "flex_followup_not_that",
+  "recorded_at": "2026-12-04T10:39:56",
+  "calls": [
+    {
+      "tool": "search_places",
+      "args": {
+        "keyword": "조용한 기요미즈데라 산넨자카 히가시야마",
+        "category": "카페",
+        "city": "교토",
+        "city_name": "교토",
+        "center_lat": 35.0116,
+        "center_lng": 135.7681
+      },
+      "result": {
+        "category": "카페",
+        "keyword": "조용한 기요미즈데라 산넨자카 히가시야마",
+        "places": []
+      }
+    },
+    {
+      "tool": "search_places",
+      "args": {
+        "keyword": "기요미즈데라",
+        "category": "카페",
+        "city": "교토",
+        "city_name": "교토",
+        "center_lat": 35.0116,
+        "center_lng": 135.7681
+      },
+      "result": {
+        "category": "카페",
+        "keyword": "기요미즈데라",
+        "places": []
+      }
+    },
+    {
+      "tool": "search_places",
+      "args": {
+        "keyword": "히가시야마",
+        "category": "카페",
+        "city": "교토",
+        "city_name": "교토",
+        "center_lat": 35.0116,
+        "center_lng": 135.7681
+      },
+      "result": {
+        "category": "카페",
+        "keyword": "히가시야마",
+        "places": []
+      }
+    }
+  ]
+}

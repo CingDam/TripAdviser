@@ -1,0 +1,131 @@
+{
+  "case_id": "food_bangkok_streetfood",
+  "recorded_at": "2026-12-04T10:36:17",
+  "calls": [
+    {
+      "tool": "search_places",
+      "args": {
+        "city": "방콕",
+        "city_name": "방콕",
+        "center_lat": 13.7563,
+        "center_lng": 100.5018,
+        "category": "식당"
+      },
+      "result": {
+        "category": "식당",
+        "keyword": "",
+        "places": [
+          {
+            "name": "올드 시암 플라자",
+            "address": "The Old Siam Plaza, 12 Tri Phet Rd, Khwaeng Wang Burapha Phirom, Khet Phra Nakhon, Krung Thep Maha Nakhon 10200 태국",
+            "rating": 4.2,
+            "review_count": 12663
+          },
+          {
+            "name": "팁사마이",
+            "address": "313, 315 Maha Chai Rd, Khwaeng Samran Rat, Khet Phra Nakhon, Krung Thep Maha Nakhon 10200 태국",
+            "rating": 4.2,
+            "review_count": 12765
+          },
+          {
+            "name": "K. Panich Sticky Rice",
+            "address": "431 433 Thanon Tanao, Khwaeng Sao Chingcha, Khet Phra Nakhon, Krung Thep Maha Nakhon 10200 태국",
+            "rating": 4.4,
+            "review_count": 3330
+          },
+          {
+            "name": "쩨파이",
+            "address": "327 Maha Chai Rd, Khwaeng Samran Rat, Khet Phra Nakhon, Krung Thep Maha Nakhon 10200 태국",
+            "rating": 3.6,
+            "review_count": 5172
+          },
+          {
+            "name": "누보 시티 호텔",
+            "address": "2 Soi Samsen 2, Khwaeng Ban Phan Thom, Khet Phra Nakhon, Krung Thep Maha Nakhon 10200 태국",
+            "rating": 4.3,
+            "review_count": 4107
+          },
+          {
+            "name": "낀롬 촘싸판",
+            "address": "11, 6 Chakrabongse Rd, Khwaeng Wat Sam Phraya, Khet Phra Nakhon, Krung Thep Maha Nakhon 10200 태국",
+            "rating": 4.6,
+            "review_count": 9081
+          },
+          {
+            "name": "On Lok Yun",
+            "address": "72 ถ. เจริญกรุง Khwaeng Wang Burapha Phirom, Khet Phra Nakhon, Krung Thep Maha Nakhon 10200 태국",
+            "rating": 4.5,
+            "review_count": 2424
+          },
+          {
+            "name": "센타라 라이프 호텔 방콕 프라나콘",
+            "address": "78, Khwaeng Ban Phan Thom, Khet Phra Nakhon, Krung Thep Maha Nakhon 10200 태국",
+            "rating": 4.6,
+            "review_count": 1678
+          }
+        ]
+      }
+    },
+    {
+      "tool": "search_places",
+      "args": {
+        "keyword": "로컬 맛집",
+        "category": "식당",
+        "city": "방콕",
+        "city_name": "방콕",
+        "center_lat": 13.7563,
+        "center_lng": 100.5018
+      },
+      "result": {
+        "category": "식당",
+        "keyword": "로컬 맛집",
+        "places": []
+      }
+    },
+    {
+      "tool": "search_places",
+      "args": {
+        "category": "식당",
+        "keyword": "태국 요리",
+        "city": "방콕",
+        "city_name": "방콕",
+        "center_lat": 13.7563,
+        "center_lng": 100.5018
+      },
+      "result": {
+        "category": "식당",
+        "keyword": "태국 요리",
+        "places": []
+      }
+    },
+    {
+      "tool": "search_places",
+      "args": {
+        "category": "식당",
+        "keyword": "방콕",
+        "city": "방콕",
+        "city_name": "방콕",
+        "center_lat": 13.7563,
+        "center_lng": 100.5018
+      },
+      "result": {
+        "category": "식당",
+        "keyword": "방콕",
+        "places": [
+          {
+            "name": "센타라 라이프 호텔 방콕 프라나콘",
+            "address": "78, Khwaeng Ban Phan Thom, Khet Phra Nakhon, Krung Thep Maha Nakhon 10200 태국",
+            "rating": 4.6,
+            "review_count": 1678
+          },
+          {
+            "name": "티니디 트렌디 방콕 카오산",
+            "address": "42 Soi Ram Buttri, Taladyod Khet Phra Nakhon, Krung Thep Maha Nakhon 10200 태국",
+            "rating": 4.5,
+            "review_count": 1035
+          }
+        ]
+      }
+    }
+  ]
+}

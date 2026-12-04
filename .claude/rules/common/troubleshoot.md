@@ -12,6 +12,7 @@ rules는 자동으로 읽히지 않는다(`harness.md`). 작업을 시작할 때
 | 증상(검색어) | 원인 | 볼 곳 |
 |---|---|---|
 | `Function call is missing a thought_signature` · 챗봇 tool 호출 다음 400 | Google이 2.5 모델을 Gemini 3.x로 대신 처리 + 래퍼가 서명을 못 채움 | `ai-server/python.md` 서명 절 |
+| 챗봇 다도시 생성이 한 도시로 · tool 인자가 `{}`·`{"FF": "value"}` | Gemini 3 tool 판단 모델이 키 자유 객체(`additionalProperties`)를 망가뜨림 | `ai-server/python.md` 챗봇 tool 추가 |
 | `DeadlineExceeded` · 정렬 35초 초과 | 추론(thinking) 폭주 | `ai-server/python.md` Gemini 호출 안정성 |
 | `uses fixed sampling defaults` · `temperature will be ignored` | Gemini 3은 고정 샘플링이라 temperature를 받지 않음 | `ai-server/python.md` Gemini 호출 안정성 |
 | JSON 파싱 실패 · 스트리밍 글자에 `[{'type': 'text'` | 4.x 래퍼는 `content`가 블록 목록 | `ai-server/python.md` 서명 절 |

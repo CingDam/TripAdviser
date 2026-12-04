@@ -62,6 +62,8 @@
 | `utils/openingHours.ts` | `hoursConflict(periods, date, slot)` — 시간대(오전 9–12·점심 12–14·오후 14–18·저녁 18–21·야간 21–24)에 문을 여는지. 정보가 없으면 판단하지 않는다. 기준을 바꾸면 ai-server `services/hours_check.py`도 같이 |
 | `utils/dayLoad.ts` | `dayLoad(places, useCar)` — 하루 이동시간(직선 추정) 합·장소 수로 과밀 경고(이동 3시간·장소 8곳 초과) |
 | `utils/slotLayout.ts` | `arrangeWithSlots(dayPlaces, normals, dayIndex, totalDays)` — 일반 장소 순서를 바꾸는 모든 경로(정렬·드래그·자동생성·챗봇 제안)는 이걸로 슬롯을 다시 붙인다. 슬롯 위치 규칙은 여기에만 둔다 |
+| `components/plans/ai-chat/appActions.ts` | 챗봇이 [버튼]으로 부를 수 있는 화면 동작 목록(`sort_day` …) — 카드 문구·실행 가능 여부·실행 함수. ai-server `propose_app_action.APP_ACTIONS`와 이름을 맞춘다 |
+| `components/plans/hooks/useDaySort.ts` | `sortDay(date)`·`canSortDay(date)` — 한 날짜 AI 정렬 + 하차역(스토어 직접 읽음). 일정 패널 정렬 버튼과 챗봇 [정렬]이 같이 쓴다 |
 | `utils/aiSort.ts` | `sortDayPlaces(places, date, signal?)` — `/ai/sort` 호출 + 응답 변환 |
 | `utils/transitStops.ts` | 일정 구간 하차역 넣기(`insertTransitStops`) — 챗봇 생성(일정 패널 'AI로 채우기'도 챗봇으로 넘긴다)·정렬 버튼(`useDaySort`) 공용, 항상 정렬 **뒤에** 부른다. 넣은 역에는 화면 전용 `autoTransit` 표시 — 다시 정렬할 때 빼고 새로 넣는다. 기준은 ai-server `transit_service`와 같다(0.8km / 2.5km / 도보 15분) |
 

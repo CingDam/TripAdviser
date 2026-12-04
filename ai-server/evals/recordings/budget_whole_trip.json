@@ -1,0 +1,28 @@
+{
+  "case_id": "budget_whole_trip",
+  "recorded_at": "2026-12-04T10:38:36",
+  "calls": [
+    {
+      "tool": "estimate_budget",
+      "args": {
+        "date": "2027-01-14",
+        "city": "도쿄",
+        "city_name": "도쿄",
+        "center_lat": 35.6762,
+        "center_lng": 139.6503
+      },
+      "result": {
+        "date": "2027-01-14",
+        "city": "도쿄",
+        "per_person_total_krw": 65000,
+        "breakdown": {
+          "식사": 30000,
+          "카페": 7000,
+          "입장료": 20000,
+          "교통·잡비": 8000
+        },
+        "note": "도쿄 스카이트리 전망대 입장료와 대중교통, 아사쿠사 주변 식사 및 간식 비용을 포함한 예산입니다."
+      }
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "case_id": "cafe_followup_history",
+  "recorded_at": "2026-12-04T10:36:57",
+  "calls": [
+    {
+      "tool": "search_places",
+      "args": {
+        "city": "오사카",
+        "city_name": "오사카",
+        "center_lat": 34.6873,
+        "center_lng": 135.5262,
+        "category": "카페"
+      },
+      "result": {
+        "category": "카페",
+        "keyword": "",
+        "places": [
+          {
+            "name": "Noku Osaka",
+            "address": "2-chōme-10-13 Tenma, Kita Ward, Osaka, 530-0043 일본",
+            "rating": 4,
+            "review_count": 526
+          },
+          {
+            "name": "Hotel Noum Osaka",
+            "address": "4-chōme-1-18 Tenma, Kita Ward, Osaka, 530-0043 일본",
+            "rating": 4.5,
+            "review_count": 461
+          },
+          {
+            "name": "더 가든 오리엔탈 오사카",
+            "address": "10-35 Amijimachō, Miyakojima Ward, Osaka, 534-0026 일본",
+            "rating": 4.2,
+            "review_count": 1103
+          },
+          {
+            "name": "SOT COFFEE ROASTER - Osaka Tenmabashi",
+            "address": "Belle Voix, １−２階, 1-chōme-3-7 Ōtedōri, Chuo Ward, Osaka, 540-0021 일본",
+            "rating": 4.6,
+            "review_count": 1629
+          },
+          {
+            "name": "ASAKARA GOOD STORE",
+            "address": "일본 〒540-0006 Osaka, Chuo Ward, Hōenzaka, 1-chōme−4−６ 法円坂ハイツ 1F102",
+            "rating": 4.7,
+            "review_count": 753
+          },
+          {
+            "name": "스타벅스 오사카성공원 모리노미야점",
+            "address": "3-9 Ōsakajō, Chuo Ward, Osaka, 540-0002 일본",
+            "rating": 4.3,
+            "review_count": 1167
+          },
+          {
+            "name": "미라이자 오사카성",
+            "address": "1-1 Ōsakajō, Chuo Ward, Osaka, 540-0002 일본",
+            "rating": 4,
+            "review_count": 2186
+          },
+          {
+            "name": "River station Hachiken'ya",
+            "address": "1-2 Kitahamahigashi, Chuo Ward, Osaka, 540-0031 일본",
+            "rating": 4,
+            "review_count": 390
+          }
+        ]
+      }
+    },
+    {
+      "tool": "search_places",
+      "args": {
+        "category": "카페",
+        "keyword": "오사카 성 근처",
+        "city": "오사카",
+        "city_name": "오사카",
+        "center_lat": 34.6873,
+        "center_lng": 135.5262
+      },
+      "result": {
+        "category": "카페",
+        "keyword": "오사카 성 근처",
+        "places": []
+      }
+    }
+  ]
+}

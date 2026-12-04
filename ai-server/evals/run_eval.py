@@ -60,6 +60,7 @@ PRICES: dict[str, tuple[float, float]] = {
 # ChatRequest로 넘길 문항 필드 — 나머지(id·category·expect·note)는 평가용 메타데이터
 _REQUEST_FIELDS = (
     "message", "city", "day_plans", "history", "nearby_places", "nearby_category", "center_lat", "center_lng",
+    "travel_style",
 )
 _REPLY_PREVIEW = 400
 

@@ -19,7 +19,7 @@ cd server && npm run start:dev    # localhost:3001
 ```
 client/     Next.js 15 App Router
 server/     NestJS (MySQL·MongoDB·Redis)
-ai-server/  FastAPI + Gemini (모델은 config.py — 일반 3.5 Flash-Lite, 챗봇 tool=2.5 Flash-Lite·답변=3.8 Flash)
+ai-server/  FastAPI + Gemini (모델은 config.py — 일반 3.5 Flash-Lite, 챗봇 tool=3.5 Flash-Lite·답변=3.8 Flash)
 ```
 
 **Plan 페이지**: `LeftPanel(좌: Calendar+AI/검색 탭)|PlanContainer(중)|MapContainer(우)` 3패널(lg 1024+, 미만은 하단 탭) · 상태는 Zustand `usePlanStore` 단일 스토어
