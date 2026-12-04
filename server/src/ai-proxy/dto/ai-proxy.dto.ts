@@ -123,6 +123,12 @@ export class ChatRequest {
   @Min(-180)
   @Max(180)
   center_lng?: number;
+
+  // 일정 설정의 여행 스타일 — 질문과 따로 보낸다(ai-server가 배경 정보로만 쓴다). 누락 시 whitelist가 잘라낸다
+  @IsString()
+  @IsOptional()
+  @MaxLength(500)
+  travel_style?: string;
 }
 
 export class GenerateRequest {

@@ -209,4 +209,6 @@ def _build_user_context(req: ChatRequest, conversation_city: str) -> str:
         f"여행 기간: {_format_trip_duration(req.day_plans)}\n\n"
         f"현재 일정:\n{_format_day_plans(req.day_plans)}\n\n"
         f"이미 추가된 장소 (추천 제외): {_collect_existing_places(req.day_plans)}\n"
+        + (f"여행 스타일(일정 설정 — 추천·일정 생성할 때만 참고, 질문의 뜻을 바꾸지 않는다): {req.travel_style}\n"
+           if req.travel_style.strip() else "")
     )

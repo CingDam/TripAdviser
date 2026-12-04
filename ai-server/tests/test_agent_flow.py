@@ -187,3 +187,16 @@ async def test_failed_summary_is_retried_next_time():
 
     assert await _summarize_old_history(old, llm) == ""
     assert await _summarize_old_history(old, llm) == SUMMARY_TEXT
+
+
+# ── 여행 스타일은 질문이 아니라 사용자 컨텍스트로 — 질문의 뜻을 바꾸지 않게 ──
+
+def test_여행_스타일은_사용자_컨텍스트에_싣는다():
+    req = ChatRequest(message="날씨 어때?", city="시즈오카", travel_style="맛집 위주, 쇼핑 위주")
+    ctx = agent_prompt._build_user_context(req, "")
+    assert "맛집 위주, 쇼핑 위주" in ctx
+
+
+def test_여행_스타일이_없으면_컨텍스트에_줄을_넣지_않는다():
+    req = ChatRequest(message="날씨 어때?", city="시즈오카")
+    assert "여행 스타일" not in agent_prompt._build_user_context(req, "")

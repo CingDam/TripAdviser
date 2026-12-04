@@ -170,6 +170,9 @@ class ChatRequest(BaseModel):
     # 클라이언트가 dayPlans 평균으로 계산해 전송. 없으면 tool이 위치 안내 메시지 반환
     center_lat: float | None = Field(default=None, ge=-90, le=90)
     center_lng: float | None = Field(default=None, ge=-180, le=180)
+    # 일정 설정의 여행 스타일('맛집 위주, 쇼핑 위주') — 질문 앞에 붙이면 '날씨 어때?'도 추천 요청처럼 읽히고
+    # 키워드 미리 실행이 맛집 검색을 시작했다. 배경 정보로 따로 받아 사용자 컨텍스트에만 싣는다
+    travel_style: str = Field(default="", max_length=500)
 
 class GenerateRequest(BaseModel):
     city: str = Field(max_length=100)

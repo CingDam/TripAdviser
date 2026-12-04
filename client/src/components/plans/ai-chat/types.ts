@@ -82,7 +82,7 @@ export function splitStyles(style: string | null): string[] {
 // 고른 스타일 + 챗봇이 대화에서 뽑은 스타일 — 챗봇 값은 AI가 하나만 골라 넣는 경우가 많아
 // 대신 쓰면 여러 개 고른 스타일이 하나로 줄었다. 합치고 같은 값은 한 번만 둔다
 // 넘치면 생성 요청 전체가 400 — Nest DTO·ai-server의 style 상한(500자)과 같다
-const STYLE_MAX = 500;
+export const STYLE_MAX = 500;
 
 export function mergeStyles(selected: string | null, fromChat: string | null | undefined): string | null {
   return joinStyles([...new Set([...splitStyles(selected), ...splitStyles(fromChat?.trim() || null)])])?.slice(0, STYLE_MAX) ?? null;
