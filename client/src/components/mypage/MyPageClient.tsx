@@ -20,6 +20,7 @@ import { generateNickname } from '@/utils/nickname';
 import { PlanSummary } from '@/types/plan';
 import PlanCard from './PlanCard';
 import SocialLinkSection, { SocialLinkInfo, getProviderLabel } from './SocialLinkSection';
+import DeleteAccountSection from './DeleteAccountSection';
 
 // 스켈레톤 — 일정 카드
 const SkeletonCard = () => (
@@ -405,6 +406,9 @@ const MyPageClient = () => {
             />
           ))}
         </section>
+
+        {/* 회원 탈퇴 — 맨 아래, 눈에 덜 띄게 */}
+        <DeleteAccountSection />
       </div>
     </div>
   );
