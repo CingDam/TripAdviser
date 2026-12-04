@@ -1,11 +1,14 @@
 """하루 장소 선택(day_selector) — 개수가 시간 예산·속도·거리로 정해지는지 고정한다."""
 
+import pytest
+
 from services.day_selector import (
-    MAX_PLACES_PER_DAY,
     PACES,
+    TRANSIT_KMH,
     Candidate,
     apply_to_days,
     select_day,
+    travel_min,
     match_must,
     select_generated_places,
     to_candidate,
@@ -72,10 +75,18 @@ def test_고르지_못한_후보는_점수_높은_순으로_예비가_된다():
     assert not set(c.name for c in sel.reserves) & set(c.name for c in sel.places)
 
 
-def test_하루_상한을_넘지_않는다():
+@pytest.mark.parametrize("pace", ["relaxed", "normal", "packed"])
+def test_시간이_남아도_속도별_하루_상한을_넘지_않는다(pace: str):
     pool = [cand(f"짧은곳{n}", stay=5, i=n, spread=0.0001) for n in range(20)]
-    sel = select_day(pool, PACES["packed"])
-    assert len(sel.places) == MAX_PLACES_PER_DAY
+    sel = select_day(pool, PACES[pace])
+    assert len(sel.places) == PACES[pace].max_places
+
+
+def test_대중교통_구간은_정류장까지_걷는_시간을_더한다():
+    a = cand("출발", i=0, spread=0.03)
+    b = cand("도착", i=1, spread=0.03)  # 약 3.3km — 걸어갈 거리가 아니다
+    ride_only = 3.33 / TRANSIT_KMH * 60
+    assert travel_min(a, b) >= ride_only + 20
 
 
 def test_좌표가_없는_후보도_처리한다():

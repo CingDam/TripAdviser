@@ -4,6 +4,8 @@ from pydantic import BaseModel, Field, field_validator, ConfigDict
 
 # Google Places ID 형식 — ChIJ로 시작하는 영문+숫자 27자
 _PLACE_ID_RE = re.compile(r'^[A-Za-z0-9_\-]{10,100}$')
+# 장소 종류 글자 상한 — '관광지'·'식당' 같은 짧은 값만 쓴다
+CATEGORY_MAX = 20
 # 날짜 형식 — YYYY-MM-DD
 _DATE_RE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
 # 항공편 시각 형식 — HH:mm (24시간). 첫날/마지막날 가용시간 판단용
@@ -28,6 +30,16 @@ class Place(BaseModel):
     photoUrl: str | None = Field(default=None, max_length=500)
     # AI 정렬 결과로 부착된 시간대 — 재정렬 요청 시 이전 값이 실려올 수 있어 허용
     timeSlot: str | None = Field(default=None)
+    # 자동생성이 붙인 종류(식당·카페·쇼핑…) — 구글 types만으로는 시장(food 포함)이 식당처럼 보여
+    # 점심 자리를 차지했다. 정렬이 이 값으로 식사 자리를 고른다. 사용자가 검색해 넣은 장소는 없다
+    category: str | None = Field(default=None)
+
+    @field_validator('category')
+    @classmethod
+    def trim_category(cls, v: str | None) -> str | None:
+        # 길다고 거부하면(422) 정렬 전체가 실패한다 — 프롬프트에 실을 만큼만 남긴다
+        trimmed = (v or '').strip()[:CATEGORY_MAX]
+        return trimmed or None
 
     @field_validator('place_id')
     @classmethod

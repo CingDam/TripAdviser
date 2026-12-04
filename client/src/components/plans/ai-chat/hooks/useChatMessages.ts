@@ -288,6 +288,8 @@ export function useChatMessages(city: string, cityKeywords: string[]) {
       const decoder = new TextDecoder();
       let buffer = '';
       let streamingStarted = false;
+      // 끝 신호(done·error)를 받았는지 — 못 받고 연결이 닫히면(서버 재시작·중계 실패) 답 없이 멈춘 것처럼 보인다
+      let finished = false;
 
       while (true) {
         const { done, value } = await reader.read();
@@ -341,6 +343,7 @@ export function useChatMessages(city: string, cityKeywords: string[]) {
                 );
               }
             } else if (event.type === 'done') {
+              finished = true;
               const finalReply = event.reply ?? streamingTextRef.current;
               const rawPlaces = event.action?.places ?? [];
               const actionPlaces = rawPlaces
@@ -368,6 +371,7 @@ export function useChatMessages(city: string, cityKeywords: string[]) {
                 ]);
               }
             } else if (event.type === 'error') {
+              finished = true;
               const errMsg: Message = { role: 'ai', text: event.message ?? '응답 중 오류가 발생했어요.', isError: true };
               if (streamingStarted) {
                 setMessages((prev) => prev.map((m, idx) => idx === prev.length - 1 ? { ...m, ...errMsg } : m));
@@ -379,6 +383,8 @@ export function useChatMessages(city: string, cityKeywords: string[]) {
           } catch { /* 잘못된 SSE 이벤트 무시 */ }
         }
       }
+      // reset으로 끊은 경우는 아래 catch가 걸러낸다 — 그 밖의 빈 종료는 실패 안내로 돌린다
+      if (!finished) throw new Error('stream ended without done');
     } catch (err) {
       // reset으로 끊긴 경우 — 초기화된 새 대화(인사말)에 취소 표시·에러를 덧붙이지 않는다
       if (epochRef.current !== epoch) return;

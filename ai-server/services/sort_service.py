@@ -41,6 +41,8 @@ def _serialize_places_for_prompt(places: list[Place]) -> str:
                 "place_id": p.place_id,
                 "name": p.name,
                 "types": p.types,
+                # 자동생성 종류 — 있으면 식사 자리(점심·저녁)를 이걸로 고른다(정렬 프롬프트 3번)
+                **({"category": p.category} if p.category else {}),
                 "lat": p.location.lat,
                 "lng": p.location.lng,
             }

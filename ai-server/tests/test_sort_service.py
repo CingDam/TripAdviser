@@ -210,3 +210,23 @@ class TestSortRequestValidation:
     def test_use_car_defaults_true(self):
         req = SortRequest(places=[make_place("ChIJaaaaaaaaaa")], date="2026-01-01")
         assert req.use_car is True
+
+
+# ── 자동생성 종류(category) — 시장(food 포함)이 점심을 차지하지 않게 정렬에 넘긴다 ──
+
+def test_자동생성_종류가_있으면_정렬_프롬프트에_싣는다():
+    meal = make_place("place_meal_0001", "우동집").model_copy(update={"category": "식당"})
+    market = make_place("place_mart_0001", "시장")
+    sent = json.loads(sort_service._serialize_places_for_prompt([meal, market]))
+    assert sent[0]["category"] == "식당"
+    assert "category" not in sent[1]  # 검색으로 넣은 장소는 types로만 판단
+
+
+def test_종류_글자가_길어도_거부하지_않고_줄인다():
+    p = Place.model_validate({**make_place("place_long_0001").model_dump(), "category": "식" * 50})
+    assert p.category == "식" * 20
+
+
+def test_빈_종류는_없는_것으로_본다():
+    p = Place.model_validate({**make_place("place_none_0001").model_dump(), "category": "  "})
+    assert p.category is None

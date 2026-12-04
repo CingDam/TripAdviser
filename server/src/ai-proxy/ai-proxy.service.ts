@@ -109,12 +109,15 @@ export class AiProxyService {
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : String(e);
       this.logger.error(`ai-server /chat/stream 실패 — ${msg}`);
-      if (!res.headersSent) {
+      // 컨트롤러가 SSE 헤더를 먼저 보내므로(flushHeaders) headersSent는 항상 true다 —
+      // 그걸로 막으면 ai-server가 422·429로 거절할 때 오류 이벤트 없이 빈 스트림이 닫혀
+      // 화면은 답 없이 멈춘다. 응답이 열려 있으면 언제나 알린다
+      if (!res.writableEnded) {
         res.write(
           `data: ${JSON.stringify({ type: 'error', message: 'AI 서버 응답 실패' })}\n\n`,
         );
+        res.end();
       }
-      res.end();
     }
   }
 
