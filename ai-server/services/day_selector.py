@@ -215,17 +215,23 @@ TRANSIT_CATEGORY = "교통"
 
 
 def apply_to_days(day_plans: list[dict[str, object]], pace_name: str, must_by_date: dict[str, list[str]],
-                  fixed_dates: set[str]) -> list[dict[str, object]]:
+                  fixed_dates: set[str], move_dates: set[str]) -> list[dict[str, object]]:
     """날짜별로 후보를 골라 places·reserves를 채운다.
 
     고르지 않고 LLM 결과를 그대로 두는 날:
     - fixed_dates — 반나절·귀국일·이동일. 가용 시간이 이미 정해진 규칙(프롬프트 9-1)으로 장소 수가 정해진다
-    - 교통 거점이 있는 날 — 도시를 옮기는 날이라 거점의 위치가 동선의 뼈대다. 시간 예산 삽입이 거점을 흩뜨린다
+    - move_dates — 도시를 옮기는 날. 교통 거점의 위치가 동선의 뼈대라 시간 예산 삽입이 거점을 흩뜨린다
+
+    그 밖의 날에 LLM이 교통 거점을 끼워 넣었으면(한 도시 여행인데 '시즈오카역' 등) 빼고 고른다.
+    예전엔 교통 거점이 있기만 하면 고르지 않아 후보 14곳이 그대로 일정이 됐다(2026-12-04 운영)
     """
     out = []
     for dp in day_plans:
         places = dp.get("places", [])
-        if dp.get("date") in fixed_dates or any(p.get("category") == TRANSIT_CATEGORY for p in places):
+        if dp.get("date") not in fixed_dates and dp.get("date") not in move_dates:
+            places = [p for p in places if p.get("category") != TRANSIT_CATEGORY]
+            dp = {**dp, "places": places}
+        if dp.get("date") in fixed_dates or dp.get("date") in move_dates:
             # 고르지 않는 날도 값은 정리한다 — 소수·문자열 점수가 응답 검증에서 생성 전체를 깨뜨린다
             out.append({**dp, "places": [_clean(p, to_candidate(p)) for p in places], "reserves": []})
             continue

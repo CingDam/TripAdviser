@@ -4,6 +4,7 @@ import re
 import time
 
 from fastapi import HTTPException
+from pydantic import ValidationError
 from langchain_google_genai import ChatGoogleGenerativeAI
 
 from config import settings
@@ -28,6 +29,9 @@ def _validate_and_fix_day_plan(dp: dict, date: str) -> dict:
     places = dp.get("places", [])
     valid_places = []
     for place in places:
+        # 이름 없는 후보는 버린다 — 하나 때문에 응답 검증에서 일정 전체가 실패하지 않게
+        if not isinstance(place, dict) or not str(place.get("name") or "").strip():
+            continue
         cat = str(place.get("category", "")).strip()
         if cat not in ALLOWED_CATEGORIES:
             # 허용 카테고리가 아닌 장소는 기본값으로 교정 — 완전 제거 시 날짜 전체가 비어 오류 발생
@@ -49,6 +53,12 @@ def _validate_and_fix_day_plan(dp: dict, date: str) -> dict:
     return dp
 
 logger = logging.getLogger(__name__)
+
+# 날짜별 도시 값의 괄호 묶음 — '오사카 (오사카 성, 우메다)'의 지정 장소 부분
+_PAREN_RE = re.compile(r"\([^)]*\)")
+
+# 응답 검증 실패 로그에 남길 칸 수 — 후보가 40곳 넘게 같은 이유로 걸리면 로그가 길어진다
+VALIDATION_LOG_MAX = 5
 
 # 도우미용·자동생성용 — Gemini 3은 temperature를 받지 않아(고정 샘플링) 따로 두지 않는다
 # max_retries=0 — LangChain 자동 retry(tenacity) 비활성화, 타임아웃 시 즉시 502 반환
@@ -407,6 +417,26 @@ def _must_by_date(req: GenerateRequest) -> dict[str, list[str]]:
     return out
 
 
+def _move_dates(req: GenerateRequest) -> set[str]:
+    """도시를 옮기는 날 — 전날과 도시가 다르거나, 하루 안에서 도시가 바뀌는 날(교토→오사카).
+
+    이 날만 교통 거점(역·터미널)이 동선의 뼈대라 서버가 장소를 다시 고르지 않는다(day_selector.apply_to_days).
+    한 도시 여행(day_cities 없음)이면 비어 있다. 첫날은 req.city와 비교하지 않는다 —
+    req.city가 '교토·오사카'처럼 묶음 이름일 수 있어 첫날을 이동일로 잘못 잡는다(도착일은 _fixed_dates가 맡는다)
+    """
+    moves: set[str] = set()
+    prev: str | None = None
+    for d in req.dates:
+        # 괄호 묶음(그 날 지정 장소)을 지운 뒤 본다 — '교토 (A) → 오사카'처럼 괄호 뒤에 화살표가 올 수 있다
+        city = _PAREN_RE.sub("", req.day_cities.get(d, "")).strip()
+        if not city or city == "_skip":
+            continue
+        if "→" in city or (prev is not None and city != prev):
+            moves.add(d)
+        prev = city.split("→")[-1].strip()
+    return moves
+
+
 def _fixed_dates(req: GenerateRequest, skip_dates: set[str]) -> set[str]:
     # 가용 시간이 규칙으로 정해진 날(반나절·귀국일) — _format_day_cities가 라벨을 붙이는 날과 같다
     fixed = set(skip_dates)
@@ -504,7 +534,7 @@ async def generate(req: GenerateRequest) -> GenerateResponse:
 
     # 하루 장소 수는 여기서 정한다 — LLM은 후보만 주고, 시간 예산 안에서 점수순으로 고른다
     parsed["day_plans"] = apply_to_days(
-        cleaned_day_plans, req.pace, _must_by_date(req), _fixed_dates(req, skip_dates),
+        cleaned_day_plans, req.pace, _must_by_date(req), _fixed_dates(req, skip_dates), _move_dates(req),
     )
 
     # budget_estimate 정리 — 예산 미지정이면 LLM이 넣었어도 버리고, 지정이면 over_budget을
@@ -527,6 +557,11 @@ async def generate(req: GenerateRequest) -> GenerateResponse:
 
     try:
         return GenerateResponse(**parsed)
+    except ValidationError as e:
+        # 어느 칸에서 걸렸는지만 남긴다(값은 남기지 않는다) — 예전엔 형식만 남아 원인을 알 수 없었다
+        fields = [f"{'.'.join(map(str, err['loc']))}:{err['type']}" for err in e.errors()[:VALIDATION_LOG_MAX]]
+        logger.error("일정 생성 응답 변환 실패 — error_type:ValidationError fields:%s", fields)
+        raise HTTPException(status_code=502, detail="AI 응답 변환 실패")
     except Exception as e:
         logger.error("일정 생성 응답 변환 실패 — error_type:%s", type(e).__name__)
         raise HTTPException(status_code=502, detail="AI 응답 변환 실패")

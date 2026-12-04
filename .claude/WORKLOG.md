@@ -1,10 +1,11 @@
 # Work Log
 
 > 세션 시작: 2026-04-16
-> 마지막 업데이트: 2026-12-04 14:40
+> 마지막 업데이트: 2026-12-04 16:30
 
 ## 기능 목록
 
+- [x] 자동생성 502(응답 변환 ValidationError)·하루 14곳 (2026-12-04) — 한 도시 여행인데 LLM이 역(교통)을 넣으면 apply_to_days가 이동일로 보고 고르기를 건너뛰어 후보 14곳이 그대로 남았고, 후보의 빈 부가 값 하나로 응답 검증이 실패. 이동일은 day_cities로 계산(_move_dates, 괄호 제거 후 →·전날과 다름), 그 밖의 날은 교통 후보를 빼고 고름. reason·city null 허용, 이름 없는 후보 제거, 검증 실패 시 걸린 칸 로그. 공지 한 줄은 PR #24 merge 뒤
 - [x] 챗봇 대화 기록을 계정에 일정별로 — 대화 목록·새 대화 (2026-12-04) — 대화가 탭 sessionStorage에만 있어 일정 화면을 나가면 사라지고 ↻는 대화를 지웠다. Nest ai-conversation 모듈(Mongo ai_conversations, 본인만·일정당 30·메시지 100·일정 삭제 시 함께) + 클라이언트 useConversations(턴 끝에 저장, 들어오면 최근 대화, 다시 마운트 시 이어 쓰기)·ConversationMenu. 저장 전 새 일정·비로그인은 탭에만, 저장하면 올림. 헤더 아이콘 버튼 32px(44px 미달)은 기존과 같아 후속으로
 - [x] 챗봇이 화면 기능을 버튼으로 — 첫 동작 '동선 정렬' (2026-12-04) — '2일차 경로 복잡해 정리해줘'에 챗봇이 순서 바꾸는 수단이 없어 교체·재생성으로 엇나감. 요청마다 tool을 늘리지 않으려고 propose_app_action 하나(APP_ACTIONS: sort_day) + client appActions.ts 목록으로, [정렬]은 일정 패널 정렬과 같은 sortDay(date). 제안 수집은 proposal_type 기준(agent_service에서 tool 이름 목록 제거). 평가 route 4/4, 전체 48/53
 - [x] 챗봇 질문 해석 개선 — tool 판단 모델·날짜별 도시 형식·검색 규칙 (2026-12-04) — 평가 49문항 33/49 → 47/49. tool 판단을 2.5-flash-lite → 3.5-flash-lite(thinking_level low, temperature 제거), generate_full_itinerary의 day_cities를 [{date, city}] 목록으로(키 자유 객체는 Gemini 3이 {}·{"FF":"value"}로 망가뜨림, 날짜 형식 검사 추가), 시스템 지시에 검색 먼저·1~2번·질문 해석 규칙. 턴당 추정 비용 $0.012 → $0.017. 운영 체감은 배포 후 확인
