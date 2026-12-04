@@ -2,6 +2,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Search, Map, ClipboardList, Sparkles } from 'lucide-react';
 import LeftPanel from './LeftPanel';
+import TripSummaryBar from './TripSummaryBar';
 import PlanContainer from './PlanContainer';
 import MapContainer from './MapContainer';
 import AiChatPanel from './AiChatPanel';
@@ -133,6 +134,10 @@ export default function PlanPageClient({ initialQuery, initialCenter, editPlanNu
       {/* 3패널 영역 — 모바일은 absolute로 겹쳐 두고 visibility 토글, 데스크톱은 static으로 나란히 배치 */}
       {setupDone && (
         <>
+          {/* 여행 요약 — 모바일은 탭 위에 붙여 AI·검색·일정·지도 어디서든 설정을 고친다(데스크톱은 좌측 패널 안) */}
+          <div className="lg:hidden flex-shrink-0">
+            <TripSummaryBar city={tripCity} onOpenSettings={setSettingsStep} compact />
+          </div>
           <div className="flex-1 lg:flex-1 lg:flex lg:flex-row overflow-hidden relative min-h-0">
             <div className={`${panelClass(activeTab === 'search')} lg:w-[20%] lg:min-w-[280px] lg:flex-shrink-0`}>
               <LeftPanel
@@ -154,7 +159,7 @@ export default function PlanPageClient({ initialQuery, initialCenter, editPlanNu
             {/* AI 탭 — 모바일 전용. 데스크톱에서는 좌측 패널의 AI 탭으로 접근 */}
             {!isDesktop && (
               <div className={panelClass(activeTab === 'ai')}>
-                <AiChatPanel key={tripCity ?? ''} city={tripCity ?? ''} onOpenSettings={() => setSettingsStep(SETUP_STEP.city)} />
+                <AiChatPanel key={tripCity ?? ''} city={tripCity ?? ''} />
               </div>
             )}
           </div>
