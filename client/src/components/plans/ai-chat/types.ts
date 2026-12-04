@@ -80,7 +80,7 @@ export function joinStyles(values: string[]): string | null {
 export const PACE_OPTIONS: { value: TravelPace; label: string; hint: string }[] = [
   { value: 'relaxed', label: '여유롭게', hint: '하루 5~6곳' },
   { value: 'normal', label: '보통', hint: '하루 7~8곳' },
-  { value: 'packed', label: '알차게', hint: '하루 8~10곳' },
+  { value: 'packed', label: '알차게', hint: '하루 8~9곳' },
 ];
 
 export function splitStyles(style: string | null): string[] {

@@ -14,13 +14,15 @@ export class UserService {
     @InjectRepository(User) private readonly userRepo: Repository<User>,
   ) {}
 
-  async findOne(userNum: number): Promise<Omit<User, 'pw'>> {
+  async findOne(
+    userNum: number,
+  ): Promise<Omit<User, 'pw'> & { hasPassword: boolean }> {
     const user = await this.userRepo.findOneBy({ userNum });
     if (!user) throw new NotFoundException('사용자를 찾을 수 없습니다');
-    // pw는 의도적으로 제외 — 응답에 비밀번호 노출 방지
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    // pw는 의도적으로 제외 — 응답에 비밀번호 노출 방지.
+    // 비밀번호가 있는지만 알린다 — 탈퇴 확인에서 비밀번호를 물을지 '탈퇴' 입력을 물을지 정한다
     const { pw, ...rest } = user;
-    return rest;
+    return { ...rest, hasPassword: !!pw };
   }
 
   async update(

@@ -154,6 +154,11 @@ export class AiConversationService {
     await this.model.deleteMany({ planNum });
   }
 
+  // 회원 탈퇴 시 그 사람의 대화를 모두 지운다(AccountService)
+  async removeByUser(userNum: number): Promise<void> {
+    await this.model.deleteMany({ userNum });
+  }
+
   private async pruneOld(userNum: number, planNum: number): Promise<void> {
     const old = await this.model
       .find({ userNum, planNum })
