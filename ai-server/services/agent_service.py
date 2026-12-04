@@ -101,18 +101,14 @@ async def agent_stream(req: ChatRequest) -> AsyncGenerator[str, None]:
     # 하이브리드 — tool 호출(JSON 생성)은 가장 싼 tool 판단 모델, 사용자가 읽는 최종 답변만 상위 답변 모델
     # step마다 부르는 tool 판단에는 답변 모델을 쓰지 않아 비용·지연 영향 최소 (모델은 config.py)
     # max_retries=0 — 타임아웃 시 즉시 실패, LangChain 자동 retry 비활성화
-    # thinking_budget — Lite의 추론을 낮은 값으로 묶어 화살표 다도시 매핑·_skip 판단 안정성 유지
-    # tool 판단은 "어떤 tool을 부를지" 결정적 작업 — temperature가 높으면 화살표 다도시 매핑·
-    # _skip 판단·버튼 누락이 흔들린다. sort가 thinking_budget으로 폭주를 막듯, 여기는 낮은
-    # temperature로 판단을 고정한다 (tool 판단 모델이 2.5라 temperature를 받는다 — Gemini 3은 무시)
+    # thinking_level — tool 판단 모델이 Gemini 3이라 temperature·thinking_budget 대신 추론 깊이만 낮게 묶는다
     tool_llm = ChatGoogleGenerativeAI(
         model=settings.agent_tool_model,
         google_api_key=settings.gemini_api_key,
-        temperature=settings.agent_tool_temperature,
         request_timeout=settings.llm_timeout_chat,
         max_retries=0,
         callbacks=[trace.usage],
-        thinking_budget=settings.agent_tool_thinking_budget,
+        thinking_level=settings.agent_tool_thinking_level,
     )
     # 답변은 사용자가 읽는 문장 — Gemini 3 모델이라 temperature 없이 모델 기본 샘플링을 쓴다
     reply_llm = ChatGoogleGenerativeAI(

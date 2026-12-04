@@ -67,6 +67,10 @@ def clear_summary_cache():
     agent_prompt._summary_cache.clear()
 
 
+# 버튼 보정 모델이 tool 판단 모델과 같은 이름일 수 있다 — 대역이 이름으로 겹치지 않게 시험용 이름을 쓴다
+FORCE_MODEL = "force-propose-under-test"
+
+
 def _history(turns: int) -> list[ChatHistory]:
     return [ChatHistory(role="user" if i % 2 == 0 else "ai", text=f"턴{i}") for i in range(turns)]
 
@@ -82,7 +86,7 @@ async def _run_turn(history: list[ChatHistory] | None = None) -> tuple[list[dict
     llms = {
         settings.agent_tool_model: tool_llm,
         settings.agent_reply_model: FakeLLM(),
-        settings.agent_force_propose_model: FakeLLM(),
+        FORCE_MODEL: FakeLLM(),
     }
 
     def make_llm(**kwargs: object) -> FakeLLM:
@@ -92,6 +96,7 @@ async def _run_turn(history: list[ChatHistory] | None = None) -> tuple[list[dict
 
     req = ChatRequest(message="시즈오카 관광지 추천해줘", city="시즈오카", history=history or [])
     with patch.object(agent_service, "ChatGoogleGenerativeAI", side_effect=make_llm), \
+         patch.object(settings, "agent_force_propose_model", FORCE_MODEL), \
          patch.dict(agent_service.TOOL_EXECUTORS, {"search_places": AsyncMock(return_value=SEARCH_RESULT)}), \
          patch("services.agent_trace._save", new=AsyncMock()):
         events = [

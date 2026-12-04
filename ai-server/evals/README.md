@@ -31,6 +31,13 @@ python evals/run_eval.py --replay --out evals/results.json                      
 python evals/run_eval.py --replay --tool-model gemini-3.5-flash-lite --out evals/results-tool35.json
 ```
 
+### 기록 (49문항, 답변 gemini-3.8-flash)
+
+| 날짜 | tool 판단 모델 | 통과 | 문항당 추정 비용 |
+|---|---|---|---|
+| 2026-12-04 | 2.5-flash-lite (temperature 0.2) | 33/49 | $0.012 |
+| 2026-12-04 | 3.5-flash-lite + 날짜별 도시 목록 형식 + 검색 먼저·1~2번 규칙 | 47/49 | $0.017 |
+
 ## 문항 추가
 
 `cases.json`에 항목을 더한다. 요청 필드(`message`·`city`·`day_plans`·`history`·`center_lat/lng` …)는 `core.models.ChatRequest`와 같고,

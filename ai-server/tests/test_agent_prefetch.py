@@ -29,6 +29,8 @@ DAY1 = (TODAY + timedelta(days=1)).isoformat()
 DAY2 = (TODAY + timedelta(days=2)).isoformat()
 TWO_DAYS = [ChatDayPlan(date=DAY1, places=["센겐 신사"]), ChatDayPlan(date=DAY2, places=["슨푸성"])]
 SEOUL = (37.56, 126.97)
+# 버튼 보정 모델이 tool 판단 모델과 같은 이름일 수 있다 — 대역이 이름으로 겹치지 않게 시험용 이름을 쓴다
+FORCE_MODEL = "force-propose-under-test"
 
 
 def _weather(d: str) -> dict:
@@ -46,7 +48,7 @@ async def _run_turn(
     llms = {
         settings.agent_tool_model: FakeLLM(tool_steps=steps + [AIMessage(content="")]),
         settings.agent_reply_model: FakeLLM(),
-        settings.agent_force_propose_model: FakeLLM(),
+        FORCE_MODEL: FakeLLM(),
     }
     traces: list[AgentTrace] = []
 
@@ -59,6 +61,7 @@ async def _run_turn(
         center_lat=SEOUL[0], center_lng=SEOUL[1],
     )
     with patch.object(agent_service, "ChatGoogleGenerativeAI", side_effect=lambda **kw: llms[str(kw["model"])]), \
+         patch.object(settings, "agent_force_propose_model", FORCE_MODEL), \
          patch.dict(agent_service.TOOL_EXECUTORS, executors), \
          patch.object(agent_service, "AgentTrace", side_effect=make_trace), \
          patch("services.agent_trace._save", new=AsyncMock()):
