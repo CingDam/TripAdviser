@@ -7,6 +7,7 @@ import { DayPlan } from './entities/day-plan.entity';
 import { City } from '../city/entities/city.entity';
 import { PexelsService } from '../city/pexels.service';
 import { PlaceSearchService } from '../place-search/place-search.service';
+import { AiConversationService } from '../ai-conversation/ai-conversation.service';
 import { DomainRuleError } from '../common/domain-rule.error';
 import { SavePlanDto } from './dto/save-plan.dto';
 
@@ -63,9 +64,11 @@ describe('PlanService', () => {
   let em: ReturnType<typeof mockEntityManager>;
   let pexels: ReturnType<typeof mockPexels>;
   let placeSearch: { geocodeCity: jest.Mock };
+  let conversations: { removeByPlan: jest.Mock };
 
   beforeEach(async () => {
     em = mockEntityManager();
+    conversations = { removeByPlan: jest.fn().mockResolvedValue(undefined) };
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         PlanService,
@@ -79,6 +82,7 @@ describe('PlanService', () => {
           provide: PlaceSearchService,
           useValue: { geocodeCity: jest.fn().mockResolvedValue(null) },
         },
+        { provide: AiConversationService, useValue: conversations },
       ],
     }).compile();
 
@@ -180,6 +184,26 @@ describe('PlanService', () => {
         ForbiddenException,
       );
       expect(planRepo.remove).not.toHaveBeenCalled();
+      expect(conversations.removeByPlan).not.toHaveBeenCalled();
+    });
+
+    it('일정을 지우면 그 일정의 챗봇 대화도 지운다', async () => {
+      planRepo.findOne.mockResolvedValue({
+        planNum: 1,
+        user: { userNum: OWNER },
+      });
+      await service.remove(1, OWNER);
+      expect(planRepo.remove).toHaveBeenCalled();
+      expect(conversations.removeByPlan).toHaveBeenCalledWith(1);
+    });
+
+    it('대화 삭제가 실패해도 일정 삭제는 성공으로 끝난다', async () => {
+      planRepo.findOne.mockResolvedValue({
+        planNum: 1,
+        user: { userNum: OWNER },
+      });
+      conversations.removeByPlan.mockRejectedValue(new Error('mongo down'));
+      await expect(service.remove(1, OWNER)).resolves.toBeUndefined();
     });
   });
 

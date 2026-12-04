@@ -110,6 +110,12 @@ export function chatSessionKey(planNum: number | null, city: string): string {
   return planNum != null ? `${SESSION_KEY_PREFIX}:edit:${planNum}` : `${SESSION_KEY_PREFIX}:new:${city}`;
 }
 
+// 지금 이어 쓰는 계정 대화 id — 패널이 다시 마운트돼도(폭 1024px 전환 등) 같은 대화를 이어 저장하게.
+// 같은 접두어라 일정 화면을 나가면 clearAllChatSessions가 함께 지운다
+export function activeConversationKey(planNum: number): string {
+  return `${SESSION_KEY_PREFIX}:active:${planNum}`;
+}
+
 // 모든 챗봇 대화 키를 일괄 제거 — 새 일정 진입·이탈 시 잔존 대화 정리용
 export function clearAllChatSessions(): void {
   if (typeof window === 'undefined') return;

@@ -268,6 +268,14 @@
 
 ---
 
+## MongoDB 컬렉션
+
+| 컬렉션 | 역할 |
+|---|---|
+| `messages` | 채팅방 메시지 (`server/websocket-chat.md`) |
+| `agenttraces` | 챗봇 턴 기록 — 30일 TTL |
+| `ai_conversations` | 일정별 챗봇 대화 기록 — `userNum`·`planNum`·`title`·`messages[{role,text,timestamp}]`. 본인만 조회(`AiConversationService`가 userNum으로 거름), 일정당 30개·대화당 메시지 100개, 일정 삭제 시 함께 삭제. 버튼(장소 제안) 같은 지난 action은 저장하지 않는다 |
+
 ## 관계 다이어그램 (요약)
 
 ```
