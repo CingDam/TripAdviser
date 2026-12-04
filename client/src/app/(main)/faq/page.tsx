@@ -26,7 +26,7 @@ const FAQS: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: '회원 탈퇴는 어떻게 하나요?',
-    a: <>현재는 <InlineLink href="/contact">문의하기</InlineLink>로 요청해 주시면 처리해 드려요.</>,
+    a: <><InlineLink href="/mypage">마이페이지</InlineLink> 맨 아래 &lsquo;회원 탈퇴&rsquo;에서 직접 할 수 있어요. 이메일로 가입했다면 비밀번호를, 소셜 계정이라면 &lsquo;탈퇴&rsquo;를 입력해 확인해요. 탈퇴하면 일정·대화 기록·게시글이 바로 지워지고 되돌릴 수 없어요.</>,
   },
 ];
 
