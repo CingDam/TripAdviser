@@ -20,7 +20,7 @@ EXPECT_KEYS = frozenset({
     "must_call_any_tools", # 하나 이상 호출해야 함
     "must_not_call_tools", # 하나도 호출하면 안 됨
     "must_not_mention",    # 답변·버튼 장소 어디에도 나오면 안 됨
-    "must_not_propose",    # 버튼 장소에만 나오면 안 됨 (답변에서 "이미 담긴 X는 뺐어요"는 허용)
+    "must_not_propose",    # 버튼 장소에 같은 이름이 나오면 안 됨 — 정확 일치만 (답변에서 "이미 담긴 X는 뺐어요"는 허용)
     "must_mention_any",    # 답변에 하나 이상 나와야 함
     "must_remove",         # 교체 버튼의 remove_names에 전부 있어야 함
     "target_date",         # 버튼의 target_date가 이 날짜여야 함
@@ -204,8 +204,11 @@ def check_case(expect: dict, turn: TurnResult) -> list[str]:
             failures.append(f"답변에 금지 장소 언급: {name}")
         elif any(names_match(name, p) for p in proposed):
             failures.append(f"버튼에 금지 장소: {name}")
+    # 재추천은 정확히 같은 이름만 — 챗봇의 제안 검사(tools/proposal_check.split_existing)와 같은 기준.
+    # 부분 일치로 보면 일정의 '오사카 성'이 '스타벅스 오사카성공원점'을, '도톤보리'가 '이치란 도톤보리점'을 재추천으로 잡는다
     for name in expect.get("must_not_propose", []):
-        hit = next((p for p in proposed if names_match(name, p)), None)
+        want = normalize_name(name)
+        hit = next((p for p in proposed if want and normalize_name(p) == want), None)
         if hit:
             failures.append(f"이미 담긴 장소 재추천: {hit}")
 
@@ -247,6 +250,28 @@ def call_key(tool: str, kwargs: dict[str, Any]) -> str:
     같은 검색어라도 대화 도시가 바뀌면 다른 결과여야 하기 때문이다."""
     args = {k: v for k, v in kwargs.items() if k not in _KEY_IGNORED_ARGS}
     return f"{tool} {json.dumps(args, sort_keys=True, ensure_ascii=False, default=str)}"
+
+
+def nearest_recording(tool: str, kwargs: dict[str, Any], entries: list[dict]) -> dict | None:
+    """정확히 같은 호출이 녹화에 없을 때 대신 쓸 녹화 — 같은 tool 중 인자가 가장 많이 겹치는 것.
+
+    tool 판단 모델은 실행마다 검색어(keyword)·날짜를 조금씩 다르게 쓴다. 정확 일치만 받으면
+    검색이 통째로 실패한 것으로 재생돼 문항 3분의 1이 모델 품질과 무관하게 떨어졌다(2026-12-07, 19/53).
+    문항 하나의 녹화 안에서만 찾으므로 도시·좌표는 대개 같고, 겹치는 수가 같으면 먼저 녹화된 쪽을 쓴다.
+    그 tool의 녹화가 하나도 없으면 None — 녹화 때 없던 조회를 새로 한 것이라 실패로 남긴다.
+    """
+    args = {k: v for k, v in kwargs.items() if k not in _KEY_IGNORED_ARGS}
+    best: dict | None = None
+    best_score = (-1, False)
+    for entry in entries:
+        if entry.get("tool") != tool:
+            continue
+        recorded = entry.get("args") or {}
+        # 겹치는 수가 같으면 예외가 녹화된 호출보다 결과가 있는 호출을 쓴다 — 실패 녹화로 흐름이 끊기지 않게
+        score = (sum(1 for k, v in args.items() if recorded.get(k) == v), "result" in entry)
+        if score > best_score:
+            best, best_score = entry, score
+    return best
 
 
 def _price_for(model: str, prices: dict[str, tuple[float, float]]) -> tuple[float, float] | None:

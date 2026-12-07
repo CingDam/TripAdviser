@@ -5,6 +5,7 @@ agent_service가 결과를 모아 최종 응답의 ChatAction으로 변환 →
 클라이언트가 [적용]/[취소] 버튼이 있는 ActionCard로 렌더.
 """
 from services.tools.base import ToolSpec
+from services.tools.proposal_check import all_existing_error, check_date, is_true, split_existing
 import logging
 
 logger = logging.getLogger(__name__)
@@ -56,6 +57,13 @@ PROPOSE_ADD_PLACES_SCHEMA = {
                     "required": ["name", "category"],
                 },
             },
+            "allow_existing": {
+                "type": "boolean",
+                "description": (
+                    "이미 일정에 있는 장소를 다시 넣어도 되는지. 기본 false. "
+                    "사용자가 같은 장소를 한 번 더 넣거나 다른 날로 옮겨 달라고 직접 말했을 때만 true."
+                ),
+            },
         },
         "required": ["places"],
     },
@@ -66,12 +74,18 @@ async def execute_propose_add_places(
     places: list,
     date: str = "",
     place_city: str = "",
+    allow_existing: object = False,
     _day_plans: list | None = None,
     city: str = "",
     city_name: str = "",
     **_: object,  # agent_service가 주입하는 좌표 등 미사용 컨텍스트 흡수
 ) -> dict:
-    """입력 검증 후 정리된 제안을 반환. 외부 호출 없음."""
+    """입력 검증 후 정리된 제안을 반환. 외부 호출 없음 — 일정과 어긋나면 error로 돌려 LLM이 고치게 한다."""
+    date = str(date or "").strip()
+    date_error = check_date(date, _day_plans)
+    if date_error:
+        return date_error
+
     normalized: list[dict] = []
     for p in places[:10]:
         if not isinstance(p, dict):
@@ -83,6 +97,11 @@ async def execute_propose_add_places(
         if category and category not in ALLOWED_CATEGORIES:
             category = None
         normalized.append({"name": name, "category": category})
+
+    # 이미 일정에 있는 장소는 뺀다 — 전부 겹치면 버튼을 만들지 않고 다시 고르게 한다
+    normalized, skipped = split_existing(normalized, None if is_true(allow_existing) else _day_plans)
+    if skipped and not normalized:
+        return all_existing_error(skipped)
 
     # date가 비어있으면 일정에서 가장 장소가 적은 날 자동 선택
     resolved_date = date or None
@@ -96,7 +115,7 @@ async def execute_propose_add_places(
                 min_count = count
                 resolved_date = getattr(dp, "date", None)
 
-    return {
+    result = {
         "proposal_type": "add",
         "date": resolved_date,
         "places": normalized,
@@ -105,6 +124,10 @@ async def execute_propose_add_places(
         # conversation_city(교토)에 오사카 장소 추가 시 place_city="오사카"로 지정됨
         "city": place_city or city or city_name or None,
     }
+    if skipped:
+        # 답변 모델이 빠진 장소를 '추가했다'고 쓰지 않게 알려 준다
+        result["skipped_existing"] = skipped
+    return result
 
 
 # ThinkingBox 요약 — 결과의 "error"는 agent_service가 공통 처리

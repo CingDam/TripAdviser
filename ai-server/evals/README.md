@@ -13,7 +13,9 @@ python evals/run_eval.py --replay --cases food_nearby_places_given   # 일부 �
 ```
 
 - `--record`·기본(live)은 tool도 실제로 실행한다 — 로컬 Nest(`NEST_URL`)와 Google 키가 있어야 장소 검색이 된다
-- `--replay`에서 녹화에 없는 tool 호출은 "녹화 없음"으로 실패한다. 프롬프트를 바꿔 tool 호출이 달라졌다면 해당 문항만 `--record`로 다시 녹화한다
+- `--replay`는 검색어·날짜처럼 인자가 조금 달라도 같은 tool의 가장 가까운 녹화를 돌려준다(결과의 `loose_replays`) — tool 판단 모델이 실행마다 검색어를 다르게 써서, 정확 일치만 받으면 3분의 1이 모델과 무관하게 떨어진다
+- 그 tool의 녹화가 아예 없는 호출만 "녹화 없음"으로 실패한다. 프롬프트를 바꿔 부르는 tool이 달라졌다면 해당 문항만 `--record`로 다시 녹화한다
+- 같은 코드도 실행마다 2~3문항은 오간다(생성 문항에서 tool을 안 부르는 턴 등) — 3문항 이내 차이는 한 번 실행으로 판단하지 말고 그 유형만 `--cases`로 두세 번 더 돌린다
 - 녹화(`recordings/`)는 커밋해 기준선으로 공유한다. 결과(`results*.json`)는 gitignore
 
 ## 비용 (실행당)
@@ -38,11 +40,14 @@ python evals/run_eval.py --replay --tool-model gemini-3.5-flash-lite --out evals
 | 2026-12-04 | 2.5-flash-lite (temperature 0.2) | 33/49 | $0.012 |
 | 2026-12-04 | 3.5-flash-lite + 날짜별 도시 목록 형식 + 검색 먼저·1~2번 규칙 | 47/49 | $0.017 |
 
+53문항(재생, 가까운 녹화 허용): 2026-12-07 제안 검사(`proposal_check`) 전 48/53 · 후 45/53 — 갈린 문항은 생성·날씨 등 제안 검사와 무관한 유형이고 다시 돌리면 뒤집혀 편차로 봤다.
+같은 날 `must_not_propose`를 정확 일치로 바꿨다 — 위 두 결과를 다시 채점하면 50/53 · 47/53. 이후 기록은 이 기준이다.
+
 ## 문항 추가
 
 `cases.json`에 항목을 더한다. 요청 필드(`message`·`city`·`day_plans`·`history`·`center_lat/lng` …)는 `core.models.ChatRequest`와 같고,
 `expect`가 채점 기준이다 — `action_type`(add·replace·generate·none, 여러 개면 목록), `must_call_tools`, `must_not_call_tools`,
-`must_not_mention`(이미 일정에 있는 장소 — 재추천 금지), `reply_min_chars` 등. 형식 오류는 실행 전에 `validate_case`가 잡는다.
+`must_not_mention`(답변·버튼 어디에도 나오면 안 되는 장소), `must_not_propose`(이미 일정에 있는 장소 — 버튼에 정확히 같은 이름이 다시 나오면 실패, 챗봇 제안 검사와 같은 기준), `reply_min_chars` 등. 형식 오류는 실행 전에 `validate_case`가 잡는다.
 운영 턴 기록(agent_traces)이 쌓이면 실제 질문으로 바꿔 넣는다.
 
 ## 결과 해석
