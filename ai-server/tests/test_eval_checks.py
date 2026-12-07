@@ -137,11 +137,17 @@ def test_check_tool_expectations():
     ]
 
 
-def test_check_must_not_propose_catches_branch_name():
-    """이미 담긴 장소를 지점명만 붙여 다시 권해도 잡는다"""
-    action = {"places": [{"name": "이치란 라멘 도톤보리점"}], "remove_names": []}
-    failures = check_case({"must_not_propose": ["이치란"]}, _turn(action=action))
-    assert failures == ["이미 담긴 장소 재추천: 이치란 라멘 도톤보리점"]
+def test_check_must_not_propose_catches_same_place_despite_spacing():
+    """이미 담긴 장소를 띄어쓰기만 바꿔 다시 권하면 잡는다"""
+    action = {"places": [{"name": "오사카성"}], "remove_names": []}
+    failures = check_case({"must_not_propose": ["오사카 성"]}, _turn(action=action))
+    assert failures == ["이미 담긴 장소 재추천: 오사카성"]
+
+
+def test_check_must_not_propose_allows_other_place_sharing_the_name():
+    """이름 일부만 겹치는 다른 장소(성 근처 카페·거리 안 식당)는 재추천이 아니다 — 제안 검사와 같은 기준"""
+    action = {"places": [{"name": "스타벅스 오사카성공원 모리노미야점"}, {"name": "이치란 도톤보리점 별관"}], "remove_names": []}
+    assert check_case({"must_not_propose": ["오사카 성", "도톤보리"]}, _turn(action=action)) == []
 
 
 def test_check_must_not_propose_allows_reply_mention():

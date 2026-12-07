@@ -20,7 +20,7 @@ EXPECT_KEYS = frozenset({
     "must_call_any_tools", # 하나 이상 호출해야 함
     "must_not_call_tools", # 하나도 호출하면 안 됨
     "must_not_mention",    # 답변·버튼 장소 어디에도 나오면 안 됨
-    "must_not_propose",    # 버튼 장소에만 나오면 안 됨 (답변에서 "이미 담긴 X는 뺐어요"는 허용)
+    "must_not_propose",    # 버튼 장소에 같은 이름이 나오면 안 됨 — 정확 일치만 (답변에서 "이미 담긴 X는 뺐어요"는 허용)
     "must_mention_any",    # 답변에 하나 이상 나와야 함
     "must_remove",         # 교체 버튼의 remove_names에 전부 있어야 함
     "target_date",         # 버튼의 target_date가 이 날짜여야 함
@@ -204,8 +204,11 @@ def check_case(expect: dict, turn: TurnResult) -> list[str]:
             failures.append(f"답변에 금지 장소 언급: {name}")
         elif any(names_match(name, p) for p in proposed):
             failures.append(f"버튼에 금지 장소: {name}")
+    # 재추천은 정확히 같은 이름만 — 챗봇의 제안 검사(tools/proposal_check.split_existing)와 같은 기준.
+    # 부분 일치로 보면 일정의 '오사카 성'이 '스타벅스 오사카성공원점'을, '도톤보리'가 '이치란 도톤보리점'을 재추천으로 잡는다
     for name in expect.get("must_not_propose", []):
-        hit = next((p for p in proposed if names_match(name, p)), None)
+        want = normalize_name(name)
+        hit = next((p for p in proposed if want and normalize_name(p) == want), None)
         if hit:
             failures.append(f"이미 담긴 장소 재추천: {hit}")
 

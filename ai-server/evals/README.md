@@ -41,12 +41,13 @@ python evals/run_eval.py --replay --tool-model gemini-3.5-flash-lite --out evals
 | 2026-12-04 | 3.5-flash-lite + 날짜별 도시 목록 형식 + 검색 먼저·1~2번 규칙 | 47/49 | $0.017 |
 
 53문항(재생, 가까운 녹화 허용): 2026-12-07 제안 검사(`proposal_check`) 전 48/53 · 후 45/53 — 갈린 문항은 생성·날씨 등 제안 검사와 무관한 유형이고 다시 돌리면 뒤집혀 편차로 봤다.
+같은 날 `must_not_propose`를 정확 일치로 바꿨다 — 위 두 결과를 다시 채점하면 50/53 · 47/53. 이후 기록은 이 기준이다.
 
 ## 문항 추가
 
 `cases.json`에 항목을 더한다. 요청 필드(`message`·`city`·`day_plans`·`history`·`center_lat/lng` …)는 `core.models.ChatRequest`와 같고,
 `expect`가 채점 기준이다 — `action_type`(add·replace·generate·none, 여러 개면 목록), `must_call_tools`, `must_not_call_tools`,
-`must_not_mention`(이미 일정에 있는 장소 — 재추천 금지), `reply_min_chars` 등. 형식 오류는 실행 전에 `validate_case`가 잡는다.
+`must_not_mention`(답변·버튼 어디에도 나오면 안 되는 장소), `must_not_propose`(이미 일정에 있는 장소 — 버튼에 정확히 같은 이름이 다시 나오면 실패, 챗봇 제안 검사와 같은 기준), `reply_min_chars` 등. 형식 오류는 실행 전에 `validate_case`가 잡는다.
 운영 턴 기록(agent_traces)이 쌓이면 실제 질문으로 바꿔 넣는다.
 
 ## 결과 해석
