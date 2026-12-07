@@ -13,10 +13,12 @@ from evals.checks import (
     action_type,
     call_key,
     check_case,
+    classify_runs,
     estimate_cost,
     names_match,
     nearest_recording,
     parse_sse,
+    stability_report,
     summarize,
     validate_case,
 )
@@ -292,3 +294,25 @@ def test_summarize_totals_and_categories():
 
 def test_summarize_empty():
     assert summarize([])["pass_rate"] == 0.0
+
+
+def test_stability_report_groups_repeated_runs():
+    rows = [
+        {"id": "a", "category": "x", "passed": True, "failures": []},
+        {"id": "a", "category": "x", "passed": False, "failures": ["tool 누락"]},
+        {"id": "b", "category": "y", "passed": True, "failures": []},
+        {"id": "b", "category": "y", "passed": True, "failures": []},
+        {"id": "c", "category": "y", "passed": False, "failures": ["버튼 없음"]},
+        {"id": "c", "category": "y", "passed": False, "failures": ["버튼 없음"]},
+    ]
+    report = stability_report(rows)
+    assert report["by_verdict"] == {"always_fail": ["c"], "flaky": ["a"], "always_pass": ["b"]}
+    a = report["cases"][0]
+    assert (a["id"], a["runs"], a["passes"]) == ("a", 2, 1)
+    assert report["cases"][2]["failure_counts"] == {"버튼 없음": 2}
+
+
+@pytest.mark.parametrize("passes", [[], [False, False, False]])
+def test_classify_runs_no_pass_is_always_fail(passes):
+    # 빈 실행을 "항상 통과"로 세면 깨진 문항이 비교에서 조용히 사라진다
+    assert classify_runs(passes) == "always_fail"

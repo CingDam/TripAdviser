@@ -325,3 +325,46 @@ def summarize(rows: list[dict]) -> dict:
         "cost_usd_avg": round(cost / n, 5) if n else 0.0,
         "by_category": by_category,
     }
+
+
+# 반복 실행 분류(EnvOpt식) — 같은 문항을 k번 돌린 결과를 셋으로 나눈다.
+# 항상 실패: 프롬프트·코드 문제이거나 문항 자체가 깨졌다 → 원인부터 본다
+# 항상 통과: 모델·프롬프트 비교에 정보가 없다
+# 가끔 통과: 개선 여지가 있는 문항 — 비교할 때 이 묶음의 통과 횟수를 본다
+VERDICT_LABELS = {"always_fail": "항상 실패", "flaky": "가끔 통과", "always_pass": "항상 통과"}
+
+
+def classify_runs(passes: list[bool]) -> str:
+    """한 문항의 반복 실행 통과 여부 → always_fail · flaky · always_pass"""
+    if not passes or not any(passes):
+        return "always_fail"
+    return "always_pass" if all(passes) else "flaky"
+
+
+def stability_report(rows: list[dict]) -> dict:
+    """반복 실행 결과 행(같은 id가 여러 번) → 문항별 통과 횟수·분류와 분류별 문항 id.
+    rows 항목: {id, category, passed, failures}. 문항 순서는 처음 나온 순서를 따른다"""
+    grouped: dict[str, list[dict]] = {}
+    for r in rows:
+        grouped.setdefault(str(r["id"]), []).append(r)
+
+    cases: list[dict] = []
+    by_verdict: dict[str, list[str]] = {v: [] for v in VERDICT_LABELS}
+    for cid, runs in grouped.items():
+        passes = [bool(r.get("passed")) for r in runs]
+        verdict = classify_runs(passes)
+        by_verdict[verdict].append(cid)
+        # 실패 사유별 횟수 — 매번 같은 이유인지, 실행마다 다른 이유인지 구분하려고 센다
+        reasons: dict[str, int] = {}
+        for r in runs:
+            for reason in r.get("failures") or []:
+                reasons[reason] = reasons.get(reason, 0) + 1
+        cases.append({
+            "id": cid,
+            "category": runs[0].get("category", ""),
+            "runs": len(runs),
+            "passes": sum(passes),
+            "verdict": verdict,
+            "failure_counts": reasons,
+        })
+    return {"cases": cases, "by_verdict": by_verdict}

@@ -15,7 +15,25 @@ python evals/run_eval.py --replay --cases food_nearby_places_given   # 일부 �
 - `--record`·기본(live)은 tool도 실제로 실행한다 — 로컬 Nest(`NEST_URL`)와 Google 키가 있어야 장소 검색이 된다
 - `--replay`는 검색어·날짜처럼 인자가 조금 달라도 같은 tool의 가장 가까운 녹화를 돌려준다(결과의 `loose_replays`) — tool 판단 모델이 실행마다 검색어를 다르게 써서, 정확 일치만 받으면 3분의 1이 모델과 무관하게 떨어진다
 - 그 tool의 녹화가 아예 없는 호출만 "녹화 없음"으로 실패한다. 프롬프트를 바꿔 부르는 tool이 달라졌다면 해당 문항만 `--record`로 다시 녹화한다
-- 같은 코드도 실행마다 2~3문항은 오간다(생성 문항에서 tool을 안 부르는 턴 등) — 3문항 이내 차이는 한 번 실행으로 판단하지 말고 그 유형만 `--cases`로 두세 번 더 돌린다
+- 같은 코드도 실행마다 2~3문항은 오간다(생성 문항에서 tool을 안 부르는 턴 등) — 3문항 이내 차이는 한 번 실행으로 판단하지 말고 `--repeat`로 확인한다
+
+## 반복 실행 분류 (`--repeat N`)
+
+```bash
+python evals/run_eval.py --replay --repeat 3 --out evals/results.json
+python evals/run_eval.py --replay --repeat 3 --cases flex_casual_typo_lunch,flex_followup_not_that   # 오가는 문항만
+```
+
+문항마다 N번 돌려 셋으로 나눈다(EnvOpt, arXiv 2611.41901의 과제 분류를 평가에 옮긴 것). 결과 JSON의 `stability`에 문항별 통과 횟수·실패 사유 횟수가 남는다.
+
+| 분류 | 뜻 | 할 일 |
+|---|---|---|
+| 항상 실패 | 프롬프트·코드 문제이거나 문항이 깨졌다 | 실패 사유가 매번 같으면 원인부터 고친다 |
+| 가끔 통과 | 개선 여지가 있는 문항 | 모델·프롬프트 비교는 이 묶음의 통과 횟수로 본다 |
+| 항상 통과 | 비교에 정보가 없다 | 그대로 둔다(회귀 감시용) |
+
+- 비용은 N배다. 위 요약의 통과율·토큰·비용은 모든 실행을 합친 값(문항 수 × N)
+- `--record`와는 같이 못 쓴다 — 녹화가 마지막 실행으로 덮어써진다. 녹화 후 `--replay`로 반복한다
 - 녹화(`recordings/`)는 커밋해 기준선으로 공유한다. 결과(`results*.json`)는 gitignore
 
 ## 비용 (실행당)

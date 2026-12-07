@@ -12,6 +12,7 @@
   python evals/run_eval.py --record                 # 첫 실행 — 녹화
   python evals/run_eval.py --replay --out results.json
   python evals/run_eval.py --replay --reply-model gemini-3.5-flash-lite --out results-lite.json
+  python evals/run_eval.py --replay --repeat 3        # 문항마다 3번 — 항상 실패·가끔 통과·항상 통과로 나눈다
 """
 from __future__ import annotations
 
@@ -31,12 +32,14 @@ EVAL_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(EVAL_DIR.parent))
 
 from evals.checks import (  # noqa: E402 — 위 경로 설정 이후에만 import 가능
+    VERDICT_LABELS,
     TurnResult,
     call_key,
     check_case,
     estimate_cost,
     nearest_recording,
     parse_sse,
+    stability_report,
     summarize,
     validate_case,
 )
@@ -239,10 +242,10 @@ def _load_cases(selected: list[str] | None) -> list[dict]:
     return cases
 
 
-def _print_row(row: dict) -> None:
+def _print_row(row: dict, run_label: str = "") -> None:
     mark = "PASS" if row["passed"] else "FAIL"
     t = row["tokens"]
-    print(f"{mark} {row['id']:<28} {row['latency_ms']:>6}ms  in:{t['input']:>6} out:{t['output']:>5}  "
+    print(f"{mark} {row['id']:<28}{run_label} {row['latency_ms']:>6}ms  in:{t['input']:>6} out:{t['output']:>5}  "
           f"tools:{','.join(row['tools_called']) or '-'}")
     for reason in row["failures"]:
         print(f"      - {reason}")
@@ -261,6 +264,18 @@ def _print_summary(summary: dict, meta: dict) -> None:
     print(f"추정 비용 ${summary['cost_usd_sum']} (문항당 ${summary['cost_usd_avg']}, 캐시 할인 미반영)")
 
 
+def _print_stability(report: dict) -> None:
+    print("-" * 72)
+    print("반복 실행 분류")
+    for verdict, label in VERDICT_LABELS.items():
+        ids = report["by_verdict"][verdict]
+        print(f"  {label} {len(ids)}문항")
+        if verdict == "always_pass":
+            continue  # 비교에 정보가 없는 묶음이라 id는 결과 JSON에만 남긴다
+        for c in (c for c in report["cases"] if c["verdict"] == verdict):
+            print(f"    {c['id']:<28} {c['passes']}/{c['runs']}")
+
+
 async def _main(args: argparse.Namespace) -> int:
     settings = _load_settings()
     if args.reply_model:
@@ -274,12 +289,17 @@ async def _main(args: argparse.Namespace) -> int:
     rows: list[dict] = []
     # 순차 실행 — 병렬이면 지연 측정이 서로 섞이고 분당 호출 한도(429)에 걸린다
     for case in cases:
-        row = await run_case(case, mode, settings)
-        _print_row(row)
-        rows.append(row)
+        for i in range(args.repeat):
+            row = await run_case(case, mode, settings)
+            row["run"] = i + 1
+            _print_row(row, f" #{i + 1}" if args.repeat > 1 else "")
+            rows.append(row)
 
+    # 통과율·토큰·비용은 모든 실행을 합친 값이다(문항 수 × 반복 수)
     summary = summarize(rows)
+    stability = stability_report(rows) if args.repeat > 1 else None
     meta = {
+        "repeat": args.repeat,
         "mode": mode,
         "reply_model": settings.agent_reply_model,
         "tool_model": settings.agent_tool_model,
@@ -287,13 +307,15 @@ async def _main(args: argparse.Namespace) -> int:
         "run_at": datetime.now().isoformat(timespec="seconds"),
     }
     _print_summary(summary, meta)
+    if stability:
+        _print_stability(stability)
     unpriced = sorted({m for r in rows for m in r["unpriced_models"]})
     if unpriced:
         print(f"단가 미등록 모델(비용 제외): {unpriced} — run_eval.PRICES에 추가하세요")
 
     if args.out:
         out = Path(args.out)
-        out.write_text(json.dumps({"meta": meta, "summary": summary, "rows": rows}, ensure_ascii=False, indent=2),
+        out.write_text(json.dumps({"meta": meta, "summary": summary, "stability": stability, "rows": rows}, ensure_ascii=False, indent=2),
                        encoding="utf-8")
         print(f"결과 저장: {out}")
     return 0 if summary["passed"] == summary["total"] else 1
@@ -310,9 +332,17 @@ def main() -> None:
     parser.add_argument("--cases", help="쉼표로 구분한 문항 id만 실행")
     parser.add_argument("--out", help="결과 JSON 경로 (예: evals/results.json)")
     parser.add_argument("--reply-model", help="답변 모델을 이번 실행만 바꾼다 (config 수정 없이 비교)")
+    parser.add_argument("--repeat", type=int, default=1,
+                        help="문항마다 N번 실행해 항상 실패·가끔 통과·항상 통과로 나눈다 (비용 N배)")
     parser.add_argument("--tool-model", help="tool 판단 모델을 이번 실행만 바꾼다")
     parser.add_argument("-v", "--verbose", action="store_true", help="agent 내부 로그(INFO) 출력")
     args = parser.parse_args()
+    # 잘못된 인자는 설정 로드 전에 막는다
+    if args.repeat < 1:
+        parser.error("--repeat는 1 이상이어야 합니다")
+    if args.repeat > 1 and args.record:
+        # 녹화는 마지막 실행으로 덮어써져 반복이 의미 없다 — 녹화 후 --replay로 반복한다
+        parser.error("--repeat는 --record와 함께 쓸 수 없습니다")
 
     # agent 로그는 문항마다 수십 줄이라 기본은 경고만 — 원인 추적 때만 -v
     logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
