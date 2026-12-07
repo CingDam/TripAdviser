@@ -5,7 +5,8 @@
 모드
 - 기본(live): tool도 실제로 실행한다 (Nest·날씨 API 필요). 아무것도 저장하지 않는다
 - --record : live와 같되 외부 조회 tool 결과를 evals/recordings/{case_id}.json에 저장한다
-- --replay : 외부 조회 tool을 녹화로 바꿔 끼운다. 녹화에 없는 호출은 "녹화 없음"으로 실패 처리
+- --replay : 외부 조회 tool을 녹화로 바꿔 끼운다. 인자가 조금 다르면 같은 tool의 가장 가까운 녹화를 쓰고(결과의 loose_replays),
+  그 tool의 녹화가 아예 없을 때만 "녹화 없음"으로 실패 처리
 
 사용 예 (ai-server/에서)
   python evals/run_eval.py --record                 # 첫 실행 — 녹화
@@ -34,6 +35,7 @@ from evals.checks import (  # noqa: E402 — 위 경로 설정 이후에만 impo
     call_key,
     check_case,
     estimate_cost,
+    nearest_recording,
     parse_sse,
     summarize,
     validate_case,
@@ -91,10 +93,14 @@ class ToolTape:
         self.path = path
         self.recorded: list[dict] = []
         self.misses: list[str] = []
+        # 정확히 같은 녹화가 없어 가까운 녹화로 대신한 호출 — 실패는 아니지만 결과에 남겨 비교할 때 본다
+        self.loose: list[str] = []
+        self._entries: list[dict] = []
         self._tape: dict[str, list[dict]] = {}
         if mode == "replay" and path.exists():
             data = json.loads(path.read_text(encoding="utf-8"))
-            for entry in data.get("calls", []):
+            self._entries = data.get("calls", [])
+            for entry in self._entries:
                 self._tape.setdefault(call_key(entry["tool"], entry["args"]), []).append(entry)
 
     def wrap(self, name: str, real: Executor) -> Executor:
@@ -110,14 +116,21 @@ class ToolTape:
             return result
 
         async def replaying(**kwargs: Any) -> dict:
-            key = call_key(name, json.loads(json.dumps(kwargs, default=str)))
+            # 녹화는 JSON에서 읽은 값이라, 비교할 인자도 같은 모양으로 맞춘다
+            plain = json.loads(json.dumps(kwargs, default=str))
+            key = call_key(name, plain)
             entries = self._tape.get(key)
-            if not entries:
-                self.misses.append(key)
-                # LLM에는 오류로 돌려 흐름은 끝까지 가게 하고, 채점에서 실패로 잡는다
-                return {"error": "녹화 없음 — 평가 재생 데이터에 없는 호출"}
-            # 같은 호출이 여러 번 녹화됐으면 순서대로, 다 쓰면 마지막 것을 반복한다
-            entry = entries.pop(0) if len(entries) > 1 else entries[0]
+            if entries:
+                # 같은 호출이 여러 번 녹화됐으면 순서대로, 다 쓰면 마지막 것을 반복한다
+                entry = entries.pop(0) if len(entries) > 1 else entries[0]
+            else:
+                near = nearest_recording(name, plain, self._entries)
+                if near is None:
+                    self.misses.append(key)
+                    # LLM에는 오류로 돌려 흐름은 끝까지 가게 하고, 채점에서 실패로 잡는다
+                    return {"error": "녹화 없음 — 평가 재생 데이터에 없는 호출"}
+                self.loose.append(key)
+                entry = near
             if "exception" in entry:
                 raise RuntimeError(f"녹화된 예외: {entry['exception']}")
             return entry["result"]
@@ -193,6 +206,7 @@ async def run_case(case: dict, mode: str, settings: Any) -> dict:
         "reply_chars": len(turn.reply),
         "follow_ups": turn.follow_ups,
         "flags": flags,
+        "loose_replays": tape.loose,
         "tokens": {k: tokens.get(k, 0) for k in ("input", "output", "cached")},
         "tokens_by_model": tokens.get("byModel", []),
         # 지연은 턴 기록 기준(agent_stream 내부 시작~종료). 기록이 없으면 바깥에서 잰 값

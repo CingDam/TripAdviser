@@ -15,6 +15,7 @@ from evals.checks import (
     check_case,
     estimate_cost,
     names_match,
+    nearest_recording,
     parse_sse,
     summarize,
     validate_case,
@@ -224,6 +225,38 @@ def test_call_key_ignores_arg_order_and_day_plans():
     b = call_key("search_places", {"city": "오사카", "category": "식당"})
     assert a == b
     assert a != call_key("search_places", {"city": "교토", "category": "식당"})
+
+
+_TAPE = [
+    {"tool": "search_places", "args": {"category": "카페", "city": "오사카", "keyword": "난바"}, "result": {"n": 1}},
+    {"tool": "search_places", "args": {"category": "식당", "city": "오사카", "keyword": "도톤보리 맛집"}, "result": {"n": 2}},
+    {"tool": "get_weather", "args": {"city": "오사카", "date": "2027-01-14"}, "result": {"n": 3}},
+]
+
+
+def test_nearest_recording_picks_same_tool_with_most_matching_args():
+    # 검색어만 다른 호출 — 종류(식당)가 같은 녹화를 쓴다. 먼저 녹화된 카페 검색이 아니다
+    hit = nearest_recording("search_places", {"category": "식당", "city": "오사카", "keyword": "도톤보리"}, _TAPE)
+    assert hit is not None and hit["result"] == {"n": 2}
+
+
+def test_nearest_recording_ignores_other_tools_even_if_args_match():
+    hit = nearest_recording("get_weather", {"city": "오사카", "date": "2027-01-15", "_day_plans": [1]}, _TAPE)
+    assert hit is not None and hit["result"] == {"n": 3}
+
+
+def test_nearest_recording_prefers_result_over_recorded_exception_on_tie():
+    tape = [
+        {"tool": "search_places", "args": {"city": "오사카", "keyword": "a"}, "exception": "TimeoutError"},
+        {"tool": "search_places", "args": {"city": "오사카", "keyword": "b"}, "result": {"n": 9}},
+    ]
+    hit = nearest_recording("search_places", {"city": "오사카", "keyword": "c"}, tape)
+    assert hit is not None and hit.get("result") == {"n": 9}
+
+
+def test_nearest_recording_returns_none_when_tool_was_never_recorded():
+    # 녹화 때 없던 조회를 새로 한 것 — 가까운 녹화로 덮지 않고 실패로 남겨야 한다
+    assert nearest_recording("estimate_budget", {"city": "오사카"}, _TAPE) is None
 
 
 def test_estimate_cost_prefers_longest_prefix_and_reports_unknown():

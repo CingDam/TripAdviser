@@ -249,6 +249,28 @@ def call_key(tool: str, kwargs: dict[str, Any]) -> str:
     return f"{tool} {json.dumps(args, sort_keys=True, ensure_ascii=False, default=str)}"
 
 
+def nearest_recording(tool: str, kwargs: dict[str, Any], entries: list[dict]) -> dict | None:
+    """정확히 같은 호출이 녹화에 없을 때 대신 쓸 녹화 — 같은 tool 중 인자가 가장 많이 겹치는 것.
+
+    tool 판단 모델은 실행마다 검색어(keyword)·날짜를 조금씩 다르게 쓴다. 정확 일치만 받으면
+    검색이 통째로 실패한 것으로 재생돼 문항 3분의 1이 모델 품질과 무관하게 떨어졌다(2026-12-07, 19/53).
+    문항 하나의 녹화 안에서만 찾으므로 도시·좌표는 대개 같고, 겹치는 수가 같으면 먼저 녹화된 쪽을 쓴다.
+    그 tool의 녹화가 하나도 없으면 None — 녹화 때 없던 조회를 새로 한 것이라 실패로 남긴다.
+    """
+    args = {k: v for k, v in kwargs.items() if k not in _KEY_IGNORED_ARGS}
+    best: dict | None = None
+    best_score = (-1, False)
+    for entry in entries:
+        if entry.get("tool") != tool:
+            continue
+        recorded = entry.get("args") or {}
+        # 겹치는 수가 같으면 예외가 녹화된 호출보다 결과가 있는 호출을 쓴다 — 실패 녹화로 흐름이 끊기지 않게
+        score = (sum(1 for k, v in args.items() if recorded.get(k) == v), "result" in entry)
+        if score > best_score:
+            best, best_score = entry, score
+    return best
+
+
 def _price_for(model: str, prices: dict[str, tuple[float, float]]) -> tuple[float, float] | None:
     # 응답 메타의 모델명은 "models/gemini-..."나 버전 접미사가 붙을 수 있어 접두 일치로 찾는다.
     # 긴 이름부터 비교해야 "gemini-2.5-flash"가 "gemini-2.5-flash-lite"를 가로채지 않는다
