@@ -238,3 +238,39 @@ async def test_화면_동작_제안은_done의_app_action으로_나간다():
 async def test_조회_tool_결과는_버튼이_되지_않는다():
     events, _ = await _run_turn()  # search_places 한 번 → 답변
     assert events[-1]["action"] is None
+
+
+# ── 버튼 없이 변경을 약속한 답변 ───────────────────────────────────────────────
+
+async def _run_promise_turn(reply_pieces: list[str]) -> tuple[dict, FakeLLM]:
+    """tool을 안 부르고 바로 답하는 턴 — 보정 모델도 tool을 안 불러 버튼을 못 만드는 경우"""
+    force_llm = FakeLLM(tool_steps=[AIMessage(content="")])
+    llms = {
+        settings.agent_tool_model: FakeLLM(tool_steps=[AIMessage(content="")]),
+        settings.agent_reply_model: FakeLLM(),
+        FORCE_MODEL: force_llm,
+    }
+    req = ChatRequest(message="니조성 빼줘", city="교토")
+    with patch.object(agent_service, "ChatGoogleGenerativeAI", side_effect=lambda **kw: llms[str(kw["model"])]), \
+         patch.object(settings, "agent_force_propose_model", FORCE_MODEL), \
+         patch(f"{__name__}.REPLY_PIECES", reply_pieces), \
+         patch("services.agent_trace._save", new=AsyncMock()):
+        events = [json.loads(line.removeprefix("data: ")) async for line in agent_service.agent_stream(req)]
+    return events[-1], force_llm
+
+
+@pytest.mark.asyncio
+async def test_변경을_약속하고_버튼이_없으면_보정_후_직접_수정_안내를_붙인다():
+    # 2026-12-07 평가에서 "제외해 드릴게요"만 하고 버튼 없이 끝난 턴 — 보정 모델을 부르고, 실패하면 안내한다
+    done, force_llm = await _run_promise_turn(["첫날 일정에서 **니조성**을 제외해 드릴게요."])
+    assert force_llm.calls, "보정 모델을 부르지 않았다"
+    assert done["action"] is None
+    assert done["reply"].startswith("첫날 일정에서")
+    assert "직접 추가하거나 수정해 주세요" in done["reply"]
+
+
+@pytest.mark.asyncio
+async def test_변경_약속이_없는_답변은_보정하지_않는다():
+    done, force_llm = await _run_promise_turn(["니조성은 오전에 가면 한산해요."])
+    assert not force_llm.calls
+    assert "직접 추가하거나 수정해 주세요" not in done["reply"]

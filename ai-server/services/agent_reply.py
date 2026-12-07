@@ -130,6 +130,30 @@ def _mentions_button(text: str) -> bool:
     return any(hint in text for hint in _BUTTON_HINTS)
 
 
+# 버튼이라는 말 없이 일정을 바꾸겠다고 약속하는 문장 — "니조성을 제외해 드릴게요", "저녁으로 바꿔 두었으니"
+# 2026-12-07 평가(--repeat 3)에서 삭제·추가 요청 5회가 이렇게 답하고 tool을 안 불러 버튼 없이 끝났다
+_EDIT_PROMISE_RE = re.compile(
+    r"(?:빼|제외해|삭제해|지워|추가해|넣어|바꿔|교체해|변경해|조정해|옮겨)\s?"
+    r"(?:드릴게요|드릴께요|드리겠|드렸|두었|뒀|놓았|놨)"
+)
+# 조건이 붙은 문장은 제안이지 약속이 아니다 — "원하시면 2일차에 추가해 드릴게요"에 보정을 돌리면
+# 요청하지 않은 추가·교체를 강제로 만들게 된다
+_CONDITIONAL_RE = re.compile(r"원하시|원하신|필요하시|괜찮으시|싶으시|드시면|주시면|할까요|실래요|볼까요")
+_SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?\n])")
+
+
+def _promises_edit(text: str) -> bool:
+    """버튼 문구 없이 일정 변경을 약속하는지 — 이것도 propose 누락 보정 트리거. 조건부 제안 문장은 뺀다"""
+    return any(
+        _EDIT_PROMISE_RE.search(s) and not _CONDITIONAL_RE.search(s)
+        for s in _SENTENCE_SPLIT_RE.split(text)
+    )
+
+
+# 약속한 변경을 버튼으로 못 만들었을 때 붙이는 솔직한 안내
+_NO_BUTTON_FALLBACK = "아래 일정 패널에서 직접 추가하거나 수정해 주세요. 다시 요청해 주시면 도와드릴게요!"
+
+
 # 버튼을 약속하는 문장 패턴 — 보정 실패 시 이 문장만 통째로 걷어내 거짓 안내를 막는다.
 # [적용]/[생성]이 들어간 문장 단위로 제거 → 추천·설명 본문은 살리고 안내 문구만 도려낸다.
 _PROMISE_SENTENCE_RE = re.compile(r"[^.!?\n]*\[(?:적용|생성|정렬)\][^.!?\n]*[.!?]?")
@@ -144,8 +168,12 @@ def _strip_button_promise(text: str) -> str:
     """
     cleaned = _PROMISE_SENTENCE_RE.sub("", text).strip()
     # 약속 문장이 답변 전부였을 수도 있다 — 그 경우 본문이 비므로 안내만 남긴다
-    fallback = "아래 일정 패널에서 직접 추가하거나 수정해 주세요. 다시 요청해 주시면 도와드릴게요!"
-    return f"{cleaned}\n\n{fallback}" if cleaned else fallback
+    return f"{cleaned}\n\n{_NO_BUTTON_FALLBACK}" if cleaned else _NO_BUTTON_FALLBACK
+
+
+def _note_edit_not_applied(text: str) -> str:
+    """변경을 약속했지만 버튼을 못 만든 경우 — 약속 문장 범위를 특정하기 어려워 지우지 않고 안내만 덧붙인다"""
+    return f"{text}\n\n{_NO_BUTTON_FALLBACK}"
 
 
 async def _force_propose(
@@ -161,7 +189,7 @@ async def _force_propose(
     """
     # 지시문이므로 SystemMessage — 사용자 입력과 섞이지 않게 역할 분리 (security.md)
     nudge = SystemMessage(content=(
-        "방금 답변에서 [적용] 또는 [생성] 버튼을 안내했는데 해당 tool을 호출하지 않았다. "
+        "방금 답변에서 [적용]·[생성] 버튼을 안내하거나 일정을 바꾸겠다고 했는데 해당 tool을 호출하지 않았다. "
         "버튼이 화면에 뜨려면 지금 propose_add_places / propose_replace_places / "
         "generate_full_itinerary 중 답변 내용과 일치하는 tool을 반드시 호출해라. "
         "추가/추천이면 propose_add_places, 교체/삭제면 propose_replace_places, "
