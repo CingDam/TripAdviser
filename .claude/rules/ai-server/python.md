@@ -83,7 +83,7 @@ raw = response.text          # 스트리밍도 chunk.text
 - 화면에 이미 있는 기능(정렬 등)을 챗봇에서 부르게 할 때는 tool을 새로 만들지 않는다 — `propose_app_action`의 `APP_ACTIONS`에 한 줄, client `ai-chat/appActions.ts`에 한 항목. tool이 늘수록 tool 판단 모델이 헷갈린다
 - 버튼이 되는 tool 결과는 `proposal_type`을 단다 — agent_service가 이 값으로 제안을 모은다(tool 이름 목록 없음)
 - tool 인자에 키가 정해지지 않은 객체(`additionalProperties`, 예: `{날짜: 도시}`)를 쓰지 않는다 — Gemini 3 tool 판단 모델이 비우거나 `{"FF": "value"}`로 망가뜨려 다도시 생성이 조용히 한 도시가 됐다(2026-12-04 평가). `[{date, city}]`처럼 고정 필드 목록으로 받고, 실행 쪽에서 형식을 다시 검사한다
-- 추가·교체 제안은 `tools/proposal_check`로 일정과 맞는지 검사한다(없는 날짜, 이미 담긴 장소, 그 날에 없는 장소 삭제) — 어긋나면 버튼 대신 `{"error", "hint"}`를 돌려 모델이 다음 단계에서 고친다. `error`는 화면(생각 과정)에 그대로 보이므로 사용자가 읽을 문장으로, 모델용 설명은 `hint`에. 겹침 판정은 정확 일치만(부분 일치는 멀쩡한 추천을 막는다)이고 사용자가 재방문·옮기기를 직접 말한 경우는 `allow_existing`으로 건너뛴다. 삭제 대상 찾기는 부분 일치(client `ActionCard`와 같은 기준)
+- 추가·교체 제안은 `tools/proposal_check`로 일정과 맞는지 검사한다(없는 날짜, 이미 담긴 장소, 그 날에 없는 장소 삭제) — 어긋나면 버튼 대신 `{"error", "hint"}`를 돌려 모델이 다음 단계에서 고친다. `error`는 화면(생각 과정)에 그대로 보이므로 사용자가 읽을 문장으로, 모델용 설명은 `hint`에. 겹침 판정은 정확 일치만(부분 일치는 멀쩡한 추천을 막는다)이고 사용자가 재방문·옮기기를 직접 말한 경우는 `allow_existing`으로 건너뛴다. 삭제 대상 찾기는 지울 이름이 장소 이름 안에 든 경우까지만(약칭 허용, client `ActionCard`와 같은 기준) — 반대 방향은 일정에 없는 "이치란 라멘 도톤보리점"을 지우다 관광지 "도톤보리"를 지웠다
 - `summarize`는 정상 결과만 다룬다(`"error"` 키는 agent_service가 공통 처리). 문구를 바꾸면 `tests/test_tool_registry.py`도 함께 갱신
 - 흐름 규칙(`tests/test_agent_flow.py`가 고정): 시스템 지시는 모든 요청에서 같게(대화 요약은 사용자 컨텍스트에 — 앞부분 캐시), 답변 모델에는 tool 왕복 대신 `_to_reply_messages`의 결과 텍스트만(tool 정의 없음), 후속 질문은 답변 스트리밍과 동시에
 

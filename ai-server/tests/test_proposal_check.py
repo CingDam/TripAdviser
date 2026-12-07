@@ -107,6 +107,16 @@ async def test_줄여_부른_이름도_그_날_장소를_찾는다():
 
 
 @pytest.mark.asyncio
+async def test_일정_이름을_품은_긴_이름으로_일정의_장소를_지우지_않는다():
+    # 2026-12-07 평가 — "점심 말고 저녁" 정정에서 일정에 없는 이치란을 지우려다 관광지 '도톤보리'가 지워질 뻔했다
+    result = await execute_propose_replace_places(
+        date="2027-01-14", remove_names=[RAMEN["name"]],
+        add_places=[{"name": "치보 도톤보리점", "category": "식당"}], _day_plans=DAYS,
+    )
+    assert "error" in result and "proposal_type" not in result
+
+
+@pytest.mark.asyncio
 async def test_그_날에_없는_장소를_지우려_하면_오류로_돌리고_있는_날짜를_알려준다():
     result = await execute_propose_replace_places(date="2027-01-14", remove_names=["우메다 공중정원"], _day_plans=DAYS)
     assert "error" in result and "proposal_type" not in result

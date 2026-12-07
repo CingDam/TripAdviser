@@ -40,6 +40,8 @@ from services.agent_reply import (
     _force_propose,
     _generate_follow_ups,
     _mentions_button,
+    _note_edit_not_applied,
+    _promises_edit,
     _strip_button_promise,
     _to_reply_messages,
 )
@@ -232,7 +234,9 @@ async def agent_stream(req: ChatRequest) -> AsyncGenerator[str, None]:
                 # 일관성 보정 — 답변은 [적용]·[생성] 버튼을 약속했는데 정작 action이 없으면
                 # (tool 판단 모델이 propose를 빠뜨렸거나, propose는 했지만 빈 places로 _build_action이 None)
                 # tool 단계를 한 번 더 강제해 누락된 proposal을 채운다 (판단·답변 모델 분리로 생기는 불일치)
-                if action is None and _mentions_button(final_text):
+                # "제외해 드릴게요"처럼 버튼이라는 말 없이 변경을 약속한 답변도 같은 보정 대상이다
+                promised = _mentions_button(final_text) or _promises_edit(final_text)
+                if action is None and promised:
                     logger.info("propose 누락 감지 — 보정 모델로 강제 재호출")
                     trace.flag("force_propose")
                     forced = await _force_propose(messages, force_llm_with_tools, tool_context)
@@ -246,6 +250,10 @@ async def agent_stream(req: ChatRequest) -> AsyncGenerator[str, None]:
                     logger.warning("버튼 약속했으나 action 생성 실패 — 약속 문구 제거")
                     trace.flag("button_promise_stripped")
                     final_text = _strip_button_promise(final_text)
+                elif action is None and promised:
+                    logger.warning("변경 약속했으나 action 생성 실패 — 직접 수정 안내 추가")
+                    trace.flag("edit_promise_unfulfilled")
+                    final_text = _note_edit_not_applied(final_text)
                 # 후속 질문 — 스트리밍 동안 이미 끝났을 가능성이 높다 (실패하면 빈 리스트 → 클라이언트 규칙 칩)
                 follow_ups = await follow_task
 
