@@ -164,14 +164,16 @@ export default function ActionCard({ action, city, onDone }: { action: ChatActio
 
     if (isReplace && action.remove_names) {
       const removeSet = new Set(action.remove_names.map((n) => n.toLowerCase().trim()));
-      // 정확 일치 우선, 없으면 부분 포함 매칭 — AI가 truncate된/약식 이름을 줄 수 있어 보강
+      // 정확 일치 우선, 없으면 지울 이름이 장소 이름 안에 든 경우만 — AI가 약식 이름을 줄 수 있어 보강.
+      // 반대 방향(장소 이름이 지울 이름 안에)은 보지 않는다 — '이치란 라멘 도톤보리점'을 지우다 '도톤보리'가 지워졌다.
+      // ai-server proposal_check._same_loosely와 같은 기준
       const toRemove = currentPlaces.filter((p) => {
         if (p.slotType) return false;
         const nameLower = p.name.toLowerCase().trim();
         if (removeSet.has(nameLower)) return true;
         return action.remove_names!.some((rn) => {
           const r = rn.toLowerCase().trim();
-          return r.length >= 2 && (nameLower.includes(r) || r.includes(nameLower));
+          return r.length >= 2 && nameLower.includes(r);
         });
       });
       for (const p of toRemove) {

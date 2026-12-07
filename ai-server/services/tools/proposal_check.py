@@ -34,16 +34,17 @@ def _place_names(day: object) -> list[str]:
     return names
 
 
-def _same_loosely(a: str, b: str) -> bool:
-    """지울 장소 찾기용 — 같거나 짧은 쪽이 긴 쪽에 들어 있으면 같은 곳으로 본다.
+def _same_loosely(wanted: str, existing: str) -> bool:
+    """지울 장소 찾기용 — 지울 이름이 일정의 장소 이름과 같거나 그 이름 안에 들어 있으면 같은 곳으로 본다.
 
-    모델이 이름을 줄여 부르는 일이 잦고, 클라이언트 [적용]도 같은 기준으로 지운다(ActionCard).
+    모델이 이름을 줄여 부르는 일이 잦다('니조' → '니조성'). 반대 방향(일정 이름이 지울 이름 안에)은 보지 않는다 —
+    일정에 없는 '이치란 라멘 도톤보리점'을 지우려다 관광지 '도톤보리'가 지워졌다(2026-12-07 평가).
+    클라이언트 [적용]도 같은 기준으로 지운다(ActionCard).
     """
-    na, nb = _norm(a), _norm(b)
-    if not na or not nb:
+    nw, ne = _norm(wanted), _norm(existing)
+    if not nw or not ne:
         return False
-    short, long_ = (na, nb) if len(na) <= len(nb) else (nb, na)
-    return na == nb or (len(short) >= _MIN_PARTIAL_LEN and short in long_)
+    return nw == ne or (len(nw) >= _MIN_PARTIAL_LEN and nw in ne)
 
 
 def check_date(date: str, day_plans: list | None) -> dict | None:
