@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-16",
+  "tasks": [
+    {
+      "id": "nextjs_security_15_5_31",
+      "title": "Next.js 보안 패치 15.5.31 적용",
+      "status": "completed",
+      "area": "frontend",
+      "files_changed": [
+        "client/package.json",
+        "client/package-lock.json"
+      ],
+      "summary": "2026-12-15 Next.js 보안 공지 8건(high 5)이 15.5.29까지 해당해 15.5.31로 올리고, npm audit fix로 ws 취약점도 해결. 남은 postcss 경고는 Next 16 전환 필요",
+      "rules_used": [
+        "common/security.md#의존성 관리",
+        "common/verify.md#린트 / 빌드 실행"
+      ],
+      "completed_at": "08:32"
+    }
+  ]
+}
